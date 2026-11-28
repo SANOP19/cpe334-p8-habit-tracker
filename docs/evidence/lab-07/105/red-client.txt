@@ -1,0 +1,91 @@
+# RED run — Issue #105 (O-L7-1)
+# Commit under test: 85d04ecfab84e5ef64c4ebd520505a4d4778fc06 (test(red): progress refreshes after a 409 STALE_ENTRY reload (#105))
+# Code under test = v0.3.0-lab7 (git diff --stat v0.3.0-lab7 HEAD -- client/src server -> empty)
+# Time: 2026-11-29 02:43:03 ICT; Node v24.14.0; TypeScript 5.9.3 (tsc --noEmit -p client: OK)
+# Command: npm --prefix client test -- entry-correction
+
+ RUN  v2.1.9 C:/Users/nopni/Project_SE/client
+ ❯ tests/entry-correction.test.tsx (5 tests | 1 failed) 1633ms
+   × GoalsPage entry correction (AC-39) > TEST-39d: handles 409 STALE_ENTRY by showing error, closing edit mode, and reloading entries 1164ms
+     → expected 1 to be 2 // Object.is equality
+Ignored nodes: comments, script, style
+<html>
+        >
+          My Goals
+        >
+          >
+            >
+              >
+                >
+                  >
+                    Read
+                  />
+                >
+                  Daily target: 
+                  20
+                  pages
+                >
+                  >
+                    Log activity
+                  >
+                    >
+                      >
+                        >
+                          Date
+                        />
+                      >
+                        >
+                          Amount (
+                          pages
+                          )
+                        />
+                      >
+                        >
+                          Note (optional)
+                        />
+                    >
+                      >
+                        Save entry
+                  >
+                    Logged entries
+                  >
+                    Achieved 
+                    0
+                     of 
+                    1
+                     logged days
+                  >
+                    >
+                      >
+                        >
+                          >
+                            2026-11-14
+                            30 pages
+                          >
+                            Edited
+                        >
+                            75
+                            %
+                          >
+                            Edit
+                          >
+                            History
+                      >
+                        >
+                          This entry was changed elsewhere. Reload it and try again.
+</html>
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/entry-correction.test.tsx > GoalsPage entry correction (AC-39) > TEST-39d: handles 409 STALE_ENTRY by showing error, closing edit mode, and reloading entries
+AssertionError: expected 1 to be 2 // Object.is equality
+Ignored nodes: comments, script, style
+<html>
+        >
+          My Goals
+        >
+          >
+            >
+
+# Full client suite on the same RED commit — npm --prefix client test
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 9 passed (10)
+      Tests  1 failed | 43 passed (44)
