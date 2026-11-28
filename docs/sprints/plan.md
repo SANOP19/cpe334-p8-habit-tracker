@@ -5,6 +5,7 @@
 |---|---|---|---|---|
 | 0.1 | 2026-11-14 | Nitithorn Ketkaew | Nara Kosiyaporn | First version (PR1, Issue #16) |
 | 0.2 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Sprint 2 as planned in the Sprint 2 contracts (D2-PR-1, Issue #109): requirements, dependencies, data changes, integration branch, delivery PRs and releases; F-06 author changed (reason below) |
+| 0.3 | 2026-11-29 | Nara Kosiyaporn | Nitithorn Ketkaew | Sprint 3 as planned in the Sprint 3 contracts (D2-PR-2, Issue #110): contracts, delivery PRs, release candidate and the remaining-work list |
 
 Features are defined in `docs/features.md`; requirement coverage is in `docs/traceability.md`. Together the three sprints cover every baseline FR, BR and NFR.
 
@@ -75,9 +76,20 @@ Allocation change (v0.2): F-06 is authored by Nitithorn instead of Nara, because
 | Item | Detail |
 |---|---|
 | Features | F-09 Reminder schedule placeholders · CC-05 hardening, usability and regression |
-| Requirements | FR-14, BR-12; all NFR re-checked on the final version |
-| Dependencies | F-03 for reminders; all earlier features for hardening |
+| Requirements | FR-14, BR-12; (v0.3) BR-16 added by the contracts; all NFR re-checked on the final version |
+| Contracts (v0.3) | `docs/sprints/sprint-3/F-09-reminders.md` (AC-58..AC-63) and `CC-05-hardening.md` (AC-64..AC-67), reviewed and merged before any F-09 test or code |
+| Dependencies | F-03 and F-06 (goal status) for reminders; all earlier features for hardening |
+| Integration and release (v0.3) | F-09 branch → `staging/sprint-3`; release candidate `v0.5.0-rc1` (REL-RC) |
+| Remaining work (v0.3) | `docs/sprints/sprint-3/remaining-work.md` lists every open feature, defect and debt item with status, action, owner and target date |
 | Completion outcome | All baseline requirements implemented or explicitly reported; full regression suite passing on the final release; remaining defects and debt listed |
 | Checkpoint | Progress shown at Deliverable 2; completed for the final delivery |
+
+**Delivery order (v0.3):**
+
+| PR | Issue | Content | Author | Reviewer (merges) |
+|---|---|---|---|---|
+| D2-PR-2 | #110 | Sprint 3 contracts and remaining-work list | Nara | Nitithorn |
+| D2-PR-6 | #114 | F-09 reminders (into `staging/sprint-3`) | Nara | Nitithorn |
+| REL-RC | — | Release candidate `v0.5.0-rc1` (the version that is submitted) | Nitithorn | Nara |
 
 Question Q-03 (whether Sprint 3 needs an additional feature) is open with the instructor/TA; any added feature will be recorded as an approved change in `docs/traceability.md` §6.
