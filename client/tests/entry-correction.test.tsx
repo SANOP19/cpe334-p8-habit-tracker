@@ -168,6 +168,7 @@ describe("GoalsPage entry correction (AC-39)", () => {
 
     const amountInput = screen.getByLabelText("Corrected amount (pages)");
     await user.clear(amountInput);
+    expect(saveBtn).toBeDisabled();
     await user.type(amountInput, "25");
     expect(saveBtn).toBeEnabled();
 
