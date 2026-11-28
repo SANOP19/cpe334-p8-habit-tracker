@@ -1,0 +1,51 @@
+﻿SHA: c9736bb
+Time: 2026-11-29T01:45:34.0513356+07:00
+Node: v24.19.0
+npm: 11.17.0
+Command: npx playwright test e2e/entry-correction.spec.ts
+
+npx.cmd : [WebServer] (node:7432) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+At line:22 char:1
++ npx.cmd playwright test e2e/entry-correction.spec.ts 2>&1 | Out-File  ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([WebServer] (no... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:19676) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:45528) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:25716) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 [chromium] › e2e\entry-correction.spec.ts:83:3 › Lab 7 CR #99: entry correction UI and history › TEST-E2E-L7: participant logs, corrects an entry, views history, and reload preserves it (30.0s)
+
+
+  1) [chromium] › e2e\entry-correction.spec.ts:83:3 › Lab 7 CR #99: entry correction UI and history › TEST-E2E-L7: participant logs, corrects an entry, views history, and reload preserves it 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for locator('.card').filter({ has: getByRole('heading', { name: 'E2E L7 Correction' }) }).getByRole('button', { name: 'Edit entry 2026-11-29' })
+
+
+      93 |     await expect(card.getByText("Entry saved.")).toBeVisible();
+      94 |
+    > 95 |     await card.getByRole("button", { name: `Edit entry ${today}` }).click();
+         |                                                                     ^
+      96 |     await card.getByLabel("Corrected amount (pages)").fill("10");
+      97 |     await card.getByLabel("Reason for correction").fill("typo");
+      98 |     await card.getByRole("button", { name: "Save correction" }).click();
+        at C:\Users\uSER\OneDrive\Desktop\CPE334 softend\cpe334-p8-habit-tracker\e2e\entry-correction.spec.ts:95:69
+
+    Error Context: test-results\entry-correction-Lab-7-CR--16823-ory-and-reload-preserves-it-chromium\error-context.md
+
+    Error Context: test-results\entry-correction-Lab-7-CR--16823-ory-and-reload-preserves-it-chromium\error-context.md
+
+  1 failed
+    [chromium] › e2e\entry-correction.spec.ts:83:3 › Lab 7 CR #99: entry correction UI and history › TEST-E2E-L7: participant logs, corrects an entry, views history, and reload preserves it 
+--- playwright exit: 1 ---

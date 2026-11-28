@@ -37,6 +37,18 @@ export interface ActivityEntry {
   value: number;
   note: string | null;
   createdAt: string;
+  updatedAt?: string | null;
+  version?: number;
+}
+
+export interface EntryRevision {
+  id: number;
+  changedAt: string;
+  previousValue: number;
+  newValue: number;
+  previousNote: string | null;
+  newNote: string | null;
+  reason: string;
 }
 
 // F-05: progress returned by GET /api/goals/:id/progress

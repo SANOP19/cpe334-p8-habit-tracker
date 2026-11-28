@@ -24,6 +24,7 @@
 | 1.9 | 2026-11-28 | Nara Kosiyaporn | Nitithorn Ketkaew | #94 long display name overflows the phone-width header (Product Team observation O-11) |
 | 2.0 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Lab 7 approved change (CR #99): FR-15, FR-16, BR-13 rows (Planned), NFR-10 extended, AC-34..AC-39, §6 row, section 10 added; written before implementation |
 | 2.1 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Lab 7 PR-L7-2 (CR #99): API results — FR-15/FR-16 server part, BR-13, NFR-10 corrections and AC-34..AC-38 verified (RED `ee59680`, GREEN `89fcc4f`); AC-39 (UI) still planned |
+| 2.2 | 2026-11-29 | Nara Kosiyaporn | Nitithorn Ketkaew | Lab 7 PR-L7-3 (CR #99): UI and E2E results — FR-15 and FR-16 Verified (API and UI), AC-39 Verified at `f145377` / `a7550da` (RED `c9736bb`) |
 
 **Chain:** requirement (`docs/srs.md` §4) → feature or responsibility (`docs/features.md`) → sprint → acceptance criterion (`docs/project-brief.md` §9) → planned test → status.
 **Status values:** *Planned* (AC and test defined, not implemented) · *Foundation* (supporting test already passes on staging, but the AC-level test is still to come) · *Verified* (AC test executed and passing at a recorded commit) · *Later sprint* (feature and sprint allocated; AC written in that sprint's contract).
@@ -49,8 +50,8 @@ This version is written before Sprint 1 feature implementation; the **Actual tes
 | FR-12 | F-07 | 2 | Sprint 2 contract | Sprint 2 STS | Sprint 2 | — | Later sprint |
 | FR-13 | F-08 | 2 | Sprint 2 contract | Sprint 2 STS | Sprint 2 | — | Later sprint |
 | FR-14 | F-09 | 3 | Sprint 3 contract | Sprint 3 STS | Sprint 3 | — | Later sprint |
-| FR-15 | F-04 | 1 (Lab 7 change, CR #99) | AC-34, AC-39 | TEST-34a, TEST-34b, TEST-39a–e, TEST-E2E-L7 | Lab 7 PR-L7-2 (API), PR-L7-3 (UI) | API: `server/tests/entry-correction.test.ts` TEST-34a, TEST-34b — pass at `89fcc4f` (`docs/evidence/lab-07/99/green-server.txt`); UI: planned (PR-L7-3) | Verified (API); Planned (UI) |
-| FR-16 | F-04 | 1 (Lab 7 change, CR #99) | AC-34, AC-37, AC-39 | TEST-34b, TEST-37, TEST-39e | Lab 7 PR-L7-2, PR-L7-3 | API: TEST-34b, TEST-37 — pass at `89fcc4f`; UI: planned (PR-L7-3) | Verified (API); Planned (UI) |
+| FR-15 | F-04 | 1 (Lab 7 change, CR #99) | AC-34, AC-39 | TEST-34a, TEST-34b, TEST-39a–e, TEST-E2E-L7 | Lab 7 PR-L7-2 (API), PR-L7-3 (UI) | API: `server/tests/entry-correction.test.ts` TEST-34a, TEST-34b — pass at `89fcc4f` (`docs/evidence/lab-07/99/green-server.txt`); UI: `client/tests/entry-correction.test.tsx` TEST-39a–e & `e2e/entry-correction.spec.ts` TEST-E2E-L7 — pass at `f145377` / `a7550da` (`docs/evidence/lab-07/99/green-client.txt`, `green-e2e.txt`) | Verified |
+| FR-16 | F-04 | 1 (Lab 7 change, CR #99) | AC-34, AC-37, AC-39 | TEST-34b, TEST-37, TEST-39e | Lab 7 PR-L7-2, PR-L7-3 | API: TEST-34b, TEST-37 — pass at `89fcc4f`; UI: `client/tests/entry-correction.test.tsx` TEST-39e & `e2e/entry-correction.spec.ts` TEST-E2E-L7 — pass at `f145377` / `a7550da` | Verified |
 
 ## 2. Business rules
 
@@ -176,6 +177,6 @@ Change request: Issue #99 (team-approved; no Instructor/TA approval needed per t
 | AC-36 | BR-13(c), BR-01 | Invalid corrections → 422 (`VALIDATION_ERROR`, `VALUE_OUT_OF_RANGE`, `NO_CHANGE`), nothing changes | TEST-36 | PR-L7-2 | Verified at `89fcc4f` (RED `ee59680`) |
 | AC-37 | BR-05, BR-07, NFR-01 | Both new routes: 401 / 403 / 404 | TEST-37 | PR-L7-2 | Verified at `89fcc4f` (RED `ee59680`) |
 | AC-38 | BR-13(b), BR-04, NFR-10, FR-09 | Stale version → 409 `STALE_ENTRY`; simultaneous corrections → one wins; revisions = version; progress follows | TEST-38a, TEST-38b, TEST-38c, TEST-38d | PR-L7-2 | Verified at `89fcc4f` (RED `ee59680`) |
-| AC-39 | F-04 §4 UI | Edit inside the window, reason, Edited badge, History, conflict handling | TEST-39a–e, TEST-E2E-L7 | PR-L7-3 | Planned |
+| AC-39 | F-04 §4 UI | Edit inside the window, reason, Edited badge, History, conflict handling | TEST-39a–e, TEST-E2E-L7 | PR-L7-3 | Verified at `f145377` / `a7550da` (RED `c9736bb`) |
 
 Unchanged behaviour protected by the existing suites (no existing test is changed): F-04 POST rules and races (TEST-17..TEST-23, TEST-19b), privacy (TEST-04, TEST-25, TEST-26, TEST-MGR), progress (TEST-24, TEST-L6-87), persistence (TEST-28, `scripts/verify-nfr04-restart.cjs`), UI (`client/tests/*`), E2E journey and layout (`e2e/*`).
