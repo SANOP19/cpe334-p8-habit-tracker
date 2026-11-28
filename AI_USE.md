@@ -94,7 +94,7 @@ Lab 6 limits on AI (in addition to the list below):
 | PR-L7-1 | Contract revision (SRS 0.3, F-04 v1.2, F-05 v1.2, System SDS 0.5, brief, features, traceability 2.0) and `docs/labs/lab-07/impact-CR-99.md` | Claude Code | Nitithorn | Nara |
 | PR-L7-2 | RED tests (`entry-correction.test.ts`) written from the merged contract and run before any implementation; migration generated with `prisma migrate diff`; PATCH and revisions routes; RED/GREEN/regression runs and evidence | Claude Code | Nitithorn | Nara |
 
-The row for PR-L7-3 (UI) is added in that PR by its author.
+| PR-L7-3 | UI and E2E RED tests (`entry-correction.test.tsx`, `entry-correction.spec.ts`), `GoalCard` edit/conflict/history UI, full regression runs, evidence and traceability 2.2 | Antigravity | Nara | Nitithorn |
 
 ## What AI was not trusted with
 - No secret was ever given to an AI tool; local passwords stay in `server/.env` (ignored by Git).
