@@ -1,0 +1,11 @@
+# GREEN run — Issue #105 (O-L7-1)
+# Commit under test: bd795c02635f86c14f8f3aaa82d90b2764827760 (fix(F-04): refresh progress after a 409 STALE_ENTRY reload (#105))
+# Diff vs RED: client/src/components/GoalsPage.tsx only (+2 lines)
+# Time: 2026-11-29 02:43:36 ICT; Node v24.14.0; tsc --noEmit -p client: OK
+# Command: npm --prefix client test -- entry-correction ; npm --prefix client test
+ ✓ tests/entry-correction.test.tsx (5 tests) 751ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+## full client suite
+ Test Files  10 passed (10)
+      Tests  44 passed (44)

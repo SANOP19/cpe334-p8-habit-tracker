@@ -25,6 +25,7 @@
 | 2.0 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Lab 7 approved change (CR #99): FR-15, FR-16, BR-13 rows (Planned), NFR-10 extended, AC-34..AC-39, §6 row, section 10 added; written before implementation |
 | 2.1 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Lab 7 PR-L7-2 (CR #99): API results — FR-15/FR-16 server part, BR-13, NFR-10 corrections and AC-34..AC-38 verified (RED `ee59680`, GREEN `89fcc4f`); AC-39 (UI) still planned |
 | 2.2 | 2026-11-29 | Nara Kosiyaporn | Nitithorn Ketkaew | Lab 7 PR-L7-3 (CR #99): UI and E2E results — FR-15 and FR-16 Verified (API and UI), AC-39 Verified at `f145377` / `a7550da` (RED `c9736bb`) |
+| 2.3 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Issue #105 (post-deploy observation O-L7-1 on `v0.3.0-lab7`): after a 409 the row's progress was not refreshed; TEST-39d extended (RED `85d04ec`), fixed in `bd795c0`; AC-39 row updated |
 
 **Chain:** requirement (`docs/srs.md` §4) → feature or responsibility (`docs/features.md`) → sprint → acceptance criterion (`docs/project-brief.md` §9) → planned test → status.
 **Status values:** *Planned* (AC and test defined, not implemented) · *Foundation* (supporting test already passes on staging, but the AC-level test is still to come) · *Verified* (AC test executed and passing at a recorded commit) · *Later sprint* (feature and sprint allocated; AC written in that sprint's contract).
@@ -177,6 +178,9 @@ Change request: Issue #99 (team-approved; no Instructor/TA approval needed per t
 | AC-36 | BR-13(c), BR-01 | Invalid corrections → 422 (`VALIDATION_ERROR`, `VALUE_OUT_OF_RANGE`, `NO_CHANGE`), nothing changes | TEST-36 | PR-L7-2 | Verified at `89fcc4f` (RED `ee59680`) |
 | AC-37 | BR-05, BR-07, NFR-01 | Both new routes: 401 / 403 / 404 | TEST-37 | PR-L7-2 | Verified at `89fcc4f` (RED `ee59680`) |
 | AC-38 | BR-13(b), BR-04, NFR-10, FR-09 | Stale version → 409 `STALE_ENTRY`; simultaneous corrections → one wins; revisions = version; progress follows | TEST-38a, TEST-38b, TEST-38c, TEST-38d | PR-L7-2 | Verified at `89fcc4f` (RED `ee59680`) |
-| AC-39 | F-04 §4 UI | Edit inside the window, reason, Edited badge, History, conflict handling | TEST-39a–e, TEST-E2E-L7 | PR-L7-3 | Verified at `f145377` / `a7550da` (RED `c9736bb`) |
+| AC-39 | F-04 §4 UI | Edit inside the window, reason, Edited badge, History, conflict handling | TEST-39a–e, TEST-E2E-L7 | PR-L7-3 | Verified at `f145377` / `a7550da` (RED `c9736bb`); #105: TEST-39d extended (progress refreshed after a 409) — RED `85d04ec` (1 failed), pass at `bd795c0` (`docs/evidence/lab-07/105/`) |
 
 Unchanged behaviour protected by the existing suites (no existing test is changed): F-04 POST rules and races (TEST-17..TEST-23, TEST-19b), privacy (TEST-04, TEST-25, TEST-26, TEST-MGR), progress (TEST-24, TEST-L6-87), persistence (TEST-28, `scripts/verify-nfr04-restart.cjs`), UI (`client/tests/*`), E2E journey and layout (`e2e/*`).
+
+
+Post-deploy finding on `v0.3.0-lab7`: Issue #105 (O-L7-1, minor) — after a 409 `STALE_ENTRY` the reloaded row kept the old percent until the next save or reload. Corrected test-first (TEST-39d), released as `v0.3.1-lab7`.

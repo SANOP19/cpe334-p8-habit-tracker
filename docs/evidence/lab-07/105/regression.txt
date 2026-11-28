@@ -1,0 +1,17 @@
+# Regression on GREEN commit bd795c0 — Issue #105
+# Time: 2026-11-29 02:43:57 ICT; Node v24.14.0; psql (PostgreSQL) 18.1
+## npm --prefix server test
+ Test Files  13 passed (13)
+      Tests  94 passed (94)
+## npm --prefix client test
+ Test Files  10 passed (10)
+      Tests  44 passed (44)
+## tsc --noEmit (server, client)
+server OK
+client OK
+## npx playwright test
+  19 passed (16.4s)
+## npm run build
+✓ built in 563ms
+## npm run test:restart
+NFR-04 VERIFIED: Data survives application shutdown and restart.

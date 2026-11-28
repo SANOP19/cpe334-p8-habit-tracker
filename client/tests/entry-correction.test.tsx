@@ -237,6 +237,7 @@ describe("GoalsPage entry correction (AC-39)", () => {
     vi.setSystemTime(new Date("2026-11-14T05:00:00Z"));
 
     let entriesCalls = 0;
+    let progressCalls = 0;
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = typeof input === "string" ? input : input.toString();
       const method = init?.method ?? "GET";
@@ -259,7 +260,19 @@ describe("GoalsPage entry correction (AC-39)", () => {
         });
       }
       if (url === "/api/goals/7/progress") {
-        return jsonResponse({ goalId: 7, dailyTarget: 20, entriesCount: 1, achievedCount: 0, days: [] });
+        // Issue #105 (O-L7-1): the server's progress — 15 of 20 before the other tab's correction, 30 of 20 after it.
+        progressCalls += 1;
+        const value = progressCalls === 1 ? 15 : 30;
+        return jsonResponse({
+          progress: {
+            goalId: 7,
+            dailyTarget: 20,
+            unit: "pages",
+            entriesCount: 1,
+            achievedCount: value >= 20 ? 1 : 0,
+            days: [{ entryDate: "2026-11-14", value, percent: (value / 20) * 100, achieved: value >= 20 }],
+          },
+        });
       }
       if (url === "/api/goals/7/entries/201" && method === "PATCH") {
         return jsonResponse(
@@ -275,6 +288,7 @@ describe("GoalsPage entry correction (AC-39)", () => {
     render(<GoalsPage />);
 
     await user.click(await screen.findByRole("button", { name: "Edit entry 2026-11-14" }));
+    expect(await screen.findByText("75%")).toBeInTheDocument();
     const amountInput = screen.getByLabelText("Corrected amount (pages)");
     await user.clear(amountInput);
     await user.type(amountInput, "25");
@@ -287,6 +301,11 @@ describe("GoalsPage entry correction (AC-39)", () => {
     await waitFor(() => expect(entriesCalls).toBe(2));
     expect(await screen.findByText("30 pages")).toBeInTheDocument();
     expect(screen.getByText("Edited")).toBeInTheDocument();
+    // Issue #105 (O-L7-1): after the 409 the row's percent and Achieved badge follow the reloaded value too.
+    await waitFor(() => expect(progressCalls).toBe(2));
+    expect(await screen.findByText("150%")).toBeInTheDocument();
+    expect(screen.queryByText("75%")).not.toBeInTheDocument();
+    expect(screen.getByText("Achieved 1 of 1 logged days")).toBeInTheDocument();
   });
 
   it("TEST-39e: loads and displays revision history newest first in Asia/Bangkok time", async () => {
