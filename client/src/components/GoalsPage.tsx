@@ -286,10 +286,10 @@ function GoalCard({ goal }: GoalCardProps) {
                 const version = entry.version ?? 0;
                 const notice = rowNotice[entry.id];
                 const parsedEditValue = Number(editValue);
-                const sameValue =
-                  editValue.trim() !== "" && Number.isFinite(parsedEditValue) && parsedEditValue === entry.value;
+                const invalidValue = editValue.trim() === "" || !Number.isFinite(parsedEditValue);
+                const sameValue = !invalidValue && parsedEditValue === entry.value;
                 const sameNote = editNote === (entry.note ?? "");
-                const saveDisabled = updating || editReason.trim().length === 0 || (sameValue && sameNote);
+                const saveDisabled = updating || invalidValue || editReason.trim().length === 0 || (sameValue && sameNote);
                 const isHistoryOpen = Boolean(openHistory[entry.id]);
                 const revisions = revisionsByEntry[entry.id] ?? [];
 
@@ -358,6 +358,8 @@ function GoalCard({ goal }: GoalCardProps) {
                               id={`edit-value-${entry.id}`}
                               type="number"
                               step="any"
+                              required
+                              placeholder={`${goal.template.minValue} - ${goal.template.maxValue}`}
                               className="form-control form-control-sm"
                               value={editValue}
                               onChange={(e) => setEditValue(e.target.value)}
