@@ -107,6 +107,7 @@ test.describe("Lab 7 CR #99: entry correction UI and history", () => {
     await expect(card.getByText(/typo/)).toBeVisible();
 
     await page.reload();
+    await page.getByRole("button", { name: "Goals" }).click();
     const reloadedCard = page.locator(".card", { has: page.getByRole("heading", { name: TEMPLATE_NAME }) });
     await expect(reloadedCard.getByText("Edited", { exact: true })).toBeVisible();
     await expect(reloadedCard.getByText("100%")).toBeVisible();
