@@ -3,6 +3,7 @@
 | Version | Date | Author | Reviewer | Change |
 |---|---|---|---|---|
 | 1.0 | 2026-11-14 | Nitithorn Ketkaew | Nara Kosiyaporn | Contract written before implementation (PR4, Issue #19) |
+| 1.1 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Sprint 2 (F-06 contract, D2-PR-1, Issue #109): §3 — creating a goal also stores its first goal event (`CREATED`) in the same transaction. The API, rules and AC of this contract are unchanged |
 
 **Requirements:** FR-07 · BR-08 (published template, dailyTarget > 0 and within range) · BR-09 (one active goal per template) · BR-05 (own goals only) · role matrix (SDS §5.4)
 **Acceptance criteria:** AC-12, AC-13, AC-14, AC-15, AC-16, and **AC-32** (moved here from F-05: the same role guard that answers AC-16 answers it, so it is verified with the goal endpoints)
@@ -72,6 +73,8 @@ The response never contains `participantId` of another user (only the caller's o
 
 ## 3. Data
 No schema change. Uses `goals` from the P1 migration: `participantId` → users, `templateId` → activity_templates, `status` default `ACTIVE`, partial unique index `goals_participant_template_active_idx` on (`participantId`, `templateId`) where `status = 'ACTIVE'`.
+
+(v1.1, Sprint 2) `POST /api/goals` stores the goal and one `goal_events` row (`CREATED`, the goal's `dailyTarget`, `effectiveDate` = today in Asia/Bangkok) in one transaction; the table and its use are specified in `docs/sprints/sprint-2/F-06-goal-lifecycle.md` §3. Goal status changes and target changes are F-06.
 
 ## 4. UI specification
 | Screen / element | Behaviour |
