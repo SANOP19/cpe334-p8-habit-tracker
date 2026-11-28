@@ -5,24 +5,27 @@
 |---|---|---|---|---|
 | 0.1 | 2026-11-14 | Nitithorn Ketkaew | Nara Kosiyaporn | First version (PR1, Issue #16) |
 | 0.2 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Lab 7 approved change (CR #99): F-04 gains entry correction with revision history (FR-15, FR-16, BR-13) |
+| 0.3 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Sprint 2 contracts (D2-PR-1, Issue #109): F-06..F-08 descriptions, requirements and dependencies made precise (BR-14, BR-15 added); **Status** column added (C3) |
 
-Requirement IDs are defined in `docs/srs.md` §4. Acceptance criteria (AC) and planned tests for Sprint 1 are listed in `docs/project-brief.md` §9 and mapped in `docs/traceability.md`.
+Requirement IDs are defined in `docs/srs.md` §4. Acceptance criteria (AC) and planned tests for Sprint 1 are listed in `docs/project-brief.md` §9; from the Lab 7 change on, each feature contract (§5, §6) holds its AC and tests. All are mapped in `docs/traceability.md`.
+
+**Status values:** *Planned* (contract or allocation only) · *In progress* (RED tests committed, implementation open) · *Implemented* (code merged into the sprint staging branch) · *Tested* (all its AC tests executed and passing at a recorded commit) · *Accepted* (released on `main` after review and, where applicable, partner UAT).
 
 ---
 
 ## 1. Product features
 
-| ID | Feature | Description | Requirements | Depends on | Sprint |
-|---|---|---|---|---|---|
-| **F-01** | Authentication and session | Seeded users sign in with email and password, see their identity, and sign out. Server-side sessions in the database; random token in an HttpOnly cookie; only its hash stored; fixed expiry. Provides the `requireAuth` / `requireRole` checks used by every later feature. | FR-01, FR-02, FR-03, NFR-01, NFR-02, NFR-03 | Server and client foundation (P1, P2) | 1 |
-| **F-02** | Activity template management | A program manager creates a template (name, unit, minValue < maxValue) as a draft and publishes it. Participants see only published templates; managers see their own. | FR-04, FR-05, FR-06, BR-06 | F-01 | 1 |
-| **F-03** | Goal setting | A participant creates a goal from a published template with a daily target that is positive and within the template range; at most one active goal per template. | FR-07, BR-08, BR-09 | F-01, F-02 | 1 |
-| **F-04** | Daily activity logging | A participant records one entry per goal per calendar day; value within range; date not in the future and not more than 6 days back (Asia/Bangkok); simultaneous duplicates cannot both be stored. (v0.2, CR #99) The owner can correct an entry's value/note inside the same window, with a reason and the version they saw; every correction is kept as a revision they can read back; stale or simultaneous corrections cannot overwrite each other. | FR-08, FR-15, FR-16, BR-01, BR-02, BR-03, BR-04, BR-13, NFR-09, NFR-10 | F-03 | 1 (correction: Lab 7 change) |
-| **F-05** | Progress and privacy isolation | A participant sees entries and calculated progress (percent, achieved) for their own goals. Other participants' records return 404; program managers receive 403 on all goal data. | FR-09, BR-05, BR-07 | F-04 | 1 |
-| **F-06** | Goal revision, pause and archive | A participant changes a goal's target, pauses or archives it; past progress keeps its original meaning. | FR-10, BR-10 | F-03, F-05 | 2 |
-| **F-07** | History and streak | Entry history and goal revision history; consecutive-day streak calculation. | FR-11, FR-12, BR-11 | F-04, F-06 | 2 |
-| **F-08** | Progress summaries | Weekly and monthly summaries of achievement for a participant's own goals. | FR-13 | F-05, F-07 | 2 |
-| **F-09** | Reminder schedule placeholders | A participant defines reminder times that are displayed in the application only; nothing is sent. | FR-14, BR-12 | F-03 | 3 |
+| ID | Feature | Description | Requirements | Depends on | Sprint | Status |
+|---|---|---|---|---|---|---|
+| **F-01** | Authentication and session | Seeded users sign in with email and password, see their identity, and sign out. Server-side sessions in the database; random token in an HttpOnly cookie; only its hash stored; fixed expiry. Provides the `requireAuth` / `requireRole` checks used by every later feature. | FR-01, FR-02, FR-03, NFR-01, NFR-02, NFR-03 | Server and client foundation (P1, P2) | 1 | Accepted — `v0.1.0-sprint1`; partner UAT accepted `v0.2.5-lab6` |
+| **F-02** | Activity template management | A program manager creates a template (name, unit, minValue < maxValue) as a draft and publishes it. Participants see only published templates; managers see their own. | FR-04, FR-05, FR-06, BR-06 | F-01 | 1 | Accepted — `v0.1.0-sprint1`; partner UAT accepted `v0.2.5-lab6` |
+| **F-03** | Goal setting | A participant creates a goal from a published template with a daily target that is positive and within the template range; at most one active goal per template. | FR-07, BR-08, BR-09 | F-01, F-02 | 1 | Accepted — `v0.1.0-sprint1`; partner UAT accepted `v0.2.5-lab6` |
+| **F-04** | Daily activity logging | A participant records one entry per goal per calendar day; value within range; date not in the future and not more than 6 days back (Asia/Bangkok); simultaneous duplicates cannot both be stored. (v0.2, CR #99) The owner can correct an entry's value/note inside the same window, with a reason and the version they saw; every correction is kept as a revision they can read back; stale or simultaneous corrections cannot overwrite each other. | FR-08, FR-15, FR-16, BR-01, BR-02, BR-03, BR-04, BR-13, NFR-09, NFR-10 | F-03 | 1 (correction: Lab 7 change) | Accepted — `v0.1.0-sprint1`, partner UAT `v0.2.5-lab6`; correction released in `v0.3.0-lab7` / `v0.3.1-lab7` |
+| **F-05** | Progress and privacy isolation | A participant sees entries and calculated progress (percent, achieved) for their own goals. Other participants' records return 404; program managers receive 403 on all goal data. | FR-09, BR-05, BR-07 | F-04 | 1 | Accepted — `v0.1.0-sprint1`; partner UAT accepted `v0.2.5-lab6` |
+| **F-06** | Goal revision, pause and archive | A participant changes the target of an active or paused goal (applies from today), pauses, resumes or archives it; every change is a dated goal event, so past days keep their own target; only active goals accept entries and corrections. | FR-10, BR-10, BR-14, BR-15 | F-03, F-04, F-05 | 2 | Planned — contract `docs/sprints/sprint-2/F-06-goal-lifecycle.md` v1.0 (Issue #111) |
+| **F-07** | History and streak | Goal history (goal events and every logged day with the target of that day) and the current and longest streak; corrected days link to the entry correction history (FR-16). | FR-11, FR-12, BR-11 | F-04, F-06 | 2 | Planned — contract `docs/sprints/sprint-2/F-07-history-streak.md` v1.0 (Issue #112) |
+| **F-08** | Progress summaries | Weekly (Monday–Sunday) and monthly summaries per own goal and overall: active, logged and achieved days, completion rate, total value. | FR-13 | F-05, F-06 (day rule of the F-07 contract) | 2 | Planned — contract `docs/sprints/sprint-2/F-08-summaries.md` v1.0 (Issue #113) |
+| **F-09** | Reminder schedule placeholders | A participant defines reminder times that are displayed in the application only; nothing is sent. | FR-14, BR-12 | F-03 | 3 | Planned — contract in the Sprint 3 contracts (Issue #110, #114) |
 
 ---
 
@@ -43,6 +46,6 @@ Some requirements are not owned by one feature. Each responsibility is establish
 ## 3. Coverage check
 
 - Every FR (FR-01..FR-16) belongs to exactly one feature (FR-15, FR-16 added to F-04 by the Lab 7 change, CR #99).
-- Every BR (BR-01..BR-13) belongs to a feature (BR-13 added to F-04 by CR #99).
+- Every BR (BR-01..BR-15) belongs to a feature (BR-13 added to F-04 by CR #99; BR-14 and BR-15 added to F-06 by the Sprint 2 contracts).
 - Every NFR (NFR-01..NFR-10) belongs to a feature or a cross-cutting responsibility.
-- Features F-06..F-09 have requirements and a sprint now; their acceptance criteria and tests are written in their sprint's contracts.
+- F-06..F-08 have contracts with acceptance criteria AC-40..AC-57 and tests (v0.3); F-09 gets its contract with the Sprint 3 contracts.

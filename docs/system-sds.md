@@ -8,6 +8,7 @@
 | 0.3 | 2026-11-14 | Nitithorn Ketkaew | Nara Kosiyaporn | §5.4: role-matrix gaps now covered by AC-30..AC-32 (PR1, Issue #16) |
 | 0.4 | 2026-11-14 | Nitithorn Ketkaew | Nara Kosiyaporn | §3.1, §4.1: bcrypt cost fixed at 10, `BCRYPT_ROUNDS` removed (F-01, PR2) |
 | 0.5 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Lab 7 approved change (CR #99), entry correction: §1.3 BR-13 row; §2.1 `ActivityEntry.updatedAt`/`version` and new entity `ActivityEntryRevision`; §2.2 ERD; §5.3 codes `ENTRY_LOCKED`, `NO_CHANGE`, `STALE_ENTRY` and the conditional-update rule; §5.4 two endpoints and the record summary |
+| 0.6 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Sprint 2 contracts (D2-PR-1, Issue #109): §1.3 BR-10, BR-11, BR-14, BR-15 rows; §2.1 `Goal.status` use and new entity `GoalEvent`; §2.2 ERD; §5.1 Goals actions, Summary screen and navigation; §5.3 codes `GOAL_NOT_ACTIVE`, `GOAL_ARCHIVED`, `INVALID_STATUS_CHANGE` and the place of state checks; §5.4 four endpoints and the record summary |
 
 **Source:** `docs/project-brief.md` (P0, PR #2). Feature contracts (`docs/sprints/sprint-1/`) give the detailed endpoints, fields, and acceptance criteria; this document defines the overarching architectural patterns, data structures, and operational conventions they must adhere to.
 
@@ -84,6 +85,10 @@ A fundamental principle of the system design is that **the API service layer and
 | **BR-08** | Goal requires published template and positive dailyTarget inside `[minValue, maxValue]` | API Service Layer (status guard & target check) | `422 TEMPLATE_NOT_PUBLISHED` / `422 TARGET_OUT_OF_RANGE` |
 | **BR-09** | One active goal per participant per template | **Dual Layer:** API Service check + PostgreSQL partial unique index | `409 DUPLICATE_ACTIVE_GOAL` |
 | **BR-13** (v0.5) | Correction integrity: (a) entry date within `[today − 6 days, today]` (Asia/Bangkok), (b) latest `version` only, (c) a real change with a reason | **Dual Layer:** API Service checks + one transaction whose `UPDATE … WHERE id, goalId, version, entryDate ≥ today − 6` decides concurrent requests; the revision row is inserted in the same transaction | `422 ENTRY_LOCKED` / `409 STALE_ENTRY` / `422 NO_CHANGE` / `422 VALIDATION_ERROR` |
+| **BR-10** (v0.6) | A target change applies from today; each day is judged against the target of its own date | API Service Layer: goal events (`goal_events`) + pure function `targetOn` used by progress, history and summaries | — (calculation rule) |
+| **BR-11** (v0.6) | Streak: consecutive achieved days; paused days skipped; archived days not counted; today open until logged | Pure function `calculateStreak` (`server/src/lib/streak.ts`) | — (calculation rule) |
+| **BR-14** (v0.6) | Goal status changes ACTIVE ⇄ PAUSED, ACTIVE/PAUSED → ARCHIVED; archived goals are final | API Service State Guard + BR-09 partial unique index on resume | `409 GOAL_ARCHIVED` / `409 INVALID_STATUS_CHANGE` / `409 DUPLICATE_ACTIVE_GOAL` |
+| **BR-15** (v0.6) | Only ACTIVE goals accept new entries and corrections | API Service State Guard on `POST …/entries` and `PATCH …/entries/:entryId` | `409 GOAL_NOT_ACTIVE` |
 | **D-06 / Invariant** | Template `minValue < maxValue` | API Validation Layer + DB `CHECK ("minValue" < "maxValue")` | `422 INVALID_RANGE` |
 | **D-06 / Invariant** | Published template cannot be re-published or modified | API Service State Guard (`status === 'PUBLISHED'`) | `409 ALREADY_PUBLISHED` |
 | **D-06 / Invariant** | Template modification restricted to creator manager | API Service Ownership Guard (`template.createdById === user.id`) | `404 NOT_FOUND` |
@@ -95,7 +100,7 @@ A fundamental principle of the system design is that **the API service layer and
 
 ### 2.1 Entity relationship overview and domain entities
 
-The persistence model for Sprint 1 consists of 5 relational entities mapped via Prisma ORM:
+The persistence model for Sprint 1 consists of 5 relational entities mapped via Prisma ORM; the Lab 7 change adds `ActivityEntryRevision` (6) and Sprint 2 adds `GoalEvent` (7, v0.6):
 
 1. **`User` (`users` table):** Represents system accounts.
    - `id`: Integer, Primary Key, Auto-increment.
@@ -128,7 +133,8 @@ The persistence model for Sprint 1 consists of 5 relational entities mapped via 
    - `participantId`: Integer, Foreign Key referencing `users(id)` with `ON DELETE CASCADE`.
    - `templateId`: Integer, Foreign Key referencing `activity_templates(id)` with `ON DELETE RESTRICT`.
    - `dailyTarget`: Float (Double Precision). Participant's daily goal target (`dailyTarget > 0` within template bounds).
-   - `status`: Enum (`ACTIVE`, `PAUSED`, `ARCHIVED`). Status of the goal (Sprint 1 uses `ACTIVE`).
+   - `status`: Enum (`ACTIVE`, `PAUSED`, `ARCHIVED`). Current status of the goal (Sprint 1 uses `ACTIVE`; from v0.6 changed by F-06, BR-14).
+   - (v0.6) `dailyTarget` and `status` always hold the **current** values; their history is in `goal_events`.
    - `createdAt`: DateTime (UTC).
    - *Constraint:* Partial unique index on `("participantId", "templateId") WHERE status = 'ACTIVE'` (`BR-09`).
 
@@ -153,6 +159,15 @@ The persistence model for Sprint 1 consists of 5 relational entities mapped via 
    - `changedAt`: DateTime (UTC), default now().
    - *Index:* `(entryId, changedAt)`. *Invariant:* the number of revisions of an entry equals its `version`.
 
+7. **`GoalEvent` (`goal_events` table, v0.6):** One dated change of a goal (`FR-10`, `FR-11`, `BR-10`, `BR-14`).
+   - `id`: Integer, Primary Key, Auto-increment.
+   - `goalId`: Integer, Foreign Key referencing `goals(id)` with `ON DELETE CASCADE`.
+   - `type`: Enum `GoalEventType` (`CREATED`, `TARGET_REVISED`, `PAUSED`, `RESUMED`, `ARCHIVED`).
+   - `dailyTarget`: Float (Double Precision). The target in force after the event.
+   - `effectiveDate`: String (Text, `YYYY-MM-DD`). The Asia/Bangkok day the event takes effect (the day it was made).
+   - `createdAt`: DateTime (UTC), default now().
+   - *Index:* `(goalId, effectiveDate)`. Migration `20261130000000_goal_events` backfills one `CREATED` event per existing goal. The target and status of a day are the values after the latest event dated on or before it; a goal without events uses its current values.
+
 ### 2.2 Entity Relationship Diagram (ERD)
 
 ```mermaid
@@ -164,6 +179,7 @@ erDiagram
     goals ||--o{ activity_entries : "accumulates"
     activity_entries ||--o{ activity_entry_revisions : "corrected by (v0.5)"
     users ||--o{ activity_entry_revisions : "changed by (v0.5)"
+    goals ||--o{ goal_events : "changed by (v0.6)"
 
     users {
         int id PK
@@ -223,6 +239,15 @@ erDiagram
         string reason
         int changedById FK
         datetime changedAt
+    }
+
+    goal_events {
+        int id PK
+        int goalId FK
+        string type "CREATED, TARGET_REVISED, PAUSED, RESUMED, ARCHIVED"
+        float dailyTarget
+        string effectiveDate "YYYY-MM-DD"
+        datetime createdAt
     }
 ```
 
@@ -399,10 +424,10 @@ The client is a single-page React application (`client/`). Navigation is chosen 
 | Sign in | Not signed in | Enter email and password | Sign in | 1 |
 | Templates (manager view) | Program Manager | List own templates with status | Create template, publish a draft | 1 |
 | Templates (participant view) | Participant | List published templates | Choose a template to set a goal | 1 |
-| Goals | Participant | List own goals with template, unit and daily target | Open a goal | 1 |
+| Goals | Participant | List own goals with template, unit, daily target and status | Open a goal; (v0.6) change target, pause, resume, archive; open Goal history (events, days, streak) | 1 (extended in 2) |
 | Goal detail | Participant (owner) | Record today's or a recent entry; see entries and progress | Record entry | 1 |
 | Header (every screen when signed in) | Signed-in users | Show display name and role | Sign out | 1 |
-| History, streak, summaries | Participant | Sprint 2 views | — | 2 |
+| Summary (v0.6) | Participant | Weekly or monthly summary of own goals | Switch week/month; previous/next period | 2 |
 | Reminder schedule | Participant | Sprint 3 placeholder view | — | 3 |
 
 Navigation items by role (implemented in `client/src/components/Layout.tsx`, `navItemsFor`):
@@ -410,7 +435,7 @@ Navigation items by role (implemented in `client/src/components/Layout.tsx`, `na
 | Role | Navigation |
 |---|---|
 | Not signed in | Sign in |
-| Participant | Templates, Goals |
+| Participant | Templates, Goals, Summary (v0.6) |
 | Program Manager | Templates |
 
 After sign-in the client calls `GET /api/auth/me`, then opens Templates. After sign-out, or when any request returns 401, the client clears the user and shows Sign in.
@@ -452,6 +477,8 @@ Every protected endpoint applies the checks in this order and stops at the first
 
 Using 404 (not 403) at step 3 means a participant cannot learn whether another participant's record exists (decision D-10).
 
+(v0.6) State checks that answer 409 because of a goal's status (`GOAL_NOT_ACTIVE`, `GOAL_ARCHIVED`, `INVALID_STATUS_CHANGE`) come right after the request-body check and before the other business rules, so a malformed request always gets the same 422 and a paused or archived goal is reported before date, range or version rules.
+
 **Error body**
 
 Every error response uses one shape:
@@ -486,6 +513,9 @@ Every error response uses one shape:
 | `ENTRY_LOCKED` | 422 | (v0.5) Entry dated more than 6 days before today can no longer be corrected (BR-13a) |
 | `NO_CHANGE` | 422 | (v0.5) A correction would leave the value and note unchanged (BR-13c) |
 | `DUPLICATE_ENTRY` | 409 | An entry already exists for this goal and day (BR-04) |
+| `GOAL_NOT_ACTIVE` | 409 | (v0.6) The goal is paused or archived, so it takes no new entry or correction (BR-15) |
+| `GOAL_ARCHIVED` | 409 | (v0.6) The goal is archived and cannot change status or target (BR-14) |
+| `INVALID_STATUS_CHANGE` | 409 | (v0.6) The goal already has the requested status (BR-14) |
 | `STALE_ENTRY` | 409 | (v0.5) The entry was corrected since the version the client sent (BR-13b) |
 | `DUPLICATE_ACTIVE_GOAL` | 409 | The participant already has an active goal for this template (BR-09) |
 | `ALREADY_PUBLISHED` | 409 | Template is already published |
@@ -519,13 +549,18 @@ Enforced by server middleware and service checks. A hidden button or link in the
 | `GET /api/goals/:id/progress` | Progress | 401 | own goal: allowed · others: 404 | 403 |
 | `PATCH /api/goals/:id/entries/:entryId` (v0.5) | Correct entry | 401 | own goal and its entry: allowed · others' goal: 404 · entry of another goal: 404 | 403 |
 | `GET /api/goals/:id/entries/:entryId/revisions` (v0.5) | Correction history | 401 | own goal and its entry: allowed · others' goal: 404 · entry of another goal: 404 | 403 |
+| `PATCH /api/goals/:id` (v0.6) | Change target | 401 | own goal: allowed (archived: 409) · others: 404 | 403 |
+| `PATCH /api/goals/:id/status` (v0.6) | Pause, resume, archive | 401 | own goal: allowed (BR-14) · others: 404 | 403 |
+| `GET /api/goals/:id/history` (v0.6) | Goal history and streak | 401 | own goal: allowed · others: 404 | 403 |
+| `GET /api/summaries` (v0.6) | Weekly / monthly summary | 401 | own goals only | 403 |
 
 **Record access summary**
 
 | Record | Participant | Program Manager |
 |---|---|---|
 | Activity template | Read published | Create, publish and read own |
-| Goal | Create and read own | None |
+| Goal | Create and read own; (v0.6) change target, pause, resume, archive own | None |
+| Goal event (v0.6) | Read own (created only by goal creation and changes) | None |
 | Activity entry | Create and read own (through own goal); (v0.5) correct own inside the logging window | None |
 | Entry revision (v0.5) | Read own (created only by a correction) | None |
 | Progress | Read own | None |
