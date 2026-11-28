@@ -153,6 +153,8 @@ function GoalCard({ goal }: GoalCardProps) {
         } catch {
           // Keep existing entries if reload fails
         }
+        // The entry changed elsewhere, so its percent and Achieved badge must be reloaded too (#105, O-L7-1)
+        setProgressVersion((v) => v + 1);
       } else {
         const message = err instanceof ApiError ? err.message : "Failed to update entry.";
         setRowNotice((prev) => ({ ...prev, [entry.id]: { type: "error", message } }));
