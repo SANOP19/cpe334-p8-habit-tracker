@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { apiRequest, ApiError } from "../api";
-import type { Goal, ActivityEntry, GoalProgress } from "../types";
+import type { Goal, ActivityEntry, EntryRevision, GoalProgress } from "../types";
 import { EmptyState } from "./EmptyState";
 import { ErrorMessage } from "./ErrorMessage";
 import { Loading } from "./Loading";
-import { bangkokDate } from "../dates";
+import { bangkokDate, bangkokDateTime } from "../dates";
 
 // F-03 Goal setting & F-04 Daily activity logging — docs/sprints/sprint-1/F-04-logging.md
 
@@ -24,6 +24,17 @@ function GoalCard({ goal }: GoalCardProps) {
   // F-05: progress from the server (authoritative calculation); undefined = loading, null = unavailable
   const [progress, setProgress] = useState<GoalProgress | null | undefined>(undefined);
   const [progressVersion, setProgressVersion] = useState(0);
+  // F-04 CR #99: entry correction & revision history state
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editValue, setEditValue] = useState("");
+  const [editNote, setEditNote] = useState("");
+  const [editReason, setEditReason] = useState("");
+  const [updating, setUpdating] = useState(false);
+  const [rowNotice, setRowNotice] = useState<Record<number, { type: "success" | "error"; message: string }>>({});
+  const [openHistory, setOpenHistory] = useState<Record<number, boolean>>({});
+  const [revisionsByEntry, setRevisionsByEntry] = useState<Record<number, EntryRevision[]>>({});
+  const [loadingHistory, setLoadingHistory] = useState<Record<number, boolean>>({});
+  const [historyError, setHistoryError] = useState<Record<number, string>>({});
 
   useEffect(() => {
     let active = true;
@@ -94,6 +105,84 @@ function GoalCard({ goal }: GoalCardProps) {
       setSaveError(err instanceof ApiError ? err.message : "Failed to record activity.");
     } finally {
       setSaving(false);
+    }
+  }
+
+  function startEdit(entry: ActivityEntry) {
+    setEditingId(entry.id);
+    setEditValue(String(entry.value));
+    setEditNote(entry.note ?? "");
+    setEditReason("");
+    setRowNotice((prev) => {
+      const next = { ...prev };
+      delete next[entry.id];
+      return next;
+    });
+  }
+
+  async function handleEditSubmit(e: FormEvent, entry: ActivityEntry) {
+    e.preventDefault();
+    setUpdating(true);
+    try {
+      const res = await apiRequest<{ entry: ActivityEntry; revision: EntryRevision }>(
+        `/api/goals/${goal.id}/entries/${entry.id}`,
+        {
+          method: "PATCH",
+          body: {
+            value: Number(editValue),
+            note: editNote,
+            reason: editReason.trim(),
+            version: entry.version ?? 0,
+          },
+        },
+      );
+      setEntries((prev) => prev.map((item) => (item.id === entry.id ? res.entry : item)));
+      setEditingId(null);
+      setRowNotice((prev) => ({ ...prev, [entry.id]: { type: "success", message: "Entry updated." } }));
+      setProgressVersion((v) => v + 1);
+      setRevisionsByEntry((prev) =>
+        prev[entry.id] ? { ...prev, [entry.id]: [res.revision, ...prev[entry.id]] } : prev,
+      );
+    } catch (err) {
+      if (err instanceof ApiError && err.code === "STALE_ENTRY") {
+        setRowNotice((prev) => ({ ...prev, [entry.id]: { type: "error", message: err.message } }));
+        setEditingId(null);
+        try {
+          const refreshed = await apiRequest<{ entries: ActivityEntry[] }>(`/api/goals/${goal.id}/entries`);
+          setEntries(refreshed.entries);
+        } catch {
+          // Keep existing entries if reload fails
+        }
+      } else {
+        const message = err instanceof ApiError ? err.message : "Failed to update entry.";
+        setRowNotice((prev) => ({ ...prev, [entry.id]: { type: "error", message } }));
+      }
+    } finally {
+      setUpdating(false);
+    }
+  }
+
+  async function toggleHistory(entry: ActivityEntry) {
+    const nextOpen = !openHistory[entry.id];
+    setOpenHistory((prev) => ({ ...prev, [entry.id]: nextOpen }));
+    if (!nextOpen) return;
+
+    setLoadingHistory((prev) => ({ ...prev, [entry.id]: true }));
+    setHistoryError((prev) => {
+      const next = { ...prev };
+      delete next[entry.id];
+      return next;
+    });
+    try {
+      const res = await apiRequest<{ revisions: EntryRevision[] }>(
+        `/api/goals/${goal.id}/entries/${entry.id}/revisions`,
+      );
+      setRevisionsByEntry((prev) => ({ ...prev, [entry.id]: res.revisions }));
+    } catch (err) {
+      const message = err instanceof ApiError ? err.message : "Failed to load history.";
+      setHistoryError((prev) => ({ ...prev, [entry.id]: message }));
+    } finally {
+      setLoadingHistory((prev) => ({ ...prev, [entry.id]: false }));
     }
   }
 
@@ -192,24 +281,161 @@ function GoalCard({ goal }: GoalCardProps) {
             <div className="text-muted small">No entries logged yet.</div>
           ) : (
             <ul className="list-group list-group-flush small">
-              {entries.map((entry) => (
-                <li key={entry.id} className="list-group-item px-0 py-1 d-flex justify-content-between align-items-center">
-                  {/* Long notes (up to 500 characters, even without spaces) wrap inside the card (Lab 6 KI-9, #75) */}
-                  <div className="me-2" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
-                    <span className="badge text-bg-light border me-2">{entry.entryDate}</span>
-                    <span>{`${entry.value} ${goal.template.unit}`}</span>
-                    {entry.note && <span className="text-muted ms-2">{entry.note}</span>}
-                  </div>
-                  {progressByDate.has(entry.entryDate) && (
-                    <div className="d-flex align-items-center gap-2 flex-shrink-0">
-                      <span>{progressByDate.get(entry.entryDate)!.percent}%</span>
-                      {progressByDate.get(entry.entryDate)!.achieved && (
-                        <span className="badge text-bg-success">Achieved</span>
-                      )}
+              {entries.map((entry) => {
+                const isEditing = editingId === entry.id;
+                const version = entry.version ?? 0;
+                const notice = rowNotice[entry.id];
+                const parsedEditValue = Number(editValue);
+                const sameValue =
+                  editValue.trim() !== "" && Number.isFinite(parsedEditValue) && parsedEditValue === entry.value;
+                const sameNote = editNote === (entry.note ?? "");
+                const saveDisabled = updating || editReason.trim().length === 0 || (sameValue && sameNote);
+                const isHistoryOpen = Boolean(openHistory[entry.id]);
+                const revisions = revisionsByEntry[entry.id] ?? [];
+
+                return (
+                  <li key={entry.id} className="list-group-item px-0 py-2">
+                    <div className="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+                      {/* Long notes (up to 500 characters, even without spaces) wrap inside the card (Lab 6 KI-9, #75) */}
+                      <div className="me-2" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+                        <span className="badge text-bg-light border me-2">{entry.entryDate}</span>
+                        <span>{`${entry.value} ${goal.template.unit}`}</span>
+                        {version > 0 && <span className="badge text-bg-secondary ms-2">Edited</span>}
+                        {entry.note && <span className="text-muted ms-2">{entry.note}</span>}
+                      </div>
+                      <div className="d-flex align-items-center gap-2 flex-shrink-0 flex-wrap">
+                        {progressByDate.has(entry.entryDate) && (
+                          <>
+                            <span>{progressByDate.get(entry.entryDate)!.percent}%</span>
+                            {progressByDate.get(entry.entryDate)!.achieved && (
+                              <span className="badge text-bg-success">Achieved</span>
+                            )}
+                          </>
+                        )}
+                        {entry.entryDate >= minDateStr && (
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-secondary py-0 px-2"
+                            aria-label={`Edit entry ${entry.entryDate}`}
+                            onClick={() => startEdit(entry)}
+                            disabled={updating}
+                          >
+                            Edit
+                          </button>
+                        )}
+                        {version > 0 && (
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-secondary py-0 px-2"
+                            aria-label={`History ${entry.entryDate}`}
+                            onClick={() => toggleHistory(entry)}
+                          >
+                            History
+                          </button>
+                        )}
+                      </div>
                     </div>
-                  )}
-                </li>
-              ))}
+
+                    {notice?.type === "success" && (
+                      <div className="alert alert-success py-1 px-2 small mt-2 mb-0" role="status">
+                        {notice.message}
+                      </div>
+                    )}
+                    {notice?.type === "error" && (
+                      <div className="mt-2">
+                        <ErrorMessage message={notice.message} />
+                      </div>
+                    )}
+
+                    {isEditing && (
+                      <form onSubmit={(e) => handleEditSubmit(e, entry)} className="mt-2 p-2 bg-light rounded border">
+                        <div className="row g-2">
+                          <div className="col-sm-4">
+                            <label htmlFor={`edit-value-${entry.id}`} className="form-label small mb-1">
+                              {`Corrected amount (${goal.template.unit})`}
+                            </label>
+                            <input
+                              id={`edit-value-${entry.id}`}
+                              type="number"
+                              step="any"
+                              className="form-control form-control-sm"
+                              value={editValue}
+                              onChange={(e) => setEditValue(e.target.value)}
+                              disabled={updating}
+                            />
+                          </div>
+                          <div className="col-sm-4">
+                            <label htmlFor={`edit-note-${entry.id}`} className="form-label small mb-1">
+                              Corrected note
+                            </label>
+                            <input
+                              id={`edit-note-${entry.id}`}
+                              type="text"
+                              maxLength={500}
+                              className="form-control form-control-sm"
+                              value={editNote}
+                              onChange={(e) => setEditNote(e.target.value)}
+                              disabled={updating}
+                            />
+                          </div>
+                          <div className="col-sm-4">
+                            <label htmlFor={`edit-reason-${entry.id}`} className="form-label small mb-1">
+                              Reason for correction
+                            </label>
+                            <input
+                              id={`edit-reason-${entry.id}`}
+                              type="text"
+                              maxLength={200}
+                              className="form-control form-control-sm"
+                              value={editReason}
+                              onChange={(e) => setEditReason(e.target.value)}
+                              disabled={updating}
+                            />
+                          </div>
+                        </div>
+                        <div className="mt-2 d-flex justify-content-end align-items-center gap-2">
+                          {updating && <Loading label="Saving correction" />}
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-secondary"
+                            onClick={() => setEditingId(null)}
+                            disabled={updating}
+                          >
+                            Cancel
+                          </button>
+                          <button type="submit" className="btn btn-sm btn-primary" disabled={saveDisabled}>
+                            Save correction
+                          </button>
+                        </div>
+                      </form>
+                    )}
+
+                    {isHistoryOpen && (
+                      <div className="mt-2 ps-2 border-start">
+                        {loadingHistory[entry.id] ? (
+                          <div className="text-muted small">Loading history...</div>
+                        ) : historyError[entry.id] ? (
+                          <ErrorMessage message={historyError[entry.id]} />
+                        ) : (
+                          <ul className="list-unstyled small text-muted mb-0">
+                            {revisions.map((rev) => {
+                              const noteChanged = (rev.previousNote ?? "") !== (rev.newNote ?? "");
+                              const notePart = noteChanged
+                                ? ` · note: "${rev.previousNote ?? ""}" → "${rev.newNote ?? ""}"`
+                                : "";
+                              return (
+                                <li key={rev.id} style={{ overflowWrap: "anywhere" }}>
+                                  {`${bangkokDateTime(rev.changedAt)} · ${rev.previousValue} → ${rev.newValue} ${goal.template.unit}${notePart} · ${rev.reason}`}
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        )}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>
