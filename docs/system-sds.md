@@ -10,6 +10,7 @@
 | 0.5 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Lab 7 approved change (CR #99), entry correction: §1.3 BR-13 row; §2.1 `ActivityEntry.updatedAt`/`version` and new entity `ActivityEntryRevision`; §2.2 ERD; §5.3 codes `ENTRY_LOCKED`, `NO_CHANGE`, `STALE_ENTRY` and the conditional-update rule; §5.4 two endpoints and the record summary |
 | 0.6 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Sprint 2 contracts (D2-PR-1, Issue #109): §1.3 BR-10, BR-11, BR-14, BR-15 rows; §2.1 `Goal.status` use and new entity `GoalEvent`; §2.2 ERD; §5.1 Goals actions, Summary screen and navigation; §5.3 codes `GOAL_NOT_ACTIVE`, `GOAL_ARCHIVED`, `INVALID_STATUS_CHANGE` and the place of state checks; §5.4 four endpoints and the record summary |
 | 0.7 | 2026-11-29 | Nara Kosiyaporn | Nitithorn Ketkaew | Sprint 3 contracts (D2-PR-2, Issue #110): §1.3 BR-12, BR-16 rows; §2.1 new entity `Reminder`; §2.2 ERD; §5.1 Goals actions (reminders) and Today's schedule; §5.3 codes `REMINDER_LIMIT`, `DUPLICATE_REMINDER`; §5.4 four endpoints and the record summary |
+| 0.8 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | F-08 contract v1.1 (Issue #113): §5.1 the summary is a Summary card on the Goals page, not a navigation item; participant navigation stays Templates, Goals |
 
 **Source:** `docs/project-brief.md` (P0, PR #2). Feature contracts (`docs/sprints/sprint-1/`) give the detailed endpoints, fields, and acceptance criteria; this document defines the overarching architectural patterns, data structures, and operational conventions they must adhere to.
 
@@ -447,7 +448,7 @@ The client is a single-page React application (`client/`). Navigation is chosen 
 | Goals | Participant | List own goals with template, unit, daily target and status | Open a goal; (v0.6) change target, pause, resume, archive; open Goal history (events, days, streak); (v0.7) add and delete reminders, see Today's schedule | 1 (extended in 2 and 3) |
 | Goal detail | Participant (owner) | Record today's or a recent entry; see entries and progress | Record entry | 1 |
 | Header (every screen when signed in) | Signed-in users | Show display name and role | Sign out | 1 |
-| Summary (v0.6) | Participant | Weekly or monthly summary of own goals | Switch week/month; previous/next period | 2 |
+| Summary card on Goals (v0.6, placement v0.8) | Participant | Weekly or monthly summary of own goals, shown at the top of the Goals page | Switch week/month; previous/next period | 2 |
 | Reminder schedule (v0.7) | Participant | Reminders section on each goal card and a Today's schedule card at the top of Goals (in-app only, nothing is sent) | Add reminder, delete reminder | 3 |
 
 Navigation items by role (implemented in `client/src/components/Layout.tsx`, `navItemsFor`):
@@ -455,7 +456,7 @@ Navigation items by role (implemented in `client/src/components/Layout.tsx`, `na
 | Role | Navigation |
 |---|---|
 | Not signed in | Sign in |
-| Participant | Templates, Goals, Summary (v0.6) |
+| Participant | Templates, Goals (v0.8: the summary is a card on Goals, not a navigation item) |
 | Program Manager | Templates |
 
 After sign-in the client calls `GET /api/auth/me`, then opens Templates. After sign-out, or when any request returns 401, the client clears the user and shows Sign in.
