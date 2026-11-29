@@ -3,7 +3,7 @@
 | Version | Date | Author | Reviewer | Change |
 |---|---|---|---|---|
 | 1.0 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Contract written before implementation (D2-PR-1, Issue #109; implementation Issue #113) |
-| 1.1 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Before implementation (Issue #113): the summary is a **Summary card at the top of the Goals page**, not a new navigation item. Reason: the existing tests pin the participant navigation (`client/tests/layout.test.tsx`: Templates, Goals) and the header width at 375 px (`e2e/header.spec.ts` TEST-L6-79/94), so a third item would change existing tests, which §7 forbids. API, rules and AC unchanged; §1.1, §4, TEST-UI-13, TEST-UI-14 and TEST-E2E-S2 wording changed |
+| 1.1 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Before implementation (Issue #113): the summary is a **Summary card at the top of the Goals page**, not a new navigation item. Reason: the existing tests pin the participant navigation (`client/tests/layout.test.tsx`: Templates, Goals) and the header width at 375 px (`e2e/header.spec.ts` TEST-L6-79/94), so a third item would change existing tests, which §7 forbids. API, rules and AC unchanged; §1.1, §4, TEST-UI-13, TEST-UI-14 and TEST-E2E-S2 wording changed. Also §4 states: loading and failure are quiet muted text (no alert/status element), because the existing Goals page tests TEST-UI-07, TEST-UI-08 and TEST-L6-65 expect only their own alert/status elements (same choice as the F-05 progress note) |
 
 **Requirements:** FR-13 · BR-10 (each day judged against its own target) · BR-11 (day rule shared with the streak) · BR-14 (paused/archived days) · BR-13 (corrected values count) · BR-05, BR-07 · NFR-01, NFR-07, NFR-09
 **Acceptance criteria:** AC-53..AC-57 (plus the Sprint 2 journey TEST-E2E-S2)
@@ -77,7 +77,7 @@ No schema change. Reads goals, `goal_events` (F-06) and entries of the caller on
 | Placement (v1.1) | A **Summary** card at the top of the Goals page (participants only). The navigation stays Templates, Goals for participants and Templates for program managers. |
 | Controls | **Week** / **Month** toggle (Week first); **Previous** and **Next** move by 7 days or one month; the label shows the period, e.g. "2026-11-09 – 2026-11-15" or "November 2026". |
 | Table | One row per goal: activity name, status badge, "achieved X of Y days", completion % (or "—" when `null`), total with unit. Overall line below: "Overall: 3 of 5 active days achieved (60%)". |
-| States (NFR-07) | `Loading` while fetching; `EmptyState` "No goals in this period." when `goals` is empty; `ErrorMessage` with the server message on failure. |
+| States (NFR-07) | (v1.1) While fetching: muted text "Loading summary..." (no `role="status"`); empty: `EmptyState` "No goals in this period."; failure: muted line "The summary is not available right now." (not an alert). Like the F-05 progress note, the card never adds an alert or status element, because the existing Goals page tests (TEST-UI-07, TEST-UI-08, TEST-L6-65) expect exactly the card's own alert/status elements. |
 
 ---
 
@@ -105,7 +105,7 @@ No schema change. Reads goals, `goal_events` (F-06) and entries of the caller on
 | TEST-57 | AC-57 | API + DB | P1 as in the worked example; P2 has a goal on the same template with entries | P1 GET week; P2 GET week; manager GET; no cookie GET | P1's body equals TEST-53's; P2 sees only P2's goal; 403; 401 |
 | TEST-04 | AC-04, AC-57 | API | — | `GET /api/summaries?period=week` added to the protected list | 401 (no new test) |
 | TEST-UI-13 | AC-53 (UI) | Component (`client/tests/summary.test.tsx`) | Mocked summary response | Render the Summary card; click Month; click Previous | requests `period=week&date=<today>`, then `period=month…`, then the previous month; table shows "achieved 2 of 3 days", "66.6%", "55 pages" and the overall line |
-| TEST-UI-14 | AC-53 (UI), NFR-07 | Component | Empty response; 500 response | Render the Summary card | "No goals in this period."; the error message in the card |
+| TEST-UI-14 | AC-53 (UI), NFR-07 | Component | Empty response; 500 response | Render the Summary card | "No goals in this period."; then "The summary is not available right now." and no alert element |
 | TEST-E2E-S2 | AC-40, AC-42, AC-48, AC-53 | E2E (`e2e/sprint2.spec.ts`) | Participant and a published template created by the test | Set a goal, log today, change the target, pause and resume, open Goal history, read the Summary card, reload | "Target updated."; badge PAUSED then ACTIVE; history shows the target change and streak; Summary shows the goal; everything still shown after reload |
 
 **Expected RED:** no summaries route (unknown route 404), no `periodBounds` (unit tests use a dynamic `import()` inside each test), no Summary card; existing tests unchanged.
