@@ -6,6 +6,7 @@ import { ErrorMessage } from "./ErrorMessage";
 import { Loading } from "./Loading";
 import { bangkokDate, bangkokDateTime } from "../dates";
 import { GoalControls } from "./GoalControls";
+import { SummaryCard } from "./SummaryCard";
 import { GoalHistory } from "./GoalHistory";
 
 // F-03 Goal setting & F-04 Daily activity logging — docs/sprints/sprint-1/F-04-logging.md
@@ -507,6 +508,8 @@ export function GoalsPage() {
   return (
     <div>
       <h1 className="h4 mb-4">My Goals</h1>
+      {/* F-08 v1.1: weekly / monthly summary card at the top of the Goals page */}
+      <SummaryCard />
       {goals.length === 0 ? (
         <EmptyState message="No goals yet. Choose a template on the Templates page to set one." />
       ) : (
