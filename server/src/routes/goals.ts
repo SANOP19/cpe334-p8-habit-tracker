@@ -7,6 +7,7 @@ import { calculateProgress } from "../lib/progress.js";
 import { isDbId } from "../lib/db-id.js";
 import { targetOn } from "../lib/goal-timeline.js";
 import { goalLifecycleRouter } from "./goal-lifecycle.js";
+import { goalRemindersRouter } from "./reminders.js";
 
 // F-03 Goal setting & F-04 Daily activity logging — docs/sprints/sprint-1/F-04-logging.md
 export const goalsRouter = Router();
@@ -16,6 +17,9 @@ goalsRouter.use(requireAuth, requireRole("PARTICIPANT"));
 
 // F-06 (Sprint 2): PATCH /:id (target) and PATCH /:id/status — docs/sprints/sprint-2/F-06-goal-lifecycle.md
 goalsRouter.use(goalLifecycleRouter);
+
+// F-09 (Sprint 3): /:id/reminders — docs/sprints/sprint-3/F-09-reminders.md
+goalsRouter.use(goalRemindersRouter);
 
 // Shape returned to the client: never includes participantId (only the caller's own goals are returned).
 const goalSelect = {

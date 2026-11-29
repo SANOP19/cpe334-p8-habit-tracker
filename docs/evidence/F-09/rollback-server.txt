@@ -1,0 +1,7 @@
+# Rollback compatibility — previous image's server suite against the new schema (F-09 §7 DoD, Issue #114)
+# Worktree of 268e697 (main = v0.4.0-sprint2, the image now deployed), npm ci, prisma generate from its own schema; no migration run from it
+# Test DB: already migrated with 20261130000100_reminders (checked: to_regclass('public.reminders') = reminders; _prisma_migrations has 1 row for it)
+# Time: 2026-11-29 ~17:10 ICT; Node v24.14.0; npm 11.9.0; psql (PostgreSQL) 18.1; Windows 11
+# Command: (worktree/server) npx vitest run
+# Result: Test Files 19 passed (19); Tests 128 passed (128) — the previous code works with the reminders table present
+#   (its harness TRUNCATE does not name "reminders"; TRUNCATE ... CASCADE on "goals" empties it through the foreign key)

@@ -8,15 +8,18 @@ import { bangkokDate, bangkokDateTime } from "../dates";
 import { GoalControls } from "./GoalControls";
 import { SummaryCard } from "./SummaryCard";
 import { GoalHistory } from "./GoalHistory";
+import { GoalReminders } from "./GoalReminders";
+import { TodaySchedule } from "./TodaySchedule";
 
 // F-03 Goal setting & F-04 Daily activity logging — docs/sprints/sprint-1/F-04-logging.md
 
 interface GoalCardProps {
   goal: Goal;
   onGoalChange: (goal: Goal) => void;
+  onRemindersChanged: () => void;
 }
 
-function GoalCard({ goal, onGoalChange }: GoalCardProps) {
+function GoalCard({ goal, onGoalChange, onRemindersChanged }: GoalCardProps) {
   const [entries, setEntries] = useState<ActivityEntry[]>([]);
   const [loadingEntries, setLoadingEntries] = useState(true);
   const [entryDate, setEntryDate] = useState(() => bangkokDate());
@@ -460,6 +463,9 @@ function GoalCard({ goal, onGoalChange }: GoalCardProps) {
             </ul>
           )}
         </div>
+
+        {/* F-09 v1.1: after Logged entries, so the card's first list item stays the first entry */}
+        <GoalReminders goal={goal} onChanged={onRemindersChanged} />
       </div>
     </div>
   );
@@ -468,6 +474,8 @@ function GoalCard({ goal, onGoalChange }: GoalCardProps) {
 export function GoalsPage() {
   const [goals, setGoals] = useState<Goal[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // F-09: Today's schedule is requested again after a reminder is added or deleted
+  const [scheduleVersion, setScheduleVersion] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -499,7 +507,7 @@ export function GoalsPage() {
     <div className="row g-3">
       {list.map((g) => (
         <div className="col-md-6" key={g.id}>
-          <GoalCard goal={g} onGoalChange={replaceGoal} />
+          <GoalCard goal={g} onGoalChange={replaceGoal} onRemindersChanged={() => setScheduleVersion((v) => v + 1)} />
         </div>
       ))}
     </div>
@@ -510,6 +518,8 @@ export function GoalsPage() {
       <h1 className="h4 mb-4">My Goals</h1>
       {/* F-08 v1.1: weekly / monthly summary card at the top of the Goals page */}
       <SummaryCard />
+      {/* F-09 v1.1: Today's schedule below the Summary card (in-app only, nothing is sent) */}
+      <TodaySchedule version={scheduleVersion} />
       {goals.length === 0 ? (
         <EmptyState message="No goals yet. Choose a template on the Templates page to set one." />
       ) : (

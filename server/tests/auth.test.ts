@@ -11,7 +11,7 @@ import { createUser, sessionCookie, sessionCookieLine, tokenOf } from "./helpers
 const PASSWORD = "Correct-Horse-1";
 
 // Every protected endpoint. Later feature PRs add their endpoints here (AC-04).
-const PROTECTED_ENDPOINTS: Array<{ method: "get" | "post" | "patch"; path: string }> = [
+const PROTECTED_ENDPOINTS: Array<{ method: "get" | "post" | "patch" | "delete"; path: string }> = [
   { method: "get", path: "/api/auth/me" },
   { method: "post", path: "/api/auth/logout" },
   { method: "get", path: "/api/templates" },
@@ -30,6 +30,11 @@ const PROTECTED_ENDPOINTS: Array<{ method: "get" | "post" | "patch"; path: strin
   { method: "get", path: "/api/goals/1/history" },
   // F-08 (Sprint 2, AC-57)
   { method: "get", path: "/api/summaries?period=week" },
+  // F-09 (Sprint 3, AC-63)
+  { method: "post", path: "/api/goals/1/reminders" },
+  { method: "get", path: "/api/goals/1/reminders" },
+  { method: "delete", path: "/api/goals/1/reminders/1" },
+  { method: "get", path: "/api/reminders/today" },
 ];
 
 const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
