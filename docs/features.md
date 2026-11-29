@@ -10,6 +10,7 @@
 | 0.5 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | F-06 status → Tested (D2-PR-3, Issue #111) |
 | 0.6 | 2026-11-29 | Nara Kosiyaporn | Nitithorn Ketkaew | F-07 status → Tested — `4af3358` (D2-PR-4, Issue #112) |
 | 0.7 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | F-08 status → Tested (D2-PR-5, Issue #113) |
+| 0.8 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | F-09 status → Tested (D2-PR-6, Issue #114) |
 
 Requirement IDs are defined in `docs/srs.md` §4. Acceptance criteria (AC) and planned tests for Sprint 1 are listed in `docs/project-brief.md` §9; from the Lab 7 change on, each feature contract (§5, §6) holds its AC and tests. All are mapped in `docs/traceability.md`.
 
@@ -29,7 +30,7 @@ Requirement IDs are defined in `docs/srs.md` §4. Acceptance criteria (AC) and p
 | **F-06** | Goal revision, pause and archive | A participant changes the target of an active or paused goal (applies from today), pauses, resumes or archives it; every change is a dated goal event, so past days keep their own target; only active goals accept entries and corrections. | FR-10, BR-10, BR-14, BR-15 | F-03, F-04, F-05 | 2 | Tested — AC-40..AC-47 pass at `513ac44` (contract v1.1, Issue #111); accepted when released in `v0.4.0-sprint2` |
 | **F-07** | History and streak | Goal history (goal events and every logged day with the target of that day) and the current and longest streak; corrected days link to the entry correction history (FR-16). | FR-11, FR-12, BR-11 | F-04, F-06 | 2 | Tested — `4af3358` (Issue #112) |
 | **F-08** | Progress summaries | Weekly (Monday–Sunday) and monthly summaries per own goal and overall: active, logged and achieved days, completion rate, total value. | FR-13 | F-05, F-06 (day rule of the F-07 contract) | 2 | Tested — AC-53..AC-57 and TEST-E2E-S2 pass at `347348d` (contract v1.1, Issue #113); accepted when released in `v0.4.0-sprint2` |
-| **F-09** | Reminder schedule placeholders | A participant adds and deletes reminders (time HH:MM and weekdays, at most 3 per goal, one per time) on own active or paused goals and sees today's reminders of active goals in the application; nothing is sent. | FR-14, BR-12, BR-16 | F-03, F-06 | 3 | Planned — contract `docs/sprints/sprint-3/F-09-reminders.md` v1.0 (Issue #114) |
+| **F-09** | Reminder schedule placeholders | A participant adds and deletes reminders (time HH:MM and weekdays, at most 3 per goal, one per time) on own active or paused goals and sees today's reminders of active goals in the application; nothing is sent. | FR-14, BR-12, BR-16 | F-03, F-06 | 3 | Tested — AC-58..AC-63 and TEST-E2E-S3 pass at `4b96d8c` (contract v1.1, Issue #114); accepted when released in `v0.5.0-rc1` |
 
 ---
 

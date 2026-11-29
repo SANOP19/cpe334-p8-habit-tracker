@@ -105,6 +105,7 @@ Lab 6 limits on AI (in addition to the list below):
 | #120 | Contract fix F-06 v1.1 / F-05 v1.4 (progress keeps its shape), found while starting F-06 | Claude Code | Nitithorn | Nara |
 | D2-PR-3 (F-06, #111) | RED tests written from the merged contract and run before any implementation; migration generated with `prisma migrate diff`; goal lifecycle routes, BR-15 checks, per-day target in progress, Goals page controls; RED/GREEN/regression/rollback runs and evidence | Claude Code | Nitithorn | Nara |
 | D2-PR-5 (F-08, #113) | Contract fix #123 (Summary card, quiet states) found while writing the tests; RED tests from the merged contract run before implementation; `periods.ts`, summaries route, `SummaryCard.tsx`, Sprint 2 E2E journey; RED/GREEN runs and evidence | Claude Code | Nitithorn | Nara |
+| D2-PR-6 (F-09, #114) | Contract fix #126 (Today's schedule section, quiet states, Reminders after entries) found before the tests; RED tests from the merged contract; migration, reminders routes with the goal row lock, `GoalReminders.tsx`, `TodaySchedule.tsx`, Sprint 3 E2E journey; lock and rollback checks; RED/GREEN runs and evidence | Claude Code | Nitithorn | Nara |
 | D2-PR-4 (F-07, #112) | RED tests (`streak.test.ts`, `history.test.ts`, `history.test.tsx`, `TEST-04`) written from the merged contract and run before implementation; `calculateStreak`, `GET /api/goals/:id/history`, `GoalHistory.tsx`; RED/GREEN/regression runs, evidence and traceability 2.7 | Antigravity | Nara | Nitithorn |
 
 ## What AI was not trusted with

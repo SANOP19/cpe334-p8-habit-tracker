@@ -1,0 +1,294 @@
+# RED run — F-09 server (Issue #114)
+# Commit under test: 6aed1f8066db17808db253190cd354a4d9fa31c9 (test(red)); base c8e444d (staging/sprint-3 after #126)
+# Implementation set aside with git stash (only server/src, server/prisma, client/src, server/tests/harness.ts); git diff --stat c8e444d -- those paths -> (empty); prisma generate from the base schema; both tsc --noEmit clean
+# Test DB: already had 20261130000100_reminders from the local GREEN check (the base code does not read the table; the new tests fail on the HTTP routes)
+# Time: 2026-11-29 ~17:16 ICT; Node v24.14.0; npm 11.9.0; psql (PostgreSQL) 18.1; Windows 11
+# Command: npm --prefix server test
+# Result: 7 failed | 127 passed (134) — TEST-58..TEST-63 (routes are unknown: 404) + TEST-04 (GET /api/reminders/today 404, not 401); all AssertionErrors
+
+
+> habit-tracker-server@1.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 C:/Users/nopni/Project_SE/server
+
+ ✓ tests/goal-lifecycle.test.ts (13 tests) 4861ms
+   ✓ F-06 goal revision, pause and archive > TEST-40 (AC-40): a target change applies from today; earlier days keep their target; the last change of a day counts 762ms
+   ✓ F-06 goal revision, pause and archive > TEST-42b (AC-42): refused status and target changes answer 409/422 and change nothing 391ms
+   ✓ F-06 goal revision, pause and archive > TEST-43 (AC-43): while a goal is paused a new goal may be created; resuming the old one is refused; simultaneous resumes leave one ACTIVE goal 687ms
+   ✓ F-06 goal revision, pause and archive > TEST-45a (AC-45): a correction on a paused or archived goal is refused and nothing changes 405ms
+   ✓ F-06 goal revision, pause and archive > TEST-45b (AC-45): correcting a day before a target change uses the target of that day 363ms
+   ✓ F-06 goal revision, pause and archive > TEST-47a (AC-47): a goal without events keeps Sprint 1 progress, also after its first target change 318ms
+   ✓ F-06 goal revision, pause and archive > TEST-47c (AC-47): two simultaneous first changes of a goal without events store exactly one CREATED event 367ms
+   ✓ F-06 goal revision, pause and archive > TEST-47b (AC-47): the migration backfill gives an existing goal one CREATED event dated by its Bangkok creation day 360ms
+ ✓ tests/entry-correction.test.ts (10 tests) 4441ms
+   ✓ Lab 7 CR #99 — entry correction with revision history (F-04 v1.2) > TEST-34a (AC-34): the owner corrects value and note with a reason; a revision is stored and readable 848ms
+   ✓ Lab 7 CR #99 — entry correction with revision history (F-04 v1.2) > TEST-35a (AC-35): an entry 6 days old can be corrected; 7 days old is locked 542ms
+   ✓ Lab 7 CR #99 — entry correction with revision history (F-04 v1.2) > TEST-35b (AC-35, NFR-09): the lock moves at midnight in Asia/Bangkok, not UTC 344ms
+   ✓ Lab 7 CR #99 — entry correction with revision history (F-04 v1.2) > TEST-36 (AC-36): invalid corrections are rejected with 422 and change nothing 792ms
+   ✓ Lab 7 CR #99 — entry correction with revision history (F-04 v1.2) > TEST-37 (AC-37): both routes reject other users, managers and unknown entries without changes 363ms
+   ✓ Lab 7 CR #99 — entry correction with revision history (F-04 v1.2) > TEST-38c (AC-38, NFR-10): of two simultaneous corrections of the same version exactly one wins (5 rounds) 576ms
+ ❯ tests/reminders.test.ts (6 tests | 6 failed) 2094ms
+   × F-09 reminder schedule placeholders > TEST-58 (AC-58): reminders are added to ACTIVE and PAUSED goals and listed by time with days in canonical order 669ms
+     → expected 404 to be 201 // Object.is equality
+   × F-09 reminder schedule placeholders > TEST-59 (AC-59): invalid times and days give 422 with the field in details and store nothing; 00:00 and 23:59 are accepted 180ms
+     → time "24:00": expected 404 to be 422 // Object.is equality
+   × F-09 reminder schedule placeholders > TEST-60 (AC-60): limit of 3, one reminder per time, archived goals refused, simultaneous adds never exceed 3 277ms
+     → POST reminder 06:00 MON: expected 404 to be 201 // Object.is equality
+   × F-09 reminder schedule placeholders > TEST-61 (AC-61): the owner deletes a reminder; unknown or other-goal reminders give 404; archived goals give 409 396ms
+     → POST reminder 07:00 MON: expected 404 to be 201 // Object.is equality
+   × F-09 reminder schedule placeholders > TEST-62 (AC-62): today's schedule has only ACTIVE goals' reminders for the Bangkok weekday, switching at 17:00 UTC; nothing is sent 276ms
+     → POST reminder 08:00 SUN: expected 404 to be 201 // Object.is equality
+   × F-09 reminder schedule placeholders > TEST-63 (AC-63): the four routes give 401 without a session, 403 to managers, 404 for others' goals and ids above INT4; nothing changes 294ms
+     → POST reminder 07:00 MON: expected 404 to be 201 // Object.is equality
+ ✓ tests/logging.test.ts (14 tests) 4362ms
+   ✓ F-04 Daily activity logging > TEST-17 (AC-17): participant records daily activity for own goal and reads it back 648ms
+   ✓ F-04 Daily activity logging > TEST-22 (AC-22 / NFR-10): two simultaneous submissions store exactly one row and return 409 for the second 477ms
+   ✓ F-04 Daily activity logging > TEST-28 (AC-28): activity entries persist across database reconnect / restart 450ms
+   ✓ F-04 Daily activity logging > TEST-L6-63 (#63, F-04 §2): a note that is not text is 422 VALIDATION_ERROR on note; null still means no note 311ms
+ ✓ tests/templates.test.ts (12 tests) 3583ms
+   ✓ F-02 Activity Template Management > TEST-07 (AC-07): program manager creates a draft template with valid fields (201 Created) 497ms
+   ✓ F-02 Activity Template Management > TEST-L6-86 (AC-08, F-02 v1.2): a negative minValue is rejected with 422 INVALID_RANGE and no row is created 528ms
+   ✓ F-02 Activity Template Management > TEST-08c (AC-08): non-number values for minValue or maxValue return 422 VALIDATION_ERROR 435ms
+   ✓ F-02 Activity Template Management > TEST-11b (AC-11): program manager calls GET /api/templates and sees all own templates 306ms
+stderr | tests/progress.test.ts > F-05 progress API and privacy > TEST-29 (AC-29): every kind of error has the same safe body
+Internal Server Error: Error: Simulated unhandled database failure
+    at C:\Users\nopni\Project_SE\server\src\app.ts:63:11
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:284:15
+    at router.process_params (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:280:10)
+    at jsonParser (C:\Users\nopni\Project_SE\server\node_modules\body-parser\lib\types\json.js:117:7)
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+
+ ✓ tests/progress.test.ts (12 tests) 2202ms
+   ✓ F-05 progress API and privacy > TEST-24b (AC-24): progress endpoint returns per-day percentages and counts for the owner 760ms
+   ✓ F-05 progress API and privacy > TEST-25 (AC-25): a participant reads their own progress but gets 404 for another participant's goal, entries and progress 301ms
+   ✓ F-05 progress API and privacy > TEST-29 (AC-29): every kind of error has the same safe body 545ms
+ ✓ tests/history.test.ts (5 tests) 2422ms
+   ✓ F-07 goal history and streak > TEST-48 (AC-48): returns events newest first, days newest first with day target, and works for ARCHIVED goals 1021ms
+   ✓ F-07 goal history and streak > TEST-49 (AC-49): computes streak for cases a, b and c 355ms
+   ✓ F-07 goal history and streak > TEST-51 (AC-51): switches asOf and today at 17:00 UTC (Asia/Bangkok midnight) 361ms
+   ✓ F-07 goal history and streak > TEST-52 (AC-52): enforces 401, 403, 404 and leaks no data 386ms
+ ✓ tests/summaries.test.ts (6 tests) 3308ms
+   ✓ F-08 weekly and monthly summaries > TEST-53 (AC-53): the week of today gives the worked-example counts per goal and overall 1129ms
+   ✓ F-08 weekly and monthly summaries > TEST-54a (AC-54): a period before every goal is empty; a period after today has zeros and null rates 368ms
+   ✓ F-08 weekly and monthly summaries > TEST-54b (AC-54): the month of today covers 1-30 November with the same counts 332ms
+   ✓ F-08 weekly and monthly summaries > TEST-55 (AC-55): each day uses its own target and a corrected value counts 679ms
+   ✓ F-08 weekly and monthly summaries > TEST-57 (AC-57): only the caller's own data counts; manager 403; no session 401 565ms
+ ✓ tests/goals.test.ts (10 tests) 3896ms
+   ✓ F-03 Goal setting > TEST-12 (AC-12): participant creates an ACTIVE goal owned by the caller, even if the body names another user 688ms
+   ✓ F-03 Goal setting > TEST-13c (AC-13): non-number target or invalid templateId is a 422 VALIDATION_ERROR 369ms
+   ✓ F-03 Goal setting > TEST-14 (AC-14): draft or unknown template is rejected with TEMPLATE_NOT_PUBLISHED 382ms
+   ✓ F-03 Goal setting > TEST-15a (AC-15): a second active goal on the same template is 409; other templates and other participants are fine 408ms
+   ✓ F-03 Goal setting > TEST-15b (AC-15): two simultaneous requests for the same template store exactly one goal 545ms
+   ✓ F-03 Goal setting > TEST-32 (AC-32): program manager cannot read goals 301ms
+   ✓ F-03 Goal setting > TEST-G1 (BR-05): participants see only their own goals; another participant's goal is 404 446ms
+stdout | tests/auth.test.ts > F-01 Authentication and session > TEST-06 (AC-06): seeded passwords are stored as bcrypt hashes and the seed password signs in
+Seeding Habit Tracker database...
+
+stdout | tests/auth.test.ts > F-01 Authentication and session > TEST-06 (AC-06): seeded passwords are stored as bcrypt hashes and the seed password signs in
+Habit Tracker seeding completed successfully.
+
+ ❯ tests/auth.test.ts (10 tests | 1 failed) 2285ms
+   ✓ F-01 Authentication and session > TEST-01 (AC-01): valid sign-in returns the user, sets an HttpOnly session cookie and stores only the token hash 480ms
+   × F-01 Authentication and session > TEST-04 (AC-04): every protected endpoint rejects a missing or unknown session with 401 and no data 267ms
+     → GET /api/reminders/today cookie=undefined: expected 404 to be 401 // Object.is equality
+   ✓ F-01 Authentication and session > TEST-06 (AC-06): seeded passwords are stored as bcrypt hashes and the seed password signs in 489ms
+ ✓ tests/db-constraints.test.ts (3 tests) 963ms
+   ✓ P1 Database Schema Constraints against Real PostgreSQL > inserting a second activity_entries row with the same goalId + entryDate fails (BR-04 unique constraint) 491ms
+ ✓ tests/ids.test.ts (4 tests) 1835ms
+   ✓ Lab 6 KI-1 (#59): ids outside the database integer range > TEST-L6-59a: goal routes answer 404 NOT_FOUND for ids above 2147483647 777ms
+   ✓ Lab 6 KI-1 (#59): ids outside the database integer range > TEST-L6-59b: creating a goal with templateId above 2147483647 is 422 TEMPLATE_NOT_PUBLISHED 469ms
+   ✓ Lab 6 KI-1 (#59): ids outside the database integer range > TEST-L6-59d (control): the largest valid id 2147483647 already gets the unknown-id answers 481ms
+ ✓ tests/streak.test.ts (5 tests) 28ms
+ ✓ tests/goal-timeline.test.ts (3 tests) 5ms
+ ✓ tests/client-static.test.ts (6 tests) 677ms
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > seeded passwords are stored as salted bcrypt hashes in the database and never as plain text
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > seeded passwords are stored as salted bcrypt hashes in the database and never as plain text
+Habit Tracker seeding completed successfully.
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > seedDatabase throws an error when seed passwords are missing from the environment
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent
+Habit Tracker seeding completed successfully.
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent
+Habit Tracker seeding completed successfully.
+
+ ✓ tests/seed.test.ts (3 tests) 1349ms
+   ✓ P1 Password Security & Seed Integrity against Real PostgreSQL > seeded passwords are stored as salted bcrypt hashes in the database and never as plain text 706ms
+   ✓ P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent 597ms
+stderr | tests/health.test.ts > P1 Health Endpoint and Global Error Handler > unhandled runtime error returns 500 with sanitized code and generic message (NFR-05)
+Internal Server Error: Error: Simulated unhandled database failure
+    at C:\Users\nopni\Project_SE\server\src\app.ts:63:11
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:284:15
+    at router.process_params (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:280:10)
+    at jsonParser (C:\Users\nopni\Project_SE\server\node_modules\body-parser\lib\types\json.js:117:7)
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+
+ ✓ tests/health.test.ts (4 tests) 216ms
+ ✓ tests/periods.test.ts (2 tests) 46ms
+ ✓ tests/ready.test.ts (3 tests) 442ms
+ ✓ tests/require-role.test.ts (3 tests) 15ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/auth.test.ts > F-01 Authentication and session > TEST-04 (AC-04): every protected endpoint rejects a missing or unknown session with 401 and no data
+AssertionError: GET /api/reminders/today cookie=undefined: expected 404 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 404
+
+ ❯ tests/auth.test.ts:132:80
+    130|         const req = request(app)[method](path);
+    131|         const res = cookie ? await req.set("Cookie", cookie) : await r…
+    132|         expect(res.status, `${method.toUpperCase()} ${path} cookie=${c…
+       |                                                                                ^
+    133|         expect(res.body).toEqual({ error: { code: "UNAUTHENTICATED", m…
+    134|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  tests/reminders.test.ts > F-09 reminder schedule placeholders > TEST-58 (AC-58): reminders are added to ACTIVE and PAUSED goals and listed by time with days in canonical order
+AssertionError: expected 404 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 404
+
+ ❯ tests/reminders.test.ts:102:28
+    100| 
+    101|     const evening = await addReminder(aCookie, active, { time: "20:00"…
+    102|     expect(evening.status).toBe(201);
+       |                            ^
+    103|     const morning = await addReminder(aCookie, active, { time: "07:30"…
+    104|     expect(morning.status).toBe(201);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  tests/reminders.test.ts > F-09 reminder schedule placeholders > TEST-59 (AC-59): invalid times and days give 422 with the field in details and store nothing; 00:00 and 23:59 are accepted
+AssertionError: time "24:00": expected 404 to be 422 // Object.is equality
+
+- Expected
++ Received
+
+- 422
++ 404
+
+ ❯ tests/reminders.test.ts:137:58
+    135|     for (const time of ["24:00", "7:05", "12:60", "", "7.30"]) {
+    136|       const res = await addReminder(aCookie, goal, { time, days: ["MON…
+    137|       expect(res.status, `time ${JSON.stringify(time)}`).toBe(422);
+       |                                                          ^
+    138|       expect(res.body).toEqual({
+    139|         error: { code: "VALIDATION_ERROR", message: "Invalid reminder.…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  tests/reminders.test.ts > F-09 reminder schedule placeholders > TEST-60 (AC-60): limit of 3, one reminder per time, archived goals refused, simultaneous adds never exceed 3
+AssertionError: POST reminder 06:00 MON: expected 404 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 404
+
+ ❯ add tests/reminders.test.ts:70:67
+     68|   async function add(cookie: string, goalId: number, time: string, day…
+     69|     const res = await addReminder(cookie, goalId, { time, days });
+     70|     expect(res.status, `POST reminder ${time} ${days.join(",")}`).toBe…
+       |                                                                   ^
+     71|     return res.body.reminder.id;
+     72|   }
+ ❯ tests/reminders.test.ts:158:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  tests/reminders.test.ts > F-09 reminder schedule placeholders > TEST-61 (AC-61): the owner deletes a reminder; unknown or other-goal reminders give 404; archived goals give 409
+AssertionError: POST reminder 07:00 MON: expected 404 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 404
+
+ ❯ add tests/reminders.test.ts:70:67
+     68|   async function add(cookie: string, goalId: number, time: string, day…
+     69|     const res = await addReminder(cookie, goalId, { time, days });
+     70|     expect(res.status, `POST reminder ${time} ${days.join(",")}`).toBe…
+       |                                                                   ^
+     71|     return res.body.reminder.id;
+     72|   }
+ ❯ tests/reminders.test.ts:205:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  tests/reminders.test.ts > F-09 reminder schedule placeholders > TEST-62 (AC-62): today's schedule has only ACTIVE goals' reminders for the Bangkok weekday, switching at 17:00 UTC; nothing is sent
+AssertionError: POST reminder 08:00 SUN: expected 404 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 404
+
+ ❯ add tests/reminders.test.ts:70:67
+     68|   async function add(cookie: string, goalId: number, time: string, day…
+     69|     const res = await addReminder(cookie, goalId, { time, days });
+     70|     expect(res.status, `POST reminder ${time} ${days.join(",")}`).toBe…
+       |                                                                   ^
+     71|     return res.body.reminder.id;
+     72|   }
+ ❯ tests/reminders.test.ts:241:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  tests/reminders.test.ts > F-09 reminder schedule placeholders > TEST-63 (AC-63): the four routes give 401 without a session, 403 to managers, 404 for others' goals and ids above INT4; nothing changes
+AssertionError: POST reminder 07:00 MON: expected 404 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 404
+
+ ❯ add tests/reminders.test.ts:70:67
+     68|   async function add(cookie: string, goalId: number, time: string, day…
+     69|     const res = await addReminder(cookie, goalId, { time, days });
+     70|     expect(res.status, `POST reminder ${time} ${days.join(",")}`).toBe…
+       |                                                                   ^
+     71|     return res.body.reminder.id;
+     72|   }
+ ❯ tests/reminders.test.ts:276:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+ Test Files  2 failed | 18 passed (20)
+      Tests  7 failed | 127 passed (134)
+   Start at  17:16:58
+   Duration  65.88s (transform 453ms, setup 0ms, collect 13.84s, tests 39.03s, environment 5ms, prepare 5.48s)
+
