@@ -60,3 +60,21 @@ export interface GoalProgress {
   achievedCount: number;
   days: Array<{ entryDate: string; value: number; percent: number; achieved: boolean }>;
 }
+
+// F-09 (Sprint 3): display-only reminders (nothing is sent — BR-12)
+export type DayCode = "MON" | "TUE" | "WED" | "THU" | "FRI" | "SAT" | "SUN";
+
+export interface Reminder {
+  id: number;
+  goalId: number;
+  time: string;
+  days: DayCode[];
+  createdAt: string;
+}
+
+export interface TodayReminder {
+  reminderId: number;
+  time: string;
+  goalId: number;
+  templateName: string;
+}
