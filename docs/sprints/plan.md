@@ -89,7 +89,9 @@ Allocation change (v0.2): F-06 is authored by Nitithorn instead of Nara, because
 | PR | Issue | Content | Author | Reviewer (merges) |
 |---|---|---|---|---|
 | D2-PR-2 | #110 | Sprint 3 contracts and remaining-work list | Nara | Nitithorn |
-| D2-PR-6 | #114 | F-09 reminders (into `staging/sprint-3`) | Nara | Nitithorn |
-| REL-RC | — | Release candidate `v0.5.0-rc1` (the version that is submitted) | Nitithorn | Nara |
+| D2-PR-6 | #114 | F-09 reminders (into `staging/sprint-3`) | Nitithorn | Nara |
+| REL-RC | #116 | Release candidate `v0.5.0-rc1` (the version that is submitted) | Nitithorn | Nara |
+
+Allocation change (v0.3): F-09 is authored by Nitithorn instead of Nara, agreed by both members; Nara reviews and merges. Authors still alternate across PRs.
 
 Question Q-03 (whether Sprint 3 needs an additional feature) is open with the instructor/TA; any added feature will be recorded as an approved change in `docs/traceability.md` §6.

@@ -2,7 +2,7 @@
 
 | Version | Date | Author | Reviewer | Change |
 |---|---|---|---|---|
-| 1.0 | 2026-11-29 | Nara Kosiyaporn | Nitithorn Ketkaew | Contract written before implementation (D2-PR-2, Issue #110; implementation Issue #114) |
+| 1.0 | 2026-11-29 | Nara Kosiyaporn | Nitithorn Ketkaew | Contract written before implementation (D2-PR-2, Issue #110; implementation Issue #114, author Nitithorn Ketkaew) |
 
 **Requirements:** FR-14 · **BR-12** (reminders are placeholders) · **BR-16** (reminder rules, new) · BR-05, BR-07 (privacy) · BR-14 (archived goals are read-only) · NFR-01, NFR-07, NFR-09 · role matrix (SDS §5.4)
 **Acceptance criteria:** AC-58..AC-63 (plus the Sprint 3 journey TEST-E2E-S3)
@@ -44,7 +44,7 @@ Checks 6–7 and the insert run in **one transaction that locks the goal row** (
 
 ### 1.4 Other routes
 - `GET /api/goals/:id/reminders` → 200 `{ "reminders": [...] }` sorted by `time` (checks 1–3). Works for ACTIVE, PAUSED and ARCHIVED goals.
-- `DELETE /api/goals/:id/reminders/:reminderId` → 204. Checks 1–3, then `:reminderId` is a database id and belongs to this goal, else 404 `NOT_FOUND` "Reminder not found."; archived goal → 409 `GOAL_ARCHIVED`.
+- `DELETE /api/goals/:id/reminders/:reminderId` → 204. Order of checks: 1–3 as above → `:reminderId` is a database id and the reminder belongs to this goal, else 404 `NOT_FOUND` "Reminder not found." → the goal is not ARCHIVED, else 409 `GOAL_ARCHIVED`. So when the goal is archived and the reminder id is unknown, the answer is 404 (404 before 409, SDS §5.3).
 - `GET /api/reminders/today` (new router `/api/reminders`, `requireAuth` + `requireRole("PARTICIPANT")`) → 200 `{ "reminders": [ { "reminderId", "time", "goalId", "templateName" } ] }`: the caller's ACTIVE goals only, reminders whose `days` contain today's weekday in Asia/Bangkok, sorted by `time` then `goalId`.
 
 ### 1.5 Permissions
