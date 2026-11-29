@@ -1,0 +1,9 @@
+# Row-lock check — TEST-60 race part (AC-60, Issue #114)
+# Purpose: show that the goal row lock (SELECT ... FOR UPDATE in POST /api/goals/:id/reminders) is what keeps a goal at 3 reminders
+# Time: 2026-11-29 ~17:08 ICT; Node v24.14.0; npm 11.9.0; psql (PostgreSQL) 18.1; Windows 11
+# Step 1 (local only, never committed): the lock line in server/src/routes/reminders.ts replaced by a comment
+#   Command (3 times): npx vitest run tests/reminders.test.ts -t "TEST-60"
+#   Result each time: 1 failed | 5 skipped — AssertionError: round 1: expected [ 201, 201 ] to deeply equal [ 201, 422 ] (a 4th reminder was stored)
+# Step 2: lock restored (file identical to commit 1bff260; grep -c "FOR UPDATE" = 1)
+#   Command (5 times): npx vitest run tests/reminders.test.ts
+#   Result each time: 6 passed

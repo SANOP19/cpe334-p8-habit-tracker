@@ -1,0 +1,1116 @@
+# RED run — F-09 client (Issue #114)
+# Commit under test: 6aed1f8066db17808db253190cd354a4d9fa31c9 (test(red)); client/src identical to c8e444d
+# Time: 2026-11-29 ~17:17 ICT; Node v24.14.0; npm 11.9.0; psql (PostgreSQL) 18.1; Windows 11
+# Command: npm --prefix client test
+# Result: 2 failed | 50 passed (52) — TEST-UI-15 (no "Add reminder" button), TEST-UI-16 (no "Today's schedule" region)
+
+
+> habit-tracker-client@0.1.0 test
+> vitest run
+
+
+ RUN  v2.1.9 C:/Users/nopni/Project_SE/client
+
+ ✓ tests/api.test.ts (6 tests) 35ms
+ ✓ tests/layout.test.tsx (4 tests) 227ms
+ ✓ tests/components.test.tsx (4 tests) 160ms
+ ✓ tests/progress.test.tsx (2 tests) 647ms
+   ✓ TEST-UI-08 progress on the Goals page > keeps the card usable and shows a quiet note when progress cannot be loaded 347ms
+ ✓ tests/app.test.tsx (2 tests) 567ms
+   ✓ TEST-UI-02 App session handling > shows the Sign in page when /api/auth/me returns 401 379ms
+ ✓ tests/summary.test.tsx (2 tests) 632ms
+   ✓ F-08 Summary card > TEST-UI-13 (AC-53): shows the week of today, switches to Month and moves to the previous month 581ms
+ ✓ tests/history.test.tsx (2 tests) 740ms
+   ✓ GoalsPage goal history and streak (AC-48) > TEST-UI-11: shows streak line, goal changes newest first, and day rows with their own target 574ms
+ ✓ tests/goals.test.tsx (6 tests) 905ms
+   ✓ F-03 Goal setting UI > TEST-UI-05: participant sets a goal from a published template 614ms
+stderr | tests/signin.test.tsx > TEST-UI-01 SignInPage > disables the button while the request is in progress
+Warning: An update to SignInPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at SignInPage (C:\Users\nopni\Project_SE\client\src\components\SignInPage.tsx:11:23)
+
+ ✓ tests/signin.test.tsx (4 tests) 1669ms
+   ✓ TEST-UI-01 SignInPage > posts the credentials and reports the signed-in user 562ms
+   ✓ TEST-UI-01 SignInPage > disables the button while the request is in progress 560ms
+ ✓ tests/goal-lifecycle.test.tsx (2 tests) 1557ms
+   ✓ F-06 goal controls on the Goals page > TEST-UI-09 (AC-40, AC-41): Change target sends PATCH, shows the new target, refreshes progress and keeps a rejected value 1059ms
+   ✓ F-06 goal controls on the Goals page > TEST-UI-10 (AC-42, AC-44): Pause hides logging and editing, Resume brings them back, Archive asks first 495ms
+ ✓ tests/logging.test.tsx (5 tests) 1664ms
+   ✓ F-04 Daily activity logging UI > TEST-UI-07: participant logs an activity entry and sees it added to the history 885ms
+ ✓ tests/templates.test.tsx (6 tests) 1907ms
+   ✓ F-02 Activity Template UI > TEST-UI-03: Program Manager view > renders create form, loads templates, and submits a new draft template 929ms
+   ✓ F-02 Activity Template UI > TEST-UI-03: Program Manager view > displays error message when minValue >= maxValue 550ms
+   ✓ F-02 Activity Template UI > TEST-UI-L6-86: negative minimum (F-02 v1.2) > the minimum input has min=0 and a negative minimum shows the error without calling the server 343ms
+ ✓ tests/entry-correction.test.tsx (5 tests) 1974ms
+   ✓ GoalsPage entry correction (AC-39) > TEST-39a: shows Edit button only for entries within the 7-day correction window 565ms
+   ✓ GoalsPage entry correction (AC-39) > TEST-39b: validates edit form, sends PATCH, updates row, shows Edited badge, and refreshes progress 621ms
+   ✓ GoalsPage entry correction (AC-39) > TEST-39c: shows 422 server error message and keeps typed inputs 411ms
+ ❯ tests/reminders.test.tsx (2 tests | 2 failed) 2459ms
+   × F-09 reminders on the Goals page > TEST-UI-15 (AC-58, AC-60, AC-61): Add reminder sends POST, shows the row, keeps a 409 message in the card and Delete removes the row 1435ms
+     → Unable to find role="button" and name "Add reminder"
+
+Ignored nodes: comments, script, style
+<div
+  class="card h-100"
+>
+  <div
+    class="card-body"
+  >
+    <div
+      class="d-flex justify-content-between align-items-start mb-2"
+    >
+      <h5
+        class="card-title mb-0"
+        style="min-width: 0; overflow-wrap: anywhere;"
+      >
+        Reading
+      </h5>
+      <span
+        class="badge text-bg-primary flex-shrink-0 ms-2"
+      >
+        ACTIVE
+      </span>
+    </div>
+    <p
+      class="card-text mb-3"
+      style="overflow-wrap: anywhere;"
+    >
+      Daily target: 
+      20
+       
+      pages
+    </p>
+    <div
+      class="mb-3"
+    >
+      <div
+        class="d-flex flex-wrap gap-2"
+      >
+        <button
+          class="btn btn-sm btn-outline-primary"
+          type="button"
+        >
+          Change target
+        </button>
+        <button
+          class="btn btn-sm btn-outline-secondary"
+          type="button"
+        >
+          Pause
+        </button>
+        <button
+          class="btn btn-sm btn-outline-danger"
+          type="button"
+        >
+          Archive
+        </button>
+      </div>
+    </div>
+    <div
+      class="mt-2"
+    >
+      <button
+        class="btn btn-sm btn-outline-secondary"
+        type="button"
+      >
+        Goal history
+      </button>
+    </div>
+    <div
+      class="border-top pt-3 mt-3"
+    >
+      <h6
+        class="h6 mb-2"
+      >
+        Log activity
+      </h6>
+      <form
+        class="mb-3"
+      >
+        <div
+          class="row g-2"
+        >
+          <div
+            class="col-sm-4"
+          >
+            <label
+              class="form-label small mb-1"
+              for="date-7"
+            >
+              Date
+            </label>
+            <input
+              aria-label="Date"
+              class="form-control form-control-sm"
+              id="date-7"
+              max="2026-11-29"
+              min="2026-11-23"
+              required=""
+              type="date"
+              value="2026-11-29"
+            />
+          </div>
+          <div
+            class="col-sm-4"
+          >
+            <label
+              class="form-label small mb-1"
+              for="amount-7"
+              style="overflow-wrap: anywhere;"
+            >
+              Amount (
+              pages
+              )
+            </label>
+            <input
+              aria-label="Amount (pages)"
+              class="form-control form-control-sm"
+              id="amount-7"
+              placeholder="10 - 50"
+              required=""
+              step="any"
+              type="number"
+              value=""
+            />
+          </div>
+          <div
+            class="col-sm-4"
+          >
+            <label
+              class="form-label small mb-1"
+              for="note-7"
+            >
+              Note (optional)
+            </label>
+            <input
+              aria-label="Note (optional)"
+              class="form-control form-control-sm"
+              id="note-7"
+              maxlength="500"
+              placeholder="Optional note"
+              type="text"
+              value=""
+            />
+          </div>
+        </div>
+        <div
+          class="mt-2 text-end"
+        >
+          <button
+            class="btn btn-sm btn-primary"
+            type="submit"
+          >
+            Save entry
+          </button>
+        </div>
+      </form>
+      <h6
+        class="h6 mb-2"
+      >
+        Logged entries
+      </h6>
+      <p
+        class="small text-muted mb-2"
+      >
+        Progress is not available right now.
+      </p>
+      <div
+        class="text-muted small"
+      >
+        No entries logged yet.
+      </div>
+    </div>
+  </div>
+</div>
+
+Ignored nodes: comments, script, style
+<div
+  class="card h-100"
+>
+  <div
+    class="card-body"
+  >
+    <div
+      class="d-flex justify-content-between align-items-start mb-2"
+    >
+      <h5
+        class="card-title mb-0"
+        style="min-width: 0; overflow-wrap: anywhere;"
+      >
+        Reading
+      </h5>
+      <span
+        class="badge text-bg-primary flex-shrink-0 ms-2"
+      >
+        ACTIVE
+      </span>
+    </div>
+    <p
+      class="card-text mb-3"
+      style="overflow-wrap: anywhere;"
+    >
+      Daily target: 
+      20
+       
+      pages
+    </p>
+    <div
+      class="mb-3"
+    >
+      <div
+        class="d-flex flex-wrap gap-2"
+      >
+        <button
+          class="btn btn-sm btn-outline-primary"
+          type="button"
+        >
+          Change target
+        </button>
+        <button
+          class="btn btn-sm btn-outline-secondary"
+          type="button"
+        >
+          Pause
+        </button>
+        <button
+          class="btn btn-sm btn-outline-danger"
+          type="button"
+        >
+          Archive
+        </button>
+      </div>
+    </div>
+    <div
+      class="mt-2"
+    >
+      <button
+        class="btn btn-sm btn-outline-secondary"
+        type="button"
+      >
+        Goal history
+      </button>
+    </div>
+    <div
+      class="border-top pt-3 mt-3"
+    >
+      <h6
+        class="h6 mb-2"
+      >
+        Log activity
+      </h6>
+      <form
+        class="mb-3"
+      >
+        <div
+          class="row g-2"
+        >
+          <div
+            class="col-sm-4"
+          >
+            <label
+              class="form-label small mb-1"
+              for="date-7"
+            >
+              Date
+            </label>
+            <input
+              aria-label="Date"
+              class="form-control form-control-sm"
+              id="date-7"
+              max="2026-11-29"
+              min="2026-11-23"
+              required=""
+              type="date"
+              value="2026-11-29"
+            />
+          </div>
+          <div
+            class="col-sm-4"
+          >
+            <label
+              class="form-label small mb-1"
+              for="amount-7"
+              style="overflow-wrap: anywhere;"
+            >
+              Amount (
+              pages
+              )
+            </label>
+            <input
+              aria-label="Amount (pages)"
+              class="form-control form-control-sm"
+              id="amount-7"
+              placeholder="10 - 50"
+              required=""
+              step="any"
+              type="number"
+              value=""
+            />
+          </div>
+          <div
+            class="col-sm-4"
+          >
+            <label
+              class="form-label small mb-1"
+              for="note-7"
+            >
+              Note (optional)
+            </label>
+            <input
+              aria-label="Note (optional)"
+              class="form-control form-control-sm"
+              id="note-7"
+              maxlength="500"
+              placeholder="Optional note"
+              type="text"
+              value=""
+            />
+          </div>
+        </div>
+        <div
+          class="mt-2 text-end"
+        >
+          <button
+            class="btn btn-sm btn-primary"
+            type="submit"
+          >
+            Save entry
+          </button>
+        </div>
+      </form>
+      <h6
+        class="h6 mb-2"
+      >
+        Logged entries
+      </h6>
+      <p
+        class="small text-muted mb-2"
+      >
+        Progress is not available right now.
+      </p>
+      <div
+        class="text-muted small"
+      >
+        No entries logged yet.
+      </div>
+    </div>
+  </div>
+</div>
+   × F-09 reminders on the Goals page > TEST-UI-16 (AC-62): Today's schedule lists today's reminders in time order with the nothing-is-sent text, then the empty state 1022ms
+     → Unable to find role="region" and name "Today's schedule"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div>
+      <h1
+        class="h4 mb-4"
+      >
+        My Goals
+      </h1>
+      <section
+        aria-labelledby="summary-heading"
+        class="border rounded mb-4"
+      >
+        <div
+          class="p-3"
+        >
+          <div
+            class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2"
+          >
+            <h2
+              class="h5 mb-0"
+              id="summary-heading"
+            >
+              Summary
+            </h2>
+            <div
+              aria-label="Summary period"
+              class="btn-group btn-group-sm"
+              role="group"
+            >
+              <button
+                aria-pressed="true"
+                class="btn btn-primary"
+                type="button"
+              >
+                Week
+              </button>
+              <button
+                aria-pressed="false"
+                class="btn btn-outline-primary"
+                type="button"
+              >
+                Month
+              </button>
+            </div>
+          </div>
+          <div
+            class="d-flex align-items-center gap-2 mb-3"
+          >
+            <button
+              class="btn btn-sm btn-outline-secondary"
+              type="button"
+            >
+              Previous
+            </button>
+            <span
+              class="small fw-semibold"
+            />
+            <button
+              class="btn btn-sm btn-outline-secondary"
+              type="button"
+            >
+              Next
+            </button>
+          </div>
+          <p
+            class="small text-muted mb-0"
+          >
+            The summary is not available right now.
+          </p>
+        </div>
+      </section>
+      <p
+        class="text-secondary fst-italic my-3"
+      >
+        No goals yet. Choose a template on the Templates page to set one.
+      </p>
+    </div>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div>
+      <h1
+        class="h4 mb-4"
+      >
+        My Goals
+      </h1>
+      <section
+        aria-labelledby="summary-heading"
+        class="border rounded mb-4"
+      >
+        <div
+          class="p-3"
+        >
+          <div
+            class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2"
+          >
+            <h2
+              class="h5 mb-0"
+              id="summary-heading"
+            >
+              Summary
+            </h2>
+            <div
+              aria-label="Summary period"
+              class="btn-group btn-group-sm"
+              role="group"
+            >
+              <button
+                aria-pressed="true"
+                class="btn btn-primary"
+                type="button"
+              >
+                Week
+              </button>
+              <button
+                aria-pressed="false"
+                class="btn btn-outline-primary"
+                type="button"
+              >
+                Month
+              </button>
+            </div>
+          </div>
+          <div
+            class="d-flex align-items-center gap-2 mb-3"
+          >
+            <button
+              class="btn btn-sm btn-outline-secondary"
+              type="button"
+            >
+              Previous
+            </button>
+            <span
+              class="small fw-semibold"
+            />
+            <button
+              class="btn btn-sm btn-outline-secondary"
+              type="button"
+            >
+              Next
+            </button>
+          </div>
+          <p
+            class="small text-muted mb-0"
+          >
+            The summary is not available right now.
+          </p>
+        </div>
+      </section>
+      <p
+        class="text-secondary fst-italic my-3"
+      >
+        No goals yet. Choose a template on the Templates page to set one.
+      </p>
+    </div>
+  </div>
+</body>
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/reminders.test.tsx > F-09 reminders on the Goals page > TEST-UI-15 (AC-58, AC-60, AC-61): Add reminder sends POST, shows the row, keeps a 409 message in the card and Delete removes the row
+TestingLibraryElementError: Unable to find role="button" and name "Add reminder"
+
+Ignored nodes: comments, script, style
+<div
+  class="card h-100"
+>
+  <div
+    class="card-body"
+  >
+    <div
+      class="d-flex justify-content-between align-items-start mb-2"
+    >
+      <h5
+        class="card-title mb-0"
+        style="min-width: 0; overflow-wrap: anywhere;"
+      >
+        Reading
+      </h5>
+      <span
+        class="badge text-bg-primary flex-shrink-0 ms-2"
+      >
+        ACTIVE
+      </span>
+    </div>
+    <p
+      class="card-text mb-3"
+      style="overflow-wrap: anywhere;"
+    >
+      Daily target: 
+      20
+       
+      pages
+    </p>
+    <div
+      class="mb-3"
+    >
+      <div
+        class="d-flex flex-wrap gap-2"
+      >
+        <button
+          class="btn btn-sm btn-outline-primary"
+          type="button"
+        >
+          Change target
+        </button>
+        <button
+          class="btn btn-sm btn-outline-secondary"
+          type="button"
+        >
+          Pause
+        </button>
+        <button
+          class="btn btn-sm btn-outline-danger"
+          type="button"
+        >
+          Archive
+        </button>
+      </div>
+    </div>
+    <div
+      class="mt-2"
+    >
+      <button
+        class="btn btn-sm btn-outline-secondary"
+        type="button"
+      >
+        Goal history
+      </button>
+    </div>
+    <div
+      class="border-top pt-3 mt-3"
+    >
+      <h6
+        class="h6 mb-2"
+      >
+        Log activity
+      </h6>
+      <form
+        class="mb-3"
+      >
+        <div
+          class="row g-2"
+        >
+          <div
+            class="col-sm-4"
+          >
+            <label
+              class="form-label small mb-1"
+              for="date-7"
+            >
+              Date
+            </label>
+            <input
+              aria-label="Date"
+              class="form-control form-control-sm"
+              id="date-7"
+              max="2026-11-29"
+              min="2026-11-23"
+              required=""
+              type="date"
+              value="2026-11-29"
+            />
+          </div>
+          <div
+            class="col-sm-4"
+          >
+            <label
+              class="form-label small mb-1"
+              for="amount-7"
+              style="overflow-wrap: anywhere;"
+            >
+              Amount (
+              pages
+              )
+            </label>
+            <input
+              aria-label="Amount (pages)"
+              class="form-control form-control-sm"
+              id="amount-7"
+              placeholder="10 - 50"
+              required=""
+              step="any"
+              type="number"
+              value=""
+            />
+          </div>
+          <div
+            class="col-sm-4"
+          >
+            <label
+              class="form-label small mb-1"
+              for="note-7"
+            >
+              Note (optional)
+            </label>
+            <input
+              aria-label="Note (optional)"
+              class="form-control form-control-sm"
+              id="note-7"
+              maxlength="500"
+              placeholder="Optional note"
+              type="text"
+              value=""
+            />
+          </div>
+        </div>
+        <div
+          class="mt-2 text-end"
+        >
+          <button
+            class="btn btn-sm btn-primary"
+            type="submit"
+          >
+            Save entry
+          </button>
+        </div>
+      </form>
+      <h6
+        class="h6 mb-2"
+      >
+        Logged entries
+      </h6>
+      <p
+        class="small text-muted mb-2"
+      >
+        Progress is not available right now.
+      </p>
+      <div
+        class="text-muted small"
+      >
+        No entries logged yet.
+      </div>
+    </div>
+  </div>
+</div>
+
+Ignored nodes: comments, script, style
+<div
+  class="card h-100"
+>
+  <div
+    class="card-body"
+  >
+    <div
+      class="d-flex justify-content-between align-items-start mb-2"
+    >
+      <h5
+        class="card-title mb-0"
+        style="min-width: 0; overflow-wrap: anywhere;"
+      >
+        Reading
+      </h5>
+      <span
+        class="badge text-bg-primary flex-shrink-0 ms-2"
+      >
+        ACTIVE
+      </span>
+    </div>
+    <p
+      class="card-text mb-3"
+      style="overflow-wrap: anywhere;"
+    >
+      Daily target: 
+      20
+       
+      pages
+    </p>
+    <div
+      class="mb-3"
+    >
+      <div
+        class="d-flex flex-wrap gap-2"
+      >
+        <button
+          class="btn btn-sm btn-outline-primary"
+          type="button"
+        >
+          Change target
+        </button>
+        <button
+          class="btn btn-sm btn-outline-secondary"
+          type="button"
+        >
+          Pause
+        </button>
+        <button
+          class="btn btn-sm btn-outline-danger"
+          type="button"
+        >
+          Archive
+        </button>
+      </div>
+    </div>
+    <div
+      class="mt-2"
+    >
+      <button
+        class="btn btn-sm btn-outline-secondary"
+        type="button"
+      >
+        Goal history
+      </button>
+    </div>
+    <div
+      class="border-top pt-3 mt-3"
+    >
+      <h6
+        class="h6 mb-2"
+      >
+        Log activity
+      </h6>
+      <form
+        class="mb-3"
+      >
+        <div
+          class="row g-2"
+        >
+          <div
+            class="col-sm-4"
+          >
+            <label
+              class="form-label small mb-1"
+              for="date-7"
+            >
+              Date
+            </label>
+            <input
+              aria-label="Date"
+              class="form-control form-control-sm"
+              id="date-7"
+              max="2026-11-29"
+              min="2026-11-23"
+              required=""
+              type="date"
+              value="2026-11-29"
+            />
+          </div>
+          <div
+            class="col-sm-4"
+          >
+            <label
+              class="form-label small mb-1"
+              for="amount-7"
+              style="overflow-wrap: anywhere;"
+            >
+              Amount (
+              pages
+              )
+            </label>
+            <input
+              aria-label="Amount (pages)"
+              class="form-control form-control-sm"
+              id="amount-7"
+              placeholder="10 - 50"
+              required=""
+              step="any"
+              type="number"
+              value=""
+            />
+          </div>
+          <div
+            class="col-sm-4"
+          >
+            <label
+              class="form-label small mb-1"
+              for="note-7"
+            >
+              Note (optional)
+            </label>
+            <input
+              aria-label="Note (optional)"
+              class="form-control form-control-sm"
+              id="note-7"
+              maxlength="500"
+              placeholder="Optional note"
+              type="text"
+              value=""
+            />
+          </div>
+        </div>
+        <div
+          class="mt-2 text-end"
+        >
+          <button
+            class="btn btn-sm btn-primary"
+            type="submit"
+          >
+            Save entry
+          </button>
+        </div>
+      </form>
+      <h6
+        class="h6 mb-2"
+      >
+        Logged entries
+      </h6>
+      <p
+        class="small text-muted mb-2"
+      >
+        Progress is not available right now.
+      </p>
+      <div
+        class="text-muted small"
+      >
+        No entries logged yet.
+      </div>
+    </div>
+  </div>
+</div>
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ tests/reminders.test.tsx:67:37
+     65| 
+     66|     // Disabled until a time and a day are chosen
+     67|     const addButton = await section.findByRole("button", { name: "Add …
+       |                                     ^
+     68|     expect(addButton).toBeDisabled();
+     69|     await user.type(section.getByLabelText("Reminder time"), "07:30");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/reminders.test.tsx > F-09 reminders on the Goals page > TEST-UI-16 (AC-62): Today's schedule lists today's reminders in time order with the nothing-is-sent text, then the empty state
+TestingLibraryElementError: Unable to find role="region" and name "Today's schedule"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div>
+      <h1
+        class="h4 mb-4"
+      >
+        My Goals
+      </h1>
+      <section
+        aria-labelledby="summary-heading"
+        class="border rounded mb-4"
+      >
+        <div
+          class="p-3"
+        >
+          <div
+            class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2"
+          >
+            <h2
+              class="h5 mb-0"
+              id="summary-heading"
+            >
+              Summary
+            </h2>
+            <div
+              aria-label="Summary period"
+              class="btn-group btn-group-sm"
+              role="group"
+            >
+              <button
+                aria-pressed="true"
+                class="btn btn-primary"
+                type="button"
+              >
+                Week
+              </button>
+              <button
+                aria-pressed="false"
+                class="btn btn-outline-primary"
+                type="button"
+              >
+                Month
+              </button>
+            </div>
+          </div>
+          <div
+            class="d-flex align-items-center gap-2 mb-3"
+          >
+            <button
+              class="btn btn-sm btn-outline-secondary"
+              type="button"
+            >
+              Previous
+            </button>
+            <span
+              class="small fw-semibold"
+            />
+            <button
+              class="btn btn-sm btn-outline-secondary"
+              type="button"
+            >
+              Next
+            </button>
+          </div>
+          <p
+            class="small text-muted mb-0"
+          >
+            The summary is not available right now.
+          </p>
+        </div>
+      </section>
+      <p
+        class="text-secondary fst-italic my-3"
+      >
+        No goals yet. Choose a template on the Templates page to set one.
+      </p>
+    </div>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div>
+      <h1
+        class="h4 mb-4"
+      >
+        My Goals
+      </h1>
+      <section
+        aria-labelledby="summary-heading"
+        class="border rounded mb-4"
+      >
+        <div
+          class="p-3"
+        >
+          <div
+            class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2"
+          >
+            <h2
+              class="h5 mb-0"
+              id="summary-heading"
+            >
+              Summary
+            </h2>
+            <div
+              aria-label="Summary period"
+              class="btn-group btn-group-sm"
+              role="group"
+            >
+              <button
+                aria-pressed="true"
+                class="btn btn-primary"
+                type="button"
+              >
+                Week
+              </button>
+              <button
+                aria-pressed="false"
+                class="btn btn-outline-primary"
+                type="button"
+              >
+                Month
+              </button>
+            </div>
+          </div>
+          <div
+            class="d-flex align-items-center gap-2 mb-3"
+          >
+            <button
+              class="btn btn-sm btn-outline-secondary"
+              type="button"
+            >
+              Previous
+            </button>
+            <span
+              class="small fw-semibold"
+            />
+            <button
+              class="btn btn-sm btn-outline-secondary"
+              type="button"
+            >
+              Next
+            </button>
+          </div>
+          <p
+            class="small text-muted mb-0"
+          >
+            The summary is not available right now.
+          </p>
+        </div>
+      </section>
+      <p
+        class="text-secondary fst-italic my-3"
+      >
+        No goals yet. Choose a template on the Templates page to set one.
+      </p>
+    </div>
+  </div>
+</body>
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ tests/reminders.test.tsx:109:35
+    107| 
+    108|     const first = render(<GoalsPage />);
+    109|     const schedule = await screen.findByRole("region", { name: "Today'…
+       |                                   ^
+    110|     expect(await within(schedule).findByText("07:30 · Reading")).toBeI…
+    111|     const rows = within(schedule).getAllByRole("listitem").map((li) =>…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  1 failed | 13 passed (14)
+      Tests  2 failed | 50 passed (52)
+   Start at  17:18:07
+   Duration  10.07s (transform 2.78s, setup 10.59s, collect 16.90s, tests 15.14s, environment 52.59s, prepare 9.16s)
+

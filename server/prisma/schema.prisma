@@ -74,6 +74,8 @@ model Goal {
   entries       ActivityEntry[]
   // F-06 (Sprint 2): dated history of target and status changes
   events        GoalEvent[]
+  // F-09 (Sprint 3): display-only reminders
+  reminders     Reminder[]
 
   @@map("goals")
 }
@@ -92,6 +94,21 @@ model GoalEvent {
 
   @@index([goalId, effectiveDate])
   @@map("goal_events")
+}
+
+// F-09 (Sprint 3, FR-14, BR-12, BR-16): one display-only reminder of a goal. time is HH:MM; days holds
+// weekday codes MON..SUN in canonical order. At most 3 per goal (API transaction with a goal row lock).
+model Reminder {
+  id            Int           @id @default(autoincrement())
+  goalId        Int
+  time          String
+  days          String[]
+  createdAt     DateTime      @default(now())
+
+  goal          Goal          @relation(fields: [goalId], references: [id], onDelete: Cascade)
+
+  @@unique([goalId, time])
+  @@map("reminders")
 }
 
 enum GoalEventType {

@@ -15,7 +15,7 @@ CPE 334 Software Engineering Group Project · Semester 1/2026 · KMUTT
 
 ## 2. System Overview & Architecture
 Habit and Activity Tracking System is a web-based habit and activity tracking platform designed for university students and program managers.
-- **Features:** program managers create and publish activity templates; participants set goals, log one entry per day (correctable for 7 days, with a revision history), see progress, change a goal's target, pause, resume or archive it, read its history and streak, and see a weekly or monthly summary on the Goals page.
+- **Features:** program managers create and publish activity templates; participants set goals, log one entry per day (correctable for 7 days, with a revision history), see progress, change a goal's target, pause, resume or archive it, read its history and streak, see a weekly or monthly summary on the Goals page, and add reminder times to a goal with today's schedule shown in the app (nothing is sent).
 - **Frontend:** React 18, TypeScript, Vite, Bootstrap 5 (Responsive Single Page Application with client proxy).
 - **Backend:** Node.js 24 LTS, Express, TypeScript, Prisma ORM, PostgreSQL.
 - **Security:** Session-based authentication stored in PostgreSQL, random 256-bit token delivered via HttpOnly/SameSite (and Secure in production) cookies, only SHA-256 token hashes stored in DB, bcrypt password hashing with salt rounds = 10, role-based access control (`PARTICIPANT` vs `PROGRAM_MANAGER`).
