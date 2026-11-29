@@ -1,0 +1,31 @@
+# GREEN regression — E2E and restart check (Issue #113)
+# Commit: 347348db1ad4eb6bbb7aeab3fcbd0da2e2056fd5
+# Time: 2026-11-29 ~12:38 ICT; Node v24.14.0; npm 11.9.0; psql (PostgreSQL) 18.1; Windows 11
+# Commands: npx playwright test; npm run test:restart
+# Result: E2E 20 passed (incl. TEST-E2E-S2), 0 failed, 0 skipped; NFR-04 VERIFIED
+
+
+Running 20 tests using 1 worker
+
+  ok  1 [chromium] › e2e\cards.spec.ts:127:5 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88: manager Templates page fits card and viewport at 375 px (796ms)
+  ok  2 [chromium] › e2e\cards.spec.ts:137:5 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88: participant Templates page (with Set goal open) fits card and viewport at 375 px (385ms)
+  ok  3 [chromium] › e2e\cards.spec.ts:151:5 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88: participant Goals page fits card and viewport at 375 px (532ms)
+  ok  4 [chromium] › e2e\cards.spec.ts:127:5 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88: manager Templates page fits card and viewport at 1280 px (323ms)
+  ok  5 [chromium] › e2e\cards.spec.ts:137:5 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88: participant Templates page (with Set goal open) fits card and viewport at 1280 px (355ms)
+  ok  6 [chromium] › e2e\cards.spec.ts:151:5 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88: participant Goals page fits card and viewport at 1280 px (451ms)
+  ok  7 [chromium] › e2e\cards.spec.ts:165:3 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88 (control): short-name card keeps badge on the same line as title at 1280 px (703ms)
+  ok  8 [chromium] › e2e\entry-correction.spec.ts:83:3 › Lab 7 CR #99: entry correction UI and history › TEST-E2E-L7: participant logs, corrects an entry, views history, and reload preserves it (2.0s)
+  ok  9 [chromium] › e2e\header.spec.ts:76:5 › Lab 6 KI-10 (#79): the header fits a phone-width screen › TEST-L6-79: at 375 px every header item of a Participant is inside the screen and the page does not scroll sideways (1.3s)
+  ok 10 [chromium] › e2e\header.spec.ts:76:5 › Lab 6 KI-10 (#79): the header fits a phone-width screen › TEST-L6-79: at 375 px every header item of a Program Manager is inside the screen and the page does not scroll sideways (914ms)
+  ok 11 [chromium] › e2e\header.spec.ts:94:3 › Lab 6 KI-10 (#79): the header fits a phone-width screen › TEST-L6-79: on a 1280 px screen the header stays on one line (782ms)
+  ok 12 [chromium] › e2e\header.spec.ts:202:5 › Lab 6 O-11 (#94): long display names wrap inside the 375 px header › TEST-L6-94: at 375 px a Participant named with a 30-character name with spaces keeps every header item inside the screen (1.0s)
+  ok 13 [chromium] › e2e\header.spec.ts:202:5 › Lab 6 O-11 (#94): long display names wrap inside the 375 px header › TEST-L6-94: at 375 px a Participant named with a 40-character name without spaces keeps every header item inside the screen (862ms)
+  ok 14 [chromium] › e2e\header.spec.ts:202:5 › Lab 6 O-11 (#94): long display names wrap inside the 375 px header › TEST-L6-94: at 375 px a Program Manager named with a 30-character name with spaces keeps every header item inside the screen (1.2s)
+  ok 15 [chromium] › e2e\header.spec.ts:202:5 › Lab 6 O-11 (#94): long display names wrap inside the 375 px header › TEST-L6-94: at 375 px a Program Manager named with a 40-character name without spaces keeps every header item inside the screen (1.1s)
+  ok 16 [chromium] › e2e\header.spec.ts:222:5 › Lab 6 O-11 (#94): long display names wrap inside the 375 px header › TEST-L6-94 (control): at 375 px the seed name of a Participant stays on one line (852ms)
+  ok 17 [chromium] › e2e\header.spec.ts:222:5 › Lab 6 O-11 (#94): long display names wrap inside the 375 px header › TEST-L6-94 (control): at 375 px the seed name of a Program Manager stays on one line (830ms)
+  ok 18 [chromium] › e2e\journey.spec.ts:64:3 › TEST-27 (AC-27): Participant Lifecycle Journey E2E › completes full cycle: sign in, set goal, log entry, verify progress, duplicate rejection, and sign out (1.6s)
+  ok 19 [chromium] › e2e\layout.spec.ts:63:3 › Lab 6 KI-9 (#75): long notes stay inside the goal card › TEST-L6-75: a 500-character note without spaces wraps inside its card and the page does not scroll sideways (1.0s)
+  ok 20 [chromium] › e2e\sprint2.spec.ts:76:3 › Sprint 2 journey: goal changes, history, streak and summary › TEST-E2E-S2: set a goal, log, change the target, pause and resume, history and summary survive a reload (2.0s)
+
+  20 passed (24.2s)

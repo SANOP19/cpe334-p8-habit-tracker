@@ -96,6 +96,17 @@ Lab 6 limits on AI (in addition to the list below):
 
 | PR-L7-3 | UI and E2E RED tests (`entry-correction.test.tsx`, `entry-correction.spec.ts`), `GoalCard` edit/conflict/history UI, full regression runs, evidence and traceability 2.2 | Antigravity | Nara | Nitithorn |
 
+## Deliverable 2 (Sprint 2 and Sprint 3 progress)
+| Part / PR | Task assisted | Tool | Author | Reviewer |
+|---|---|---|---|---|
+| Plan | D2 plan from the handout, rebuilt after Lab 7; Issues #109–#117 created with `gh` at Nitithorn's instruction | Claude Code | Nitithorn | Nara |
+| #118 (D2-PR-1) | Sprint 2 contracts F-06, F-07, F-08 and baseline updates (SRS 0.4, features 0.3, SDS 0.6, traceability 2.4) | Claude Code | Nitithorn | Nara |
+| #119 (D2-PR-2) | Sprint 3 contracts F-09, CC-05 and the remaining-work list | Antigravity | Nara | Nitithorn |
+| #120 | Contract fix F-06 v1.1 / F-05 v1.4 (progress keeps its shape), found while starting F-06 | Claude Code | Nitithorn | Nara |
+| D2-PR-3 (F-06, #111) | RED tests written from the merged contract and run before any implementation; migration generated with `prisma migrate diff`; goal lifecycle routes, BR-15 checks, per-day target in progress, Goals page controls; RED/GREEN/regression/rollback runs and evidence | Claude Code | Nitithorn | Nara |
+| D2-PR-5 (F-08, #113) | Contract fix #123 (Summary card, quiet states) found while writing the tests; RED tests from the merged contract run before implementation; `periods.ts`, summaries route, `SummaryCard.tsx`, Sprint 2 E2E journey; RED/GREEN runs and evidence | Claude Code | Nitithorn | Nara |
+| D2-PR-4 (F-07, #112) | RED tests (`streak.test.ts`, `history.test.ts`, `history.test.tsx`, `TEST-04`) written from the merged contract and run before implementation; `calculateStreak`, `GET /api/goals/:id/history`, `GoalHistory.tsx`; RED/GREEN/regression runs, evidence and traceability 2.7 | Antigravity | Nara | Nitithorn |
+
 ## What AI was not trusted with
 - No secret was ever given to an AI tool; local passwords stay in `server/.env` (ignored by Git).
 - "All tests pass" was never accepted from an AI statement: every result in the report comes from a recorded run (command, commit, counts) in `docs/evidence/`.

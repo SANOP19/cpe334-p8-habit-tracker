@@ -5,14 +5,18 @@ import { EmptyState } from "./EmptyState";
 import { ErrorMessage } from "./ErrorMessage";
 import { Loading } from "./Loading";
 import { bangkokDate, bangkokDateTime } from "../dates";
+import { GoalControls } from "./GoalControls";
+import { SummaryCard } from "./SummaryCard";
+import { GoalHistory } from "./GoalHistory";
 
 // F-03 Goal setting & F-04 Daily activity logging — docs/sprints/sprint-1/F-04-logging.md
 
 interface GoalCardProps {
   goal: Goal;
+  onGoalChange: (goal: Goal) => void;
 }
 
-function GoalCard({ goal }: GoalCardProps) {
+function GoalCard({ goal, onGoalChange }: GoalCardProps) {
   const [entries, setEntries] = useState<ActivityEntry[]>([]);
   const [loadingEntries, setLoadingEntries] = useState(true);
   const [entryDate, setEntryDate] = useState(() => bangkokDate());
@@ -191,6 +195,8 @@ function GoalCard({ goal }: GoalCardProps) {
   const progressByDate = new Map((progress?.days ?? []).map((d) => [d.entryDate, d]));
   const todayStr = bangkokDate();
   const minDateStr = bangkokDate(6);
+  // F-06 BR-15: only an ACTIVE goal takes new entries and corrections
+  const isActive = (goal.status ?? "ACTIVE") === "ACTIVE";
 
   return (
     <div className="card h-100">
@@ -203,7 +209,16 @@ function GoalCard({ goal }: GoalCardProps) {
           Daily target: {goal.dailyTarget} {goal.template.unit}
         </p>
 
+        <GoalControls goal={goal} onGoalChange={onGoalChange} onTargetChanged={() => setProgressVersion((v) => v + 1)} />
+        <GoalHistory goalId={goal.id} />
+
         <div className="border-top pt-3 mt-3">
+          {goal.status === "PAUSED" && (
+            <p className="small text-muted mb-3">This goal is paused. Resume it to record activity.</p>
+          )}
+          {goal.status === "ARCHIVED" && <p className="small text-muted mb-3">This goal is archived.</p>}
+          {isActive && (
+          <>
           <h6 className="h6 mb-2">Log activity</h6>
           {saveError && <ErrorMessage message={saveError} />}
           {saveSuccess && <div className="alert alert-success py-1 px-2 mb-2">Entry saved.</div>}
@@ -269,6 +284,8 @@ function GoalCard({ goal }: GoalCardProps) {
               {saving && <Loading label="Saving entry" />}
             </div>
           </form>
+          </>
+          )}
 
           <h6 className="h6 mb-2">Logged entries</h6>
           {progress && (
@@ -314,7 +331,7 @@ function GoalCard({ goal }: GoalCardProps) {
                             )}
                           </>
                         )}
-                        {entry.entryDate >= minDateStr && (
+                        {isActive && entry.entryDate >= minDateStr && (
                           <button
                             type="button"
                             className="btn btn-sm btn-outline-secondary py-0 px-2"
@@ -473,19 +490,38 @@ export function GoalsPage() {
 
   if (goals === null) return <Loading label="Loading goals" />;
 
+  // F-06: a changed goal replaces its card; archived goals are listed after active and paused ones.
+  const replaceGoal = (updated: Goal) =>
+    setGoals((prev) => (prev ?? []).map((g) => (g.id === updated.id ? { ...g, ...updated } : g)));
+  const current = goals.filter((g) => g.status !== "ARCHIVED");
+  const archived = goals.filter((g) => g.status === "ARCHIVED");
+  const renderCards = (list: Goal[]) => (
+    <div className="row g-3">
+      {list.map((g) => (
+        <div className="col-md-6" key={g.id}>
+          <GoalCard goal={g} onGoalChange={replaceGoal} />
+        </div>
+      ))}
+    </div>
+  );
+
   return (
     <div>
       <h1 className="h4 mb-4">My Goals</h1>
+      {/* F-08 v1.1: weekly / monthly summary card at the top of the Goals page */}
+      <SummaryCard />
       {goals.length === 0 ? (
         <EmptyState message="No goals yet. Choose a template on the Templates page to set one." />
       ) : (
-        <div className="row g-3">
-          {goals.map((g) => (
-            <div className="col-md-6" key={g.id}>
-              <GoalCard goal={g} />
-            </div>
-          ))}
-        </div>
+        <>
+          {renderCards(current)}
+          {archived.length > 0 && (
+            <>
+              <h2 className="h5 mt-4 mb-3">Archived goals</h2>
+              {renderCards(archived)}
+            </>
+          )}
+        </>
       )}
     </div>
   );

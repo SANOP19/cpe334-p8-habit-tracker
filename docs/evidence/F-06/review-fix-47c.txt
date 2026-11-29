@@ -1,0 +1,188 @@
+# Review fix of PR #121 — TEST-47c (AC-47)
+# RED commit: 0d8929fca4a3181b44bb984ae26eacb230a52165 (test only; code = 40f78d1)
+# Command: npx --prefix server vitest run --root server tests/goal-lifecycle.test.ts -t "TEST-47c"
+# RED result: 1 failed (AssertionError: round 2: expected [ 'CREATED', 'CREATED' ] to deeply equal [ 'CREATED' ])
+# GREEN commit: 202a0f3aa7ec73b7900ed6ca921e83c63a8b7991 (row lock in ensureCreatedEvent); same command run 3 times: 1 passed each time
+# Full suites on 202a0f3: server 110 passed, client 46 passed, E2E 19 passed (0 failed, 0 skipped); server tsc clean
+# Time: 2026-11-29 ~10:38 ICT; Node v24.14.0; npm 11.9.0; psql (PostgreSQL) 18.1; Windows 11
+
+
+ RUN  v2.1.9 C:/Users/nopni/Project_SE/server
+
+ ❯ tests/goal-lifecycle.test.ts (13 tests | 1 failed | 12 skipped) 792ms
+   × F-06 goal revision, pause and archive > TEST-47c (AC-47): two simultaneous first changes of a goal without events store exactly one CREATED event 791ms
+     → round 2: expected [ 'CREATED', 'CREATED' ] to deeply equal [ 'CREATED' ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/goal-lifecycle.test.ts > F-06 goal revision, pause and archive > TEST-47c (AC-47): two simultaneous first changes of a goal without events store exactly one CREATED event
+AssertionError: round 2: expected [ 'CREATED', 'CREATED' ] to deeply equal [ 'CREATED' ]
+
+- Expected
++ Received
+
+  Array [
+    "CREATED",
++   "CREATED",
+  ]
+
+ ❯ tests/goal-lifecycle.test.ts:369:71
+    367|       expect(results.map((r) => r.status), `round ${round}`).toEqual([…
+    368|       const types = (await eventsOf(goal.id))?.map((e) => e.type);
+    369|       expect(types?.filter((t) => t === "CREATED"), `round ${round}`).…
+       |                                                                       ^
+    370|       expect(types?.filter((t) => t === "TARGET_REVISED"), `round ${ro…
+    371|       await prisma.goal.update({ where: { id: goal.id }, data: { statu…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 skipped (13)
+   Start at  10:35:50
+   Duration  1.53s (transform 123ms, setup 0ms, collect 505ms, tests 792ms, environment 0ms, prepare 90ms)
+
+
+===== full server suite on 202a0f3 =====
+
+> habit-tracker-server@1.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 C:/Users/nopni/Project_SE/server
+
+ ✓ tests/goal-lifecycle.test.ts (13 tests) 3730ms
+   ✓ F-06 goal revision, pause and archive > TEST-40 (AC-40): a target change applies from today; earlier days keep their target; the last change of a day counts 469ms
+   ✓ F-06 goal revision, pause and archive > TEST-43 (AC-43): while a goal is paused a new goal may be created; resuming the old one is refused; simultaneous resumes leave one ACTIVE goal 467ms
+   ✓ F-06 goal revision, pause and archive > TEST-45a (AC-45): a correction on a paused or archived goal is refused and nothing changes 317ms
+   ✓ F-06 goal revision, pause and archive > TEST-47c (AC-47): two simultaneous first changes of a goal without events store exactly one CREATED event 326ms
+ ✓ tests/entry-correction.test.ts (10 tests) 3208ms
+   ✓ Lab 7 CR #99 — entry correction with revision history (F-04 v1.2) > TEST-34a (AC-34): the owner corrects value and note with a reason; a revision is stored and readable 687ms
+   ✓ Lab 7 CR #99 — entry correction with revision history (F-04 v1.2) > TEST-35b (AC-35, NFR-09): the lock moves at midnight in Asia/Bangkok, not UTC 322ms
+   ✓ Lab 7 CR #99 — entry correction with revision history (F-04 v1.2) > TEST-36 (AC-36): invalid corrections are rejected with 422 and change nothing 448ms
+   ✓ Lab 7 CR #99 — entry correction with revision history (F-04 v1.2) > TEST-38b (AC-38): a correction based on an out-of-date version is rejected with 409 353ms
+   ✓ Lab 7 CR #99 — entry correction with revision history (F-04 v1.2) > TEST-38c (AC-38, NFR-10): of two simultaneous corrections of the same version exactly one wins (5 rounds) 583ms
+ ✓ tests/logging.test.ts (14 tests) 4636ms
+   ✓ F-04 Daily activity logging > TEST-17 (AC-17): participant records daily activity for own goal and reads it back 753ms
+   ✓ F-04 Daily activity logging > TEST-18c (AC-18): non-numeric values and malformed dates return 422 VALIDATION_ERROR 337ms
+   ✓ F-04 Daily activity logging > TEST-20 (AC-20): 6 days ago is accepted; 7 days ago is rejected with 422 DATE_TOO_OLD 332ms
+   ✓ F-04 Daily activity logging > TEST-22 (AC-22 / NFR-10): two simultaneous submissions store exactly one row and return 409 for the second 767ms
+   ✓ F-04 Daily activity logging > TEST-28 (AC-28): activity entries persist across database reconnect / restart 500ms
+ ✓ tests/templates.test.ts (12 tests) 3825ms
+   ✓ F-02 Activity Template Management > TEST-07 (AC-07): program manager creates a draft template with valid fields (201 Created) 766ms
+   ✓ F-02 Activity Template Management > TEST-09 (AC-09): participant attempting to create a template receives 403 FORBIDDEN 304ms
+   ✓ F-02 Activity Template Management > TEST-10 (AC-10): program manager publishes own draft template (200 OK) 306ms
+   ✓ F-02 Activity Template Management > TEST-11a (AC-11): participant calls GET /api/templates and sees only PUBLISHED templates 342ms
+   ✓ F-02 Activity Template Management > TEST-11b (AC-11): program manager calls GET /api/templates and sees all own templates 311ms
+   ✓ F-02 Activity Template Management > TEST-30 (AC-30): manager publishing another manager's template returns 404 NOT_FOUND 303ms
+   ✓ F-02 Activity Template Management > TEST-09b: participant calling POST /api/templates/:id/publish receives 403 FORBIDDEN 382ms
+stderr | tests/progress.test.ts > F-05 progress API and privacy > TEST-29 (AC-29): every kind of error has the same safe body
+Internal Server Error: Error: Simulated unhandled database failure
+    at C:\Users\nopni\Project_SE\server\src\app.ts:59:11
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:284:15
+    at router.process_params (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:280:10)
+    at jsonParser (C:\Users\nopni\Project_SE\server\node_modules\body-parser\lib\types\json.js:117:7)
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+
+ ✓ tests/progress.test.ts (12 tests) 2122ms
+   ✓ F-05 progress API and privacy > TEST-24b (AC-24): progress endpoint returns per-day percentages and counts for the owner 582ms
+   ✓ F-05 progress API and privacy > TEST-25 (AC-25): a participant reads their own progress but gets 404 for another participant's goal, entries and progress 437ms
+   ✓ F-05 progress API and privacy > TEST-26 (AC-26): the owner reads their progress but a program manager gets 403 for goal, entries and progress 379ms
+   ✓ F-05 progress API and privacy > TEST-29 (AC-29): every kind of error has the same safe body 327ms
+ ✓ tests/goals.test.ts (10 tests) 3231ms
+   ✓ F-03 Goal setting > TEST-12 (AC-12): participant creates an ACTIVE goal owned by the caller, even if the body names another user 609ms
+   ✓ F-03 Goal setting > TEST-13b (AC-13): a target of 0 is rejected even when the range starts at 0; 0.1 is accepted 449ms
+   ✓ F-03 Goal setting > TEST-15a (AC-15): a second active goal on the same template is 409; other templates and other participants are fine 336ms
+   ✓ F-03 Goal setting > TEST-15b (AC-15): two simultaneous requests for the same template store exactly one goal 548ms
+   ✓ F-03 Goal setting > TEST-G1 (BR-05): participants see only their own goals; another participant's goal is 404 317ms
+stdout | tests/auth.test.ts > F-01 Authentication and session > TEST-06 (AC-06): seeded passwords are stored as bcrypt hashes and the seed password signs in
+Seeding Habit Tracker database...
+
+stdout | tests/auth.test.ts > F-01 Authentication and session > TEST-06 (AC-06): seeded passwords are stored as bcrypt hashes and the seed password signs in
+Habit Tracker seeding completed successfully.
+
+ ✓ tests/auth.test.ts (10 tests) 2918ms
+   ✓ F-01 Authentication and session > TEST-01 (AC-01): valid sign-in returns the user, sets an HttpOnly session cookie and stores only the token hash 714ms
+   ✓ F-01 Authentication and session > TEST-04 (AC-04): every protected endpoint rejects a missing or unknown session with 401 and no data 329ms
+   ✓ F-01 Authentication and session > TEST-06 (AC-06): seeded passwords are stored as bcrypt hashes and the seed password signs in 720ms
+ ✓ tests/db-constraints.test.ts (3 tests) 1122ms
+   ✓ P1 Database Schema Constraints against Real PostgreSQL > inserting a second activity_entries row with the same goalId + entryDate fails (BR-04 unique constraint) 406ms
+   ✓ P1 Database Schema Constraints against Real PostgreSQL > inserting a template with minValue >= maxValue fails database CHECK constraint (D-06 / AC-08) 378ms
+   ✓ P1 Database Schema Constraints against Real PostgreSQL > inserting a second ACTIVE goal for the same participant and template fails partial unique index (BR-09) 337ms
+ ✓ tests/ids.test.ts (4 tests) 1641ms
+   ✓ Lab 6 KI-1 (#59): ids outside the database integer range > TEST-L6-59a: goal routes answer 404 NOT_FOUND for ids above 2147483647 914ms
+ ✓ tests/goal-timeline.test.ts (3 tests) 5ms
+ ✓ tests/client-static.test.ts (6 tests) 326ms
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > seeded passwords are stored as salted bcrypt hashes in the database and never as plain text
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > seeded passwords are stored as salted bcrypt hashes in the database and never as plain text
+Habit Tracker seeding completed successfully.
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > seedDatabase throws an error when seed passwords are missing from the environment
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent
+Habit Tracker seeding completed successfully.
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent
+Habit Tracker seeding completed successfully.
+
+ ✓ tests/seed.test.ts (3 tests) 1199ms
+   ✓ P1 Password Security & Seed Integrity against Real PostgreSQL > seeded passwords are stored as salted bcrypt hashes in the database and never as plain text 738ms
+   ✓ P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent 428ms
+stderr | tests/health.test.ts > P1 Health Endpoint and Global Error Handler > unhandled runtime error returns 500 with sanitized code and generic message (NFR-05)
+Internal Server Error: Error: Simulated unhandled database failure
+    at C:\Users\nopni\Project_SE\server\src\app.ts:59:11
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:284:15
+    at router.process_params (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:280:10)
+    at jsonParser (C:\Users\nopni\Project_SE\server\node_modules\body-parser\lib\types\json.js:117:7)
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+
+ ✓ tests/health.test.ts (4 tests) 56ms
+ ✓ tests/ready.test.ts (3 tests) 312ms
+ ✓ tests/require-role.test.ts (3 tests) 3ms
+
+ Test Files  15 passed (15)
+      Tests  110 passed (110)
+   Start at  10:36:27
+   Duration  35.37s (transform 212ms, setup 0ms, collect 3.72s, tests 28.33s, environment 2ms, prepare 1.27s)
+
+===== E2E on 202a0f3 =====
+
+Running 19 tests using 1 worker
+
+  ok  1 [chromium] › e2e\cards.spec.ts:127:5 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88: manager Templates page fits card and viewport at 375 px (863ms)
+  ok  2 [chromium] › e2e\cards.spec.ts:137:5 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88: participant Templates page (with Set goal open) fits card and viewport at 375 px (446ms)
+  ok  3 [chromium] › e2e\cards.spec.ts:151:5 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88: participant Goals page fits card and viewport at 375 px (595ms)
+  ok  4 [chromium] › e2e\cards.spec.ts:127:5 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88: manager Templates page fits card and viewport at 1280 px (764ms)
+  ok  5 [chromium] › e2e\cards.spec.ts:137:5 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88: participant Templates page (with Set goal open) fits card and viewport at 1280 px (735ms)
+  ok  6 [chromium] › e2e\cards.spec.ts:151:5 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88: participant Goals page fits card and viewport at 1280 px (827ms)
+  ok  7 [chromium] › e2e\cards.spec.ts:165:3 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88 (control): short-name card keeps badge on the same line as title at 1280 px (794ms)
+  ok  8 [chromium] › e2e\entry-correction.spec.ts:83:3 › Lab 7 CR #99: entry correction UI and history › TEST-E2E-L7: participant logs, corrects an entry, views history, and reload preserves it (2.0s)
+  ok  9 [chromium] › e2e\header.spec.ts:76:5 › Lab 6 KI-10 (#79): the header fits a phone-width screen › TEST-L6-79: at 375 px every header item of a Participant is inside the screen and the page does not scroll sideways (975ms)
+  ok 10 [chromium] › e2e\header.spec.ts:76:5 › Lab 6 KI-10 (#79): the header fits a phone-width screen › TEST-L6-79: at 375 px every header item of a Program Manager is inside the screen and the page does not scroll sideways (836ms)
+  ok 11 [chromium] › e2e\header.spec.ts:94:3 › Lab 6 KI-10 (#79): the header fits a phone-width screen › TEST-L6-79: on a 1280 px screen the header stays on one line (849ms)
+  ok 12 [chromium] › e2e\header.spec.ts:202:5 › Lab 6 O-11 (#94): long display names wrap inside the 375 px header › TEST-L6-94: at 375 px a Participant named with a 30-character name with spaces keeps every header item inside the screen (908ms)
+  ok 13 [chromium] › e2e\header.spec.ts:202:5 › Lab 6 O-11 (#94): long display names wrap inside the 375 px header › TEST-L6-94: at 375 px a Participant named with a 40-character name without spaces keeps every header item inside the screen (901ms)
+  ok 14 [chromium] › e2e\header.spec.ts:202:5 › Lab 6 O-11 (#94): long display names wrap inside the 375 px header › TEST-L6-94: at 375 px a Program Manager named with a 30-character name with spaces keeps every header item inside the screen (855ms)
+  ok 15 [chromium] › e2e\header.spec.ts:202:5 › Lab 6 O-11 (#94): long display names wrap inside the 375 px header › TEST-L6-94: at 375 px a Program Manager named with a 40-character name without spaces keeps every header item inside the screen (751ms)
+  ok 16 [chromium] › e2e\header.spec.ts:222:5 › Lab 6 O-11 (#94): long display names wrap inside the 375 px header › TEST-L6-94 (control): at 375 px the seed name of a Participant stays on one line (902ms)
+  ok 17 [chromium] › e2e\header.spec.ts:222:5 › Lab 6 O-11 (#94): long display names wrap inside the 375 px header › TEST-L6-94 (control): at 375 px the seed name of a Program Manager stays on one line (957ms)
+  ok 18 [chromium] › e2e\journey.spec.ts:64:3 › TEST-27 (AC-27): Participant Lifecycle Journey E2E › completes full cycle: sign in, set goal, log entry, verify progress, duplicate rejection, and sign out (1.6s)
+  ok 19 [chromium] › e2e\layout.spec.ts:63:3 › Lab 6 KI-9 (#75): long notes stay inside the goal card › TEST-L6-75: a 500-character note without spaces wraps inside its card and the page does not scroll sideways (1.4s)
+
+  19 passed (27.6s)

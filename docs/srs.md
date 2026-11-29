@@ -6,6 +6,8 @@
 | 0.1 | 2026-11-14 | Nitithorn Ketkaew | Nara Kosiyaporn | Sections 1–3, 5 and 6: context, actors, scope, assumptions, decisions and questions (P3a, Issue #5) |
 | 0.2 | 2026-11-14 | Nara Kosiyaporn | Nitithorn Ketkaew | Section 4: Functional Requirements, Business Rules, and Non-Functional Requirements (P3b, Issue #6) |
 | 0.3 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Lab 7 approved change (CR #99): entry correction with revision history — §3.2 note, §3.3 exclusion narrowed, FR-15, FR-16, BR-13 added, NFR-10 extended to corrections, D-03 revised |
+| 0.4 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Sprint 2 contracts (D2-PR-1, Issue #109): §2 participant responsibilities, §3.2a Sprint 2 scope, FR-10..FR-13 made precise, BR-10 and BR-11 final, BR-14 and BR-15 added, NFR-09 extended, decisions D-13 and D-14 |
+| 0.5 | 2026-11-29 | Nara Kosiyaporn | Nitithorn Ketkaew | Sprint 3 contracts (D2-PR-2, Issue #110): §3.2b Sprint 3 scope, FR-14 made precise, BR-12 verification, BR-16 added, decision D-15 |
 
 **Team:** Nitithorn Ketkaew (67070505203) · Nara Kosiyaporn (67070505218)  
 **Source:** decisions agreed in `docs/project-brief.md` (P0, PR #2).
@@ -34,7 +36,7 @@ This is a **recording and self-monitoring** system. It does not diagnose, treat 
 
 | Actor | Role code | Responsibilities | May not |
 |---|---|---|---|
-| **Participant** (student) | `PARTICIPANT` | Signs in and out; views published activity templates; sets a personal goal with a daily target for a template; records one daily entry per goal; views own entries and calculated progress | Create or change templates; see another participant's goals, entries or progress |
+| **Participant** (student) | `PARTICIPANT` | Signs in and out; views published activity templates; sets a personal goal with a daily target for a template; records one daily entry per goal; views own entries and calculated progress; (v0.4) changes the target of, pauses, resumes and archives own goals; views own goal history, streaks and weekly/monthly summaries | Create or change templates; see another participant's goals, entries or progress |
 | **Program Manager** (programme staff) | `PROGRAM_MANAGER` | Signs in and out; creates activity templates with a unit and valid range; publishes own templates so participants can use them | Create goals or entries; read any participant's goals, entries or progress |
 | **System** | — | Authenticates users and keeps sessions; enforces roles and record ownership on the server; validates values, dates and duplicates; stores data persistently; calculates progress | — |
 
@@ -57,6 +59,12 @@ Each account has exactly one role (D-02). Accounts are created by the seed proce
 ### 3.2 In scope for Sprint 1
 Authentication and session; template creation and publication; goal setting; daily logging with business-rule validation; progress calculation and privacy isolation (features F-01..F-05 in `docs/project-brief.md` §5).
 Lab 7 change (v0.3, CR #99): the maintained Sprint 1 scope now also lets a participant correct their own recent entries, with a revision history (FR-15, FR-16, BR-13; F-04 v1.2).
+
+### 3.2a In scope for Sprint 2 (v0.4)
+Goal revision, pause and archive (F-06); history and streak (F-07); weekly and monthly summaries (F-08) — FR-10..FR-13, BR-10, BR-11, BR-14, BR-15. Contracts in `docs/sprints/sprint-2/`.
+
+### 3.2b In scope for Sprint 3 (v0.5)
+Reminder schedule placeholders (F-09) — FR-14, BR-12, BR-16 — and the hardening, usability and regression responsibility (CC-05) over NFR-01, NFR-04..NFR-07. Contracts in `docs/sprints/sprint-3/`; the list of work that remains is `docs/sprints/sprint-3/remaining-work.md`.
 
 ### 3.3 Explicit exclusions
 | Excluded | Reason |
@@ -87,11 +95,11 @@ Lab 7 change (v0.3, CR #99): the maintained Sprint 1 scope now also lets a parti
 | **FR-07** | A participant selects a published template and establishes a habit goal with a personal `dailyTarget` bounded by the template's `[minValue, maxValue]`. | Participant | 1 | Integration test `TEST-12` |
 | **FR-08** | A participant records an activity entry (entry date, numeric value, optional note) for their own goal within allowable date and value constraints. | Participant | 1 | Integration test `TEST-17` |
 | **FR-09** | A participant views their daily entry records and computed progress metrics (`percent` achieved against `dailyTarget`) for their own habit goals. | Participant | 1 | API test `TEST-24` |
-| **FR-10** | A participant revises target values, pauses, or archives an active goal while preserving prior historical entry integrity. | Participant | 2 | Sprint 2 contract verification |
-| **FR-11** | A participant accesses longitudinal historical views of logged activities and past goal revision milestones. | Participant | 2 | Sprint 2 contract verification |
-| **FR-12** | The system computes consecutive-day streak metrics indicating continuous adherence to daily targets. | Participant / System | 2 | Sprint 2 contract verification |
-| **FR-13** | A participant views aggregated weekly and monthly habit performance and completion rate analytics. | Participant | 2 | Sprint 2 contract verification |
-| **FR-14** | A participant defines daily reminder schedules rendered as visual timetable cues (mocked schedules; external dispatch out of scope). | Participant | 3 | Sprint 3 contract verification |
+| **FR-10** | A participant changes the daily target of an active or paused goal, pauses an active goal, resumes a paused goal, or archives an active or paused goal; every change is stored as a dated goal event, and the progress of earlier days keeps the target of its own date. | Participant | 2 | API tests `TEST-40`..`TEST-43` (F-06) |
+| **FR-11** | A participant views the history of one of their goals: its goal events (created, target changes, pauses, resumes, archive) and every logged day with its value, the target of that day, percent and achievement. | Participant | 2 | API test `TEST-48` (F-07) |
+| **FR-12** | The system computes the current and longest streak of a goal (consecutive achieved days, BR-11). | Participant / System | 2 | Unit and API tests `TEST-49u`, `TEST-49`..`TEST-51` (F-07) |
+| **FR-13** | A participant views, for a week (Monday–Sunday) or a calendar month, per own goal and overall: active days, logged days, achieved days, completion rate and total value. | Participant | 2 | API tests `TEST-53`..`TEST-55` (F-08) |
+| **FR-14** | A participant adds, lists and deletes reminder times (HH:MM and weekdays) for own goals and sees today's reminders in the app; nothing is sent. | Participant | 3 | `TEST-58`..`TEST-62` (F-09 contract) |
 | **FR-15** | A participant corrects the value and/or note of their own entry inside the logging window, giving a reason and the version they saw; the system stores the correction and a revision with the previous and new values in one transaction, and progress uses the corrected value. | Participant | 1 (Lab 7 change, CR #99) | API tests `TEST-34a/b` |
 | **FR-16** | A participant reads the correction history (revisions, newest first) of their own entry. | Participant | 1 (Lab 7 change, CR #99) | API tests `TEST-34b`, `TEST-37` |
 
@@ -110,10 +118,13 @@ Lab 7 change (v0.3, CR #99): the maintained Sprint 1 scope now also lets a parti
 | **BR-07** | **Program Manager Data Segregation:** A program manager cannot access participants' goals, entries, or progress. | `403 Forbidden` | Authorization middleware | 1 |
 | **BR-08** | **Positive Goal Target in Range:** A goal needs a published template and a positive dailyTarget within its range (`dailyTarget > 0` and within `[minValue, maxValue]`). | `422 Unprocessable Entity` | Domain / API validation | 1 |
 | **BR-09** | **One Active Goal Per Template:** At most one active goal (`status = ACTIVE`) per participant per template. | `409 Conflict` | Database partial unique index | 1 |
-| **BR-10** | **Historical Invariance Upon Revision:** Revising a goal does not change the meaning or calculated percentages of past recorded progress. | defined in Sprint 2 contract | Domain service design | 2 |
-| **BR-11** | **Consecutive-Day Streak Rule:** Streak counts consecutive calendar days where logged activity met or exceeded `dailyTarget` (draft — finalised in the Sprint 2 contract). | defined in Sprint 2 contract | Domain service calculation | 2 |
-| **BR-12** | **Reminders Are Placeholders:** Reminders are display placeholders within the application and never send external messages. | — | Presentation layer only | 3 |
+| **BR-10** | **Historical Invariance Upon Revision:** A target change applies from today (Asia/Bangkok) onwards; each day is judged against the target of the latest goal event dated on or before it (the last change of a day counts), so the percent and achievement of earlier days never change. | Not an error: enforced by the calculation (goal events) | Domain service (`targetOn`) | 2 |
+| **BR-11** | **Consecutive-Day Streak Rule:** A day is achieved when its entry's current value is at least the target of that day. The current streak counts consecutive achieved days back from today (from yesterday while today has no entry yet); days on which the goal was paused are skipped; days from the archive date on are not counted. The longest streak is the longest such run. Calendar days in Asia/Bangkok. | Not an error: enforced by the calculation | Domain service calculation (`calculateStreak`) | 2 |
+| **BR-12** | **Reminders Are Placeholders:** Reminders are display placeholders within the application and never send external messages. Verified by `TEST-62` (no sending or scheduling dependency in the server). | — | Presentation layer only; no job, timer or messaging dependency on the server | 3 |
 | **BR-13** | **Correction Integrity:** (a) an entry can be corrected only while its date is today or up to 6 days before in `Asia/Bangkok`; (b) only against its latest version; (c) only with a real change and a reason of 1–200 characters. The entry date never changes. | (a) `422` `ENTRY_LOCKED`; (b) `409` `STALE_ENTRY`; (c) `422` `NO_CHANGE` / `VALIDATION_ERROR` | API service + conditional database update in one transaction | 1 (Lab 7 change, CR #99) |
+| **BR-14** | **Goal Status Changes:** ACTIVE → PAUSED, PAUSED → ACTIVE (only if no other ACTIVE goal for the template, BR-09), ACTIVE or PAUSED → ARCHIVED. An archived goal cannot change status or target; a change to the current status is refused. | `409` `GOAL_ARCHIVED` / `INVALID_STATUS_CHANGE` / `DUPLICATE_ACTIVE_GOAL` | API service + BR-09 partial unique index | 2 |
+| **BR-15** | **Writes Only on Active Goals:** New entries and entry corrections are accepted only for ACTIVE goals; history, entries and progress of paused and archived goals stay readable. | `409` `GOAL_NOT_ACTIVE` | API service | 2 |
+| **BR-16** | **Reminder Rules:** A reminder has a time `HH:MM` (00:00–23:59) and a non-empty list of weekdays without repeats; a goal has at most 3 reminders and at most one per time; reminders can be added to ACTIVE and PAUSED goals, not to ARCHIVED goals (whose reminders also cannot be deleted); reminders of paused goals are not in today's schedule. | `422` `VALIDATION_ERROR` / `REMINDER_LIMIT`; `409` `DUPLICATE_REMINDER` / `GOAL_ARCHIVED` | API service (transaction with a goal row lock) + unique index `(goalId, time)` | 3 |
 
 ---
 
@@ -129,7 +140,7 @@ Lab 7 change (v0.3, CR #99): the maintained Sprint 1 scope now also lets a parti
 | **NFR-06** | A fresh clone runs and passes tests by following the README | Clean-clone check by the member who did not write the README | 1 |
 | **NFR-07** | Main screens show loading, empty, and error states | UI/E2E tests and screenshots | 1 |
 | **NFR-08** | No real secret in Git or client code | Review of diffs and `.env.example` | 1 |
-| **NFR-09** | Timezone consistency: calendar days and rolling back-dating window evaluated in `Asia/Bangkok` | Unit tests with mocked clock | 1 |
+| **NFR-09** | Timezone consistency: calendar days and rolling back-dating window evaluated in `Asia/Bangkok`; (v0.4) also the dates of goal events, streaks and summary periods | Unit tests with mocked clock (`TEST-19b`, `TEST-35b`; v0.4 `TEST-51`, `TEST-54u`) | 1 (extended in 2) |
 | **NFR-10** | Concurrency robustness: simultaneous submissions for the same goal and day yield one record and 409; (v0.3) simultaneous corrections of the same entry version yield one correction and one 409 `STALE_ENTRY` | Integration tests (`TEST-22`, `TEST-38c`) | 1 |
 
 ---
@@ -165,6 +176,9 @@ Lab 7 change (v0.3, CR #99): the maintained Sprint 1 scope now also lets a parti
 | D-10 | Status codes: 401 not signed in, 403 wrong role, 404 another participant's record, 422 validation, 409 conflict | Consistent, testable error behaviour; 404 for other users' records does not reveal that the record exists | Agreed in PR #2 |
 | D-11 | Server-side sessions in the database: random token in an HttpOnly cookie, only its hash stored, fixed expiry, logout deletes the session | Logout takes effect immediately and can be tested; JavaScript cannot read the cookie; a stolen database does not reveal usable tokens | Agreed in PR #2 |
 | D-12 | Same stack as TokTickIT (React, Express, PostgreSQL with Prisma, Vitest, Playwright) | The course encourages reusing the Labs 1–4 stack; both members already know it | Agreed in PR #2 |
+| D-13 | Goal changes are stored as dated goal events; a target change applies from today; the last change of a day counts; only ACTIVE goals accept entries and corrections | Keeps the meaning of past days (BR-10) without copying targets into entries; one rule for both write paths; answers the question left open by the Lab 7 impact analysis (corrections of paused or archived goals) | Agreed in the Sprint 2 contracts (D2-PR-1, Issue #109) |
+| D-14 | Streaks and summaries share one day rule: paused days are skipped, archived days are not counted, today counts only once logged; a week runs Monday–Sunday | One shared rule keeps streak and completion rate consistent; pausing for a holiday does not break a streak | Agreed in the Sprint 2 contracts (D2-PR-1, Issue #109) |
+| D-15 | Reminders are bounded, testable and display-only: `HH:MM` plus weekdays, at most 3 per goal, one per time, none on archived goals, nothing sent or scheduled by the server | A small fixed shape can be tested at its boundaries (time regex, limit of 3, weekday switch at 17:00 UTC) and a race on the limit is decided by a row lock; display-only keeps BR-12 true and avoids any external dependency | Agreed in the Sprint 3 contracts (D2-PR-2, Issue #110) |
 
 ### 6.2 Questions and resolution
 | ID | Question | Raised | Resolution | Status |

@@ -5,8 +5,9 @@
 | 1.0 | 2026-11-14 | Nara Kosiyaporn | Nitithorn Ketkaew | Contract written before implementation (PR5, Issue #20) |
 | 1.1 | 2026-11-14 | Nara Kosiyaporn | Nitithorn Ketkaew | Review feedback: TEST-19b midnight probe added, NFR-04 clarified |
 | 1.2 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Lab 7 approved change (CR #99): entries become correctable inside the logging window with revision history, optimistic conflict detection and a required reason — FR-15, FR-16, BR-13; new §1.7, §2 routes, §3 data, §4 UI, AC-34..AC-39, STS rows; header, §1.1, §1.5, §7 updated. Written before implementation |
+| 1.3 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Sprint 2 (F-06 contract, D2-PR-1, Issue #109): BR-15 — new check 4b in §1.3 and 5b in §1.7: only ACTIVE goals accept new entries and corrections (409 `GOAL_NOT_ACTIVE`); §1.5 and §2 list the new answer. Verified by F-06 AC-44, AC-45. Nothing else changes |
 
-**Requirements:** FR-08 · **FR-15 (correct an entry), FR-16 (read its corrections)** · BR-01 (value within template range) · BR-02 (no future date) · BR-03 (today and up to 6 days back) · BR-04 (one entry per goal per day) · BR-05 (own goal entries only) · **BR-13 (correction integrity)** · NFR-04 (persistence across restart) · NFR-09 (Asia/Bangkok timezone) · NFR-10 (concurrency safety) · role matrix (SDS §5.4)
+**Requirements:** FR-08 · **FR-15 (correct an entry), FR-16 (read its corrections)** · BR-01 (value within template range) · BR-02 (no future date) · BR-03 (today and up to 6 days back) · BR-04 (one entry per goal per day) · BR-05 (own goal entries only) · **BR-13 (correction integrity)** · (v1.3) BR-15 (only ACTIVE goals accept entries and corrections — F-06) · NFR-04 (persistence across restart) · NFR-09 (Asia/Bangkok timezone) · NFR-10 (concurrency safety) · role matrix (SDS §5.4)
 **Acceptance criteria:** AC-17, AC-18, AC-19, AC-20, AC-21, AC-22, AC-23, **AC-28** (cross-cutting persistence verified with entries), and **AC-34..AC-39** (entry correction, v1.2)
 **Depends on:** F-01 (`requireAuth`, `requireRole`), F-03 (goals exist and belong to participant), P1 schema (`activity_entries` table with `@@unique([goalId, entryDate])`)
 **Used by:** F-05 (progress calculation and history)
@@ -43,6 +44,7 @@ Validation runs in the following strict order (SDS §5.3):
 | 2 | Role is `PARTICIPANT` | 403 `FORBIDDEN` (program managers cannot record or read entries — SDS §5.4) |
 | 3 | Goal `:id` is a positive integer, exists, and belongs to the caller (`participantId = caller.id`) | 404 `NOT_FOUND` (unknown goal or another participant's goal returns 404 to avoid leaking existence — BR-05, D-10) |
 | 4 | Body shape: `entryDate` is a valid `YYYY-MM-DD` calendar date string; `value` is a finite number; `note` is optional string | 422 `VALIDATION_ERROR` with `details` per invalid field |
+| 4b | (v1.3, BR-15) The goal's status is `ACTIVE` | 409 `GOAL_NOT_ACTIVE` ("This goal is paused or archived. Resume it to record or correct activity."); nothing stored |
 | 5 | Date window (BR-02, BR-03, NFR-09):<br>• If `entryDate > todayBangkok`<br>• If `entryDate < todayBangkok - 6 days` | <br>422 `DATE_IN_FUTURE` ("Cannot record an activity for a future date.")<br>422 `DATE_TOO_OLD` ("Activity can only be recorded for today and up to 6 days in the past.") |
 | 6 | Value range (BR-01): `minValue ≤ value ≤ maxValue` of the goal's template | 422 `VALUE_OUT_OF_RANGE` ("Value must be between ${minValue} and ${maxValue} ${unit}.") |
 | 7 | Duplicate check (BR-04, NFR-10): No existing entry for `(goalId, entryDate)` | 409 `DUPLICATE_ENTRY` ("An activity entry for this date already exists."). Checked by service and enforced by database unique constraint `@@unique([goalId, entryDate])`; concurrent race condition catching Prisma `P2002` returns 409 `DUPLICATE_ENTRY`, never a 500 |
@@ -54,9 +56,9 @@ Validation runs in the following strict order (SDS §5.3):
 ### 1.5 Permissions
 | Endpoint | Not signed in | Participant (owner) | Participant (not owner) | Program Manager |
 |---|---|---|---|---|
-| `POST /api/goals/:id/entries` | 401 | 201 / 409 / 422 | 404 | 403 |
+| `POST /api/goals/:id/entries` | 401 | 201 / 409 / 422 (v1.3: 409 `GOAL_NOT_ACTIVE` for a paused or archived goal) | 404 | 403 |
 | `GET /api/goals/:id/entries` | 401 | 200 `{ entries }` | 404 | 403 |
-| `PATCH /api/goals/:id/entries/:entryId` (v1.2) | 401 | 200 / 409 / 422; entry of another own goal: 404 | 404 | 403 |
+| `PATCH /api/goals/:id/entries/:entryId` (v1.2) | 401 | 200 / 409 / 422; entry of another own goal: 404; (v1.3) paused or archived goal: 409 `GOAL_NOT_ACTIVE` | 404 | 403 |
 | `GET /api/goals/:id/entries/:entryId/revisions` (v1.2) | 401 | 200 `{ revisions }`; entry of another own goal: 404 | 404 | 403 |
 
 ### 1.6 Boundary cases
@@ -85,6 +87,7 @@ Validation runs in the following strict order (SDS §5.3):
 | 3 | Goal `:id` is a database id, exists and belongs to the caller | 404 `NOT_FOUND` "Goal not found." |
 | 4 | Entry `:entryId` is a database id, exists and belongs to that goal | 404 `NOT_FOUND` "Entry not found." |
 | 5 | Body: no `entryDate`; `value` (if present) a finite number; `note` (if present) a string or null, at most 500 characters after trimming; at least one of `value`, `note`; `reason` a string of 1–200 characters after trimming; `version` a whole number ≥ 0 | 422 `VALIDATION_ERROR` "Invalid correction data." with `details`: `entryDate` "Cannot be changed"; `value` "Must be a valid number"; `note` "Must be text" / "Must be at most 500 characters"; `body` "Provide value or note"; `reason` "Must be 1 to 200 characters"; `version` "Must be a whole number of 0 or more" |
+| 5b | (v1.3, BR-15) The goal's status is `ACTIVE` | 409 `GOAL_NOT_ACTIVE`; the entry, its `version` and its revisions are unchanged |
 | 6 | BR-13(a) window | 422 `ENTRY_LOCKED` |
 | 7 | BR-01: the new value is within the template's `[minValue, maxValue]` | 422 `VALUE_OUT_OF_RANGE` "Value must be between X and Y unit." |
 | 8 | BR-13(b): `version` equals the stored version | 409 `STALE_ENTRY` |
@@ -125,7 +128,7 @@ Request:
 | 401 | `{ "error": { "code": "UNAUTHENTICATED", "message": "..." } }` |
 | 403 | `{ "error": { "code": "FORBIDDEN", "message": "..." } }` |
 | 404 | `{ "error": { "code": "NOT_FOUND", "message": "Goal not found." } }` |
-| 409 | `{ "error": { "code": "DUPLICATE_ENTRY", "message": "An activity entry for this date already exists." } }` |
+| 409 | `{ "error": { "code": "DUPLICATE_ENTRY", "message": "An activity entry for this date already exists." } }`; (v1.3) `GOAL_NOT_ACTIVE` ("This goal is paused or archived. Resume it to record or correct activity.") |
 | 422 | `VALIDATION_ERROR` (details on invalid fields)<br>`DATE_IN_FUTURE` ("Cannot record an activity for a future date.")<br>`DATE_TOO_OLD` ("Activity can only be recorded for today and up to 6 days in the past.")<br>`VALUE_OUT_OF_RANGE` ("Value must be between X and Y unit.") |
 
 ### `GET /api/goals/:id/entries`
@@ -152,7 +155,7 @@ Request (`value` and/or `note`; `reason` and `version` always):
 | 200 | `{ "entry": { "id": 1, "goalId": 1, "entryDate": "2026-11-14", "value": 25, "note": "fixed", "createdAt": "...", "updatedAt": "2026-11-14T05:30:00.000Z", "version": 1 }, "revision": { "id": 1, "changedAt": "2026-11-14T05:30:00.000Z", "previousValue": 15.5, "newValue": 25, "previousNote": "Morning session", "newNote": "fixed", "reason": "Typed 15 instead of 25" } }` |
 | 401 / 403 | `UNAUTHENTICATED` / `FORBIDDEN` |
 | 404 | `NOT_FOUND` "Goal not found." or "Entry not found." |
-| 409 | `STALE_ENTRY` ("This entry was changed elsewhere. Reload it and try again.") |
+| 409 | `STALE_ENTRY` ("This entry was changed elsewhere. Reload it and try again."); (v1.3) `GOAL_NOT_ACTIVE` |
 | 422 | `VALIDATION_ERROR` ("Invalid correction data.", `details`)<br>`ENTRY_LOCKED` ("Only entries from today and the past 6 days can be corrected.")<br>`VALUE_OUT_OF_RANGE` ("Value must be between X and Y unit.")<br>`NO_CHANGE` ("Nothing to change.") |
 
 ### `GET /api/goals/:id/entries/:entryId/revisions` (v1.2)
