@@ -6,6 +6,7 @@
 | 0.1 | 2026-11-14 | Nitithorn Ketkaew | Nara Kosiyaporn | First version (PR1, Issue #16) |
 | 0.2 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Lab 7 approved change (CR #99): F-04 gains entry correction with revision history (FR-15, FR-16, BR-13) |
 | 0.3 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Sprint 2 contracts (D2-PR-1, Issue #109): F-06..F-08 descriptions, requirements and dependencies made precise (BR-14, BR-15 added); **Status** column added (C3) |
+| 0.4 | 2026-11-29 | Nara Kosiyaporn | Nitithorn Ketkaew | Sprint 3 contracts (D2-PR-2, Issue #110): F-09 description, requirements (BR-16 added), dependencies and status made precise; CC-05 points to its contract; coverage check BR-01..BR-16 |
 
 Requirement IDs are defined in `docs/srs.md` §4. Acceptance criteria (AC) and planned tests for Sprint 1 are listed in `docs/project-brief.md` §9; from the Lab 7 change on, each feature contract (§5, §6) holds its AC and tests. All are mapped in `docs/traceability.md`.
 
@@ -25,7 +26,7 @@ Requirement IDs are defined in `docs/srs.md` §4. Acceptance criteria (AC) and p
 | **F-06** | Goal revision, pause and archive | A participant changes the target of an active or paused goal (applies from today), pauses, resumes or archives it; every change is a dated goal event, so past days keep their own target; only active goals accept entries and corrections. | FR-10, BR-10, BR-14, BR-15 | F-03, F-04, F-05 | 2 | Planned — contract `docs/sprints/sprint-2/F-06-goal-lifecycle.md` v1.0 (Issue #111) |
 | **F-07** | History and streak | Goal history (goal events and every logged day with the target of that day) and the current and longest streak; corrected days link to the entry correction history (FR-16). | FR-11, FR-12, BR-11 | F-04, F-06 | 2 | Planned — contract `docs/sprints/sprint-2/F-07-history-streak.md` v1.0 (Issue #112) |
 | **F-08** | Progress summaries | Weekly (Monday–Sunday) and monthly summaries per own goal and overall: active, logged and achieved days, completion rate, total value. | FR-13 | F-05, F-06 (day rule of the F-07 contract) | 2 | Planned — contract `docs/sprints/sprint-2/F-08-summaries.md` v1.0 (Issue #113) |
-| **F-09** | Reminder schedule placeholders | A participant defines reminder times that are displayed in the application only; nothing is sent. | FR-14, BR-12 | F-03 | 3 | Planned — contract in the Sprint 3 contracts (Issue #110, #114) |
+| **F-09** | Reminder schedule placeholders | A participant adds and deletes reminders (time HH:MM and weekdays, at most 3 per goal, one per time) on own active or paused goals and sees today's reminders of active goals in the application; nothing is sent. | FR-14, BR-12, BR-16 | F-03, F-06 | 3 | Planned — contract `docs/sprints/sprint-3/F-09-reminders.md` v1.0 (Issue #114) |
 
 ---
 
@@ -39,13 +40,13 @@ Some requirements are not owned by one feature. Each responsibility is establish
 | **CC-02** | Persistence and reproducible setup (migrations, seed, separate test database, data survives restart, README) | NFR-04, NFR-06 | Sprint 1 — P1 and release preparation (PR7) | Every release |
 | **CC-03** | Configuration and secret handling (settings from environment, `.env.example` placeholders, no secrets in Git or client) | NFR-08 | Sprint 1 — P1, reviewed in every PR | Every PR review |
 | **CC-04** | Shared UI states (loading, empty, error) | NFR-07 | Sprint 1 — client foundation (P2, PR #9) | Every feature with a screen |
-| **CC-05** | Hardening, usability and regression | All | Sprint 3 | Final release |
+| **CC-05** | Hardening, usability and regression (contract `docs/sprints/sprint-3/CC-05-hardening.md` v1.0, AC-64..AC-67) | All | Sprint 3 | Final release |
 
 ---
 
 ## 3. Coverage check
 
 - Every FR (FR-01..FR-16) belongs to exactly one feature (FR-15, FR-16 added to F-04 by the Lab 7 change, CR #99).
-- Every BR (BR-01..BR-15) belongs to a feature (BR-13 added to F-04 by CR #99; BR-14 and BR-15 added to F-06 by the Sprint 2 contracts).
+- Every BR (BR-01..BR-16) belongs to a feature (BR-13 added to F-04 by CR #99; BR-14 and BR-15 added to F-06 by the Sprint 2 contracts; BR-12 and BR-16 belong to F-09, BR-16 added by the Sprint 3 contracts).
 - Every NFR (NFR-01..NFR-10) belongs to a feature or a cross-cutting responsibility.
-- F-06..F-08 have contracts with acceptance criteria AC-40..AC-57 and tests (v0.3); F-09 gets its contract with the Sprint 3 contracts.
+- F-06..F-08 have contracts with acceptance criteria AC-40..AC-57 and tests (v0.3); F-09 has its contract with acceptance criteria AC-58..AC-63 and CC-05 has AC-64..AC-67 (v0.4); what remains to be done is listed in `docs/sprints/sprint-3/remaining-work.md`.
