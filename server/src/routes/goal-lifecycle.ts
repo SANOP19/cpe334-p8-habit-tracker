@@ -4,7 +4,9 @@ import { prisma } from "../lib/prisma.js";
 import { clock } from "../lib/clock.js";
 import { AppError } from "../middlewares/error-handler.js";
 import { isDbId } from "../lib/db-id.js";
-import { bangkokDayOf } from "../lib/goal-timeline.js";
+import { bangkokDayOf, targetOn } from "../lib/goal-timeline.js";
+import { percentOf } from "../lib/progress.js";
+import { addDays, calculateStreak } from "../lib/streak.js";
 
 // F-06 Goal revision, pause and archive — docs/sprints/sprint-2/F-06-goal-lifecycle.md §1.3, §1.4 (AC-40..AC-47).
 // Mounted inside goalsRouter, so steps 1-2 (signed in, PARTICIPANT) are already checked by its guard.
@@ -167,6 +169,83 @@ goalLifecycleRouter.patch("/:id/status", async (req, res, next) => {
       if ((err as { code?: string }).code === "P2002") throw duplicateGoal();
       throw err;
     }
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /api/goals/:id/history — goal history and streak (F-07, FR-11, FR-12, BR-11; AC-48..AC-52)
+goalLifecycleRouter.get("/:id/history", async (req, res, next) => {
+  try {
+    const goal = await findOwnGoal(req.user!.id, req.params.id);
+
+    const [rawEvents, entries] = await Promise.all([
+      prisma.goalEvent.findMany({
+        where: { goalId: goal.id },
+        orderBy: [{ effectiveDate: "asc" }, { id: "asc" }],
+      }),
+      prisma.activityEntry.findMany({
+        where: { goalId: goal.id },
+        orderBy: { entryDate: "desc" },
+      }),
+    ]);
+
+    const events =
+      rawEvents.length > 0
+        ? rawEvents
+        : [
+            {
+              id: 0,
+              type: "CREATED",
+              dailyTarget: goal.dailyTarget,
+              effectiveDate: bangkokDayOf(goal.createdAt),
+              createdAt: goal.createdAt,
+            },
+          ];
+
+    const today = clock.todayBangkok();
+    const archiveEvent =
+      goal.status === "ARCHIVED" ? [...events].reverse().find((e) => e.type === "ARCHIVED") : undefined;
+    const asOf = archiveEvent ? addDays(archiveEvent.effectiveDate, -1) : today;
+
+    const streak = calculateStreak(entries, events, asOf, today);
+
+    const eventsDesc = [...events]
+      .sort((a, b) =>
+        a.effectiveDate === b.effectiveDate ? b.id - a.id : b.effectiveDate.localeCompare(a.effectiveDate),
+      )
+      .map((e) => ({
+        type: e.type,
+        dailyTarget: e.dailyTarget,
+        effectiveDate: e.effectiveDate,
+        createdAt: e.createdAt,
+      }));
+
+    const days = entries.map((e) => {
+      const dailyTarget = targetOn(events, e.entryDate, goal.dailyTarget);
+      return {
+        entryId: e.id,
+        entryDate: e.entryDate,
+        value: e.value,
+        note: e.note,
+        dailyTarget,
+        percent: percentOf(e.value, dailyTarget),
+        achieved: e.value >= dailyTarget,
+        version: e.version,
+      };
+    });
+
+    res.status(200).json({
+      history: {
+        goalId: goal.id,
+        status: goal.status,
+        dailyTarget: goal.dailyTarget,
+        unit: goal.template.unit,
+        events: eventsDesc,
+        days,
+        streak,
+      },
+    });
   } catch (err) {
     next(err);
   }

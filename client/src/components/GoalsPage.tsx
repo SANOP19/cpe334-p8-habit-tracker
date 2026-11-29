@@ -6,6 +6,7 @@ import { ErrorMessage } from "./ErrorMessage";
 import { Loading } from "./Loading";
 import { bangkokDate, bangkokDateTime } from "../dates";
 import { GoalControls } from "./GoalControls";
+import { GoalHistory } from "./GoalHistory";
 
 // F-03 Goal setting & F-04 Daily activity logging — docs/sprints/sprint-1/F-04-logging.md
 
@@ -208,6 +209,7 @@ function GoalCard({ goal, onGoalChange }: GoalCardProps) {
         </p>
 
         <GoalControls goal={goal} onGoalChange={onGoalChange} onTargetChanged={() => setProgressVersion((v) => v + 1)} />
+        <GoalHistory goalId={goal.id} />
 
         <div className="border-top pt-3 mt-3">
           {goal.status === "PAUSED" && (
