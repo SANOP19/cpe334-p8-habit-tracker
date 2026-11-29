@@ -1,0 +1,23 @@
+# Sprint 2 release check (E2-B6) on staging/sprint-2 tip d4809a484ffaa89658cdbb1cf0a9f101ebcba34c, before REL-S2 (#125)
+# Time: 2026-11-29 14:15 ICT; Node v24.14.0; npm 11.9.0; psql (PostgreSQL) 18.1; Windows 11
+# Docker build: Docker Desktop daemon not running locally -> covered by CI test-and-docker (Docker build step) on #125, run 46246956845 success
+# Result: server 128, client 50, E2E 20 passed (0 failed, 0 skipped); both tsc clean; build OK; NFR-04 VERIFIED
+# Released as v0.4.0-sprint2 (merge 268e697); record in Issue #115
+
+
+$ npm --prefix server test
+ Test Files  19 passed (19)
+      Tests  128 passed (128)
+$ npm --prefix client test
+ Test Files  13 passed (13)
+      Tests  50 passed (50)
+$ npx playwright test
+  20 passed (17.5s)
+$ (server) npx tsc --noEmit
+clean
+$ (client) npx tsc --noEmit
+clean
+$ npm run build
+✓ built in 572ms
+$ npm run test:restart
+NFR-04 VERIFIED: Data survives application shutdown and restart.
