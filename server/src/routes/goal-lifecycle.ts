@@ -45,6 +45,9 @@ async function ensureCreatedEvent(
   goal: { id: number; dailyTarget: number; createdAt: Date },
   today: string,
 ) {
+  // Lock the goal row first: a second request for the same goal waits here, then sees the event the first
+  // request stored, so a goal never gets two CREATED events (review of PR #121, TEST-47c).
+  await tx.$queryRaw`SELECT "id" FROM "goals" WHERE "id" = ${goal.id} FOR UPDATE`;
   const existing = await tx.goalEvent.count({ where: { goalId: goal.id } });
   if (existing > 0) return;
   const firstEntry = await tx.activityEntry.findFirst({
