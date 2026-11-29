@@ -3,6 +3,7 @@
 | Version | Date | Author | Reviewer | Change |
 |---|---|---|---|---|
 | 1.0 | 2026-11-29 | Nara Kosiyaporn | Nitithorn Ketkaew | Contract written before implementation (D2-PR-2, Issue #110; implementation Issue #114, author Nitithorn Ketkaew) |
+| 1.1 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Before implementation (Issue #114), so §7 holds (no existing test changes): **Today's schedule is a section region, not a `.card`**, below the Summary card — the Sprint 1 journey `e2e/journey.spec.ts` finds the goal card with `.card` filtered by the template name, which a schedule row "07:30 · Reading" in a `.card` would also match (the TEST-27 strict-mode failure of PR #124). **Loading and failure in Today's schedule and in the Reminders list are quiet text**, not `Loading` (`role="status"`) / `ErrorMessage` (`role="alert"`) — existing Goals-page tests reject unknown requests and then assert no alert (`progress.test.tsx`) or one status (`logging.test.tsx`), like F-08 v1.1. **The Reminders section comes after Logged entries** in the goal card, so the card's first list item stays the first entry (`e2e/cards.spec.ts`, `e2e/layout.spec.ts`). TEST-04's method type gains `delete` for the new DELETE route (list grows only). API, rules, AC and tests unchanged; §1.1, §4, §3 wording changed |
 
 **Requirements:** FR-14 · **BR-12** (reminders are placeholders) · **BR-16** (reminder rules, new) · BR-05, BR-07 (privacy) · BR-14 (archived goals are read-only) · NFR-01, NFR-07, NFR-09 · role matrix (SDS §5.4)
 **Acceptance criteria:** AC-58..AC-63 (plus the Sprint 3 journey TEST-E2E-S3)
@@ -14,8 +15,8 @@
 ## 1. Feature design
 
 ### 1.1 Behaviour and workflow
-1. On each goal card on **Goals**, a **Reminders** section lists the goal's reminders (time and weekdays) with a **Delete** button on each, and an add form: a time input (`HH:MM`), weekday checkboxes Mon..Sun and **Add reminder**.
-2. At the top of **Goals**, a **Today's schedule** card lists today's reminders (weekday in Asia/Bangkok) of the participant's ACTIVE goals, sorted by time, for example "07:30 · Reading". Under it: "Reminders are shown in the app only — nothing is sent." (BR-12).
+1. On each goal card on **Goals**, a **Reminders** section (v1.1: after Logged entries) lists the goal's reminders (time and weekdays) with a **Delete** button on each, and an add form: a time input (`HH:MM`), weekday checkboxes Mon..Sun and **Add reminder**.
+2. At the top of **Goals** (v1.1: below the Summary card), a **Today's schedule** section lists today's reminders (weekday in Asia/Bangkok) of the participant's ACTIVE goals, sorted by time, for example "07:30 · Reading". Under it: "Reminders are shown in the app only — nothing is sent." (BR-12).
 3. Reminders are visual cues only. The server has no job, timer, e-mail, SMS or push dependency (BR-12).
 
 ### 1.2 Rules
@@ -94,7 +95,7 @@ Request `{ "time": "07:30", "days": ["MON", "WED"] }`
 One additive migration, folder **`20261130000100_reminders`** (fixed name so it sorts after Sprint 2's `20261130000000_goal_events`; Prisma applies folders in name order). UTF-8 without a byte-order mark (Sprint 1 defect #25).
 - Table `reminders`: `id` Int PK auto-increment; `goalId` Int → `goals(id)` ON DELETE CASCADE; `time` String (`HH:MM`); `days` String[] (canonical order); `createdAt` DateTime default now().
 - Unique index `(goalId, time)`.
-- `server/tests/harness.ts` adds `"reminders"` to its `TRUNCATE` list (no assertion changes).
+- `server/tests/harness.ts` adds `"reminders"` to its `TRUNCATE` list (no assertion changes). (v1.1) The TEST-04 list in `auth.test.ts` adds the four routes and its method type gains `"delete"`; no other line of an existing test changes.
 - The previous image does not read the table, so rollback by image tag stays possible.
 
 ---
@@ -102,11 +103,12 @@ One additive migration, folder **`20261130000100_reminders`** (fixed name so it 
 ## 4. UI specification
 | Element | Behaviour |
 |---|---|
-| Reminders section (goal card) | Lists the goal's reminders sorted by time, each as "07:30 · Mon, Wed" with **Delete**. Add form: time input, seven weekday checkboxes (Mon..Sun), **Add reminder**. |
+| Reminders section (goal card, after Logged entries — v1.1) | Lists the goal's reminders sorted by time, each as "07:30 · Mon, Wed" with **Delete**. Add form: time input, seven weekday checkboxes (Mon..Sun), **Add reminder**. |
 | Add reminder | Disabled while saving (shared `Loading`) and while the time is empty or no day is ticked. Success: "Reminder added." and the list updates. 422 / 409: the server message in the card (`ErrorMessage`), inputs kept. |
 | Delete | Removes the row on 204; errors shown in the card. |
 | Archived goal | The list is shown without the add form and without Delete buttons. |
-| Today's schedule | Card at the top of Goals: `Loading` while fetching; rows "07:30 · Reading" in time order; text "Reminders are shown in the app only — nothing is sent."; empty: "No reminders today."; failure: `ErrorMessage` with the server message. It is requested again after a reminder is added or deleted. |
+| Reminders list loading / failure (v1.1) | Quiet text "Loading reminders..." / "Reminders are not available right now." (no `role="status"` / `role="alert"`); the add form stays usable. |
+| Today's schedule (v1.1) | A `<section>` region named by its heading **Today's schedule** (not a `.card`), below the Summary card: quiet "Loading today's schedule..." while fetching; rows "07:30 · Reading" in time order; text "Reminders are shown in the app only — nothing is sent."; empty: "No reminders today."; failure: quiet "Today's schedule is not available right now." (no `role="status"` / `role="alert"`). It is requested again after a reminder is added or deleted. |
 
 ---
 
