@@ -29,6 +29,7 @@
 | 2.4 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Sprint 2 contracts (D2-PR-1, Issue #109): FR-10..FR-13, BR-10, BR-11 get AC and tests (Planned); BR-14, BR-15 added; §5 gaps, §6 approved change; section 11 (Sprint 2 AC) and section 12 (status of every AC with the verified version) added; written before implementation |
 | 2.5 | 2026-11-29 | Nara Kosiyaporn | Nitithorn Ketkaew | Sprint 3 contracts (D2-PR-2, Issue #110): FR-14, BR-12 get AC and tests (Planned); BR-16 added; §5 gaps, §6 approved change; section 13 (Sprint 3 AC) and section 12 rows AC-58..AC-67 added; written before implementation |
 | 2.6 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | F-06 results (D2-PR-3, Issue #111): FR-10, BR-14, BR-15 Verified; BR-10 and NFR-01 verified for F-06; AC-40..AC-47 Verified at `513ac44` (RED `0a3cb3f`); section 12 updated. Review fix: TEST-47c added for AC-47 (RED `0d8929f`, fix `202a0f3`) |
+| 2.7 | 2026-11-29 | Nara Kosiyaporn | Nitithorn Ketkaew | F-07 results (D2-PR-4, Issue #112): FR-11, FR-12, BR-11 (F-07 part) Verified; AC-48..AC-52 Verified at `4af3358` (RED `0d2c895`); section 12 updated |
 
 **Chain:** requirement (`docs/srs.md` §4) → feature or responsibility (`docs/features.md`) → sprint → acceptance criterion (Sprint 1: `docs/project-brief.md` §9; Lab 7, Sprint 2 and later: the feature contract §5) → planned test → actual test / result → status; the version on which each AC was verified is in section 12.
 **Status values:** *Planned* (AC and test defined, not implemented) · *Foundation* (supporting test already passes on staging, but the AC-level test is still to come) · *Verified* (AC test executed and passing at a recorded commit) · *Later sprint* (feature and sprint allocated; AC written in that sprint's contract).
@@ -50,8 +51,8 @@ This version is written before Sprint 1 feature implementation; the **Actual tes
 | FR-08 | F-04 | 1 | AC-17 | TEST-17 | PR5 (#20) | `server/tests/logging.test.ts` TEST-17; `client/tests/logging.test.tsx` TEST-UI-07 — pass (`docs/evidence/F-04/green-run-*.txt`) | Verified |
 | FR-09 | F-05 | 1 | AC-24, AC-27 | TEST-24, TEST-27 (E2E) | PR6 (#21), PR7 (#22) | `server/tests/progress.test.ts` TEST-24a/b/c, TEST-L6-87 (Lab 6 #87); `client/tests/progress.test.tsx` TEST-UI-08; `e2e/journey.spec.ts` TEST-27 — pass (`docs/evidence/PR7/`) | Verified |
 | FR-10 | F-06 | 2 | AC-40, AC-41, AC-42, AC-43 | TEST-40, TEST-41a/b, TEST-42a/b, TEST-43, TEST-UI-09, TEST-UI-10, TEST-E2E-S2 | D2-PR-3 (#111) | `server/tests/goal-lifecycle.test.ts` TEST-40, TEST-41a, TEST-41b, TEST-42a, TEST-42b, TEST-43; `client/tests/goal-lifecycle.test.tsx` TEST-UI-09, TEST-UI-10 — pass at `513ac44` (RED `0a3cb3f`; `docs/evidence/F-06/`). Browser journey TEST-E2E-S2 comes with F-08 (D2-PR-5) | Verified (E2E journey planned) |
-| FR-11 | F-07 | 2 | AC-48 | TEST-48, TEST-UI-11, TEST-UI-12 | D2-PR-4 (#112) | — | Planned |
-| FR-12 | F-07 | 2 | AC-49 | TEST-49u-a/b/c, TEST-49 | D2-PR-4 (#112) | — | Planned |
+| FR-11 | F-07 | 2 | AC-48 | TEST-48, TEST-UI-11, TEST-UI-12 | D2-PR-4 (#112) | `server/tests/history.test.ts` TEST-48; `client/tests/history.test.tsx` TEST-UI-11, TEST-UI-12 — pass at `4af3358` (RED `0d2c895`; `docs/evidence/F-07/`) | Verified |
+| FR-12 | F-07 | 2 | AC-49 | TEST-49u-a/b/c, TEST-49 | D2-PR-4 (#112) | `server/tests/streak.test.ts` TEST-49u-a/b/c; `server/tests/history.test.ts` TEST-49 — pass at `4af3358` (RED `0d2c895`; `docs/evidence/F-07/`) | Verified |
 | FR-13 | F-08 | 2 | AC-53, AC-54, AC-56 | TEST-53, TEST-54u-a/b, TEST-54a/b, TEST-56, TEST-UI-13, TEST-UI-14, TEST-E2E-S2 | D2-PR-5 (#113) | — | Planned |
 | FR-14 | F-09 | 3 | AC-58, AC-59, AC-61, AC-62 | TEST-58, TEST-59, TEST-61, TEST-62, TEST-UI-15, TEST-UI-16, TEST-E2E-S3 | D2-PR-6 (#114) | — | Planned |
 | FR-15 | F-04 | 1 (Lab 7 change, CR #99) | AC-34, AC-39 | TEST-34a, TEST-34b, TEST-39a–e, TEST-E2E-L7 | Lab 7 PR-L7-2 (API), PR-L7-3 (UI) | API: `server/tests/entry-correction.test.ts` TEST-34a, TEST-34b — pass at `89fcc4f` (`docs/evidence/lab-07/99/green-server.txt`); UI: `client/tests/entry-correction.test.tsx` TEST-39a–e & `e2e/entry-correction.spec.ts` TEST-E2E-L7 — pass at `f145377` / `a7550da` (`docs/evidence/lab-07/99/green-client.txt`, `green-e2e.txt`) | Verified |
@@ -71,7 +72,7 @@ This version is written before Sprint 1 feature implementation; the **Actual tes
 | BR-08 | F-03 | 1 | AC-13, AC-14 | TEST-13, TEST-14 | PR4 (#19) | `server/tests/goals.test.ts` TEST-13a/b/c, TEST-14 — pass | Verified |
 | BR-09 | F-03 | 1 | AC-15 | TEST-15 | PR4 (#19) | `server/tests/goals.test.ts` TEST-15a, TEST-15b (concurrent, repeated 5×) and `db-constraints.test.ts` — pass | Verified |
 | BR-10 | F-06 (rule), F-07, F-08 (use) | 2 | AC-40, AC-45, AC-47, AC-50, AC-55 | TEST-40u-a, TEST-40, TEST-45b, TEST-47a, TEST-50, TEST-55 | D2-PR-3..D2-PR-5 | F-06: `server/tests/goal-timeline.test.ts` TEST-40u-a; `goal-lifecycle.test.ts` TEST-40, TEST-45b, TEST-47a — pass at `513ac44`. F-07 (TEST-50) and F-08 (TEST-55) planned | Verified for F-06; F-07, F-08 parts planned |
-| BR-11 | F-07 (rule), F-08 (day rule) | 2 | AC-49, AC-50, AC-55 | TEST-49u-a..e, TEST-49, TEST-50, TEST-55 | D2-PR-4 (#112), D2-PR-5 (#113) | — | Planned |
+| BR-11 | F-07 (rule), F-08 (day rule) | 2 | AC-49, AC-50, AC-55 | TEST-49u-a..e, TEST-49, TEST-50, TEST-55 | D2-PR-4 (#112), D2-PR-5 (#113) | F-07: `server/tests/streak.test.ts` TEST-49u-a..e; `server/tests/history.test.ts` TEST-49, TEST-50 — pass at `4af3358` (RED `0d2c895`). F-08 (TEST-55) planned | Verified for F-07; F-08 part planned |
 | BR-12 | F-09 | 3 | AC-62 | TEST-62 (no sending or scheduling dependency), TEST-UI-16 | D2-PR-6 (#114) | — | Planned |
 | BR-13 | F-04 | 1 (Lab 7 change, CR #99) | AC-35, AC-36, AC-38 | TEST-35a/b (boundary, midnight), TEST-36, TEST-38b/c/d (TDD evidence) | Lab 7 PR-L7-2 | `server/tests/entry-correction.test.ts` TEST-35a, TEST-35b, TEST-36, TEST-38b, TEST-38c, TEST-38d — RED 10 failed at `ee59680` (`docs/evidence/lab-07/99/red-server.txt`), pass at `89fcc4f` | Verified |
 | BR-14 | F-06 | 2 | AC-42, AC-43 | TEST-40u-b, TEST-42a, TEST-42b, TEST-43 (concurrent resumes ×5) | D2-PR-3 (#111) | `goal-timeline.test.ts` TEST-40u-b; `goal-lifecycle.test.ts` TEST-42a, TEST-42b, TEST-43 (5 rounds of simultaneous resumes: one 200, one 409 each) — pass at `513ac44` (RED `0a3cb3f`) | Verified |
@@ -214,11 +215,11 @@ Contracts (written and reviewed before implementation, D2-PR-1, Issue #109): `do
 | AC-45 | BR-15, BR-13, BR-10 | No correction on paused/archived goals; corrected past day uses its own target | TEST-45a, TEST-45b | D2-PR-3 | Verified at `513ac44` (RED `0a3cb3f`) |
 | AC-46 | BR-05, BR-07, NFR-01 | Both new goal routes: 401 / 403 / 404 | TEST-46, TEST-04 | D2-PR-3 | Verified at `513ac44` (RED `0a3cb3f`) |
 | AC-47 | NFR-04, BR-10 | Goals without events; migration backfill | TEST-40u-c, TEST-47a, TEST-47b, TEST-47c | D2-PR-3 | Verified at `513ac44` (RED `0a3cb3f`); TEST-47c added in review (two simultaneous first changes → one CREATED event): RED `0d8929f`, pass at `202a0f3` (`review-fix-47c.txt`); previous image's server suite 94 passed on the new schema (`rollback-server.txt`) |
-| AC-48 | FR-11 | Goal history: events and days with their own target | TEST-48, TEST-UI-11, TEST-UI-12 | D2-PR-4 (#112) | Planned |
-| AC-49 | FR-12, BR-11 | Current and longest streak (today open, today missed, gap) | TEST-49u-a/b/c, TEST-49 | D2-PR-4 | Planned |
-| AC-50 | BR-11, BR-10, BR-14, BR-13 | Paused days skipped; later revisions; archived; corrections | TEST-49u-d/e, TEST-50 | D2-PR-4 | Planned |
-| AC-51 | NFR-09 | Streak day follows Asia/Bangkok across 17:00 UTC | TEST-51 | D2-PR-4 | Planned |
-| AC-52 | BR-05, BR-07, NFR-01 | History route: 401 / 403 / 404 | TEST-52, TEST-04 | D2-PR-4 | Planned |
+| AC-48 | FR-11 | Goal history: events and days with their own target | TEST-48, TEST-UI-11, TEST-UI-12 | D2-PR-4 (#112) | Verified at `4af3358` (RED `0d2c895`) |
+| AC-49 | FR-12, BR-11 | Current and longest streak (today open, today missed, gap) | TEST-49u-a/b/c, TEST-49 | D2-PR-4 | Verified at `4af3358` (RED `0d2c895`) |
+| AC-50 | BR-11, BR-10, BR-14, BR-13 | Paused days skipped; later revisions; archived; corrections | TEST-49u-d/e, TEST-50 | D2-PR-4 | Verified at `4af3358` (RED `0d2c895`) |
+| AC-51 | NFR-09 | Streak day follows Asia/Bangkok across 17:00 UTC | TEST-51 | D2-PR-4 | Verified at `4af3358` (RED `0d2c895`) |
+| AC-52 | BR-05, BR-07, NFR-01 | History route: 401 / 403 / 404 | TEST-52, TEST-04 | D2-PR-4 | Verified at `4af3358` (RED `0d2c895`) |
 | AC-53 | FR-13 | Weekly summary per goal and overall | TEST-53, TEST-UI-13 | D2-PR-5 (#113) | Planned |
 | AC-54 | FR-13, NFR-09 | Week and month bounds; future and past periods | TEST-54u-a/b, TEST-54a, TEST-54b | D2-PR-5 | Planned |
 | AC-55 | BR-10, BR-11, BR-14, BR-13 | Day targets, paused/archived days, today, corrections in summaries | TEST-55 | D2-PR-5 | Planned |
@@ -242,7 +243,7 @@ Contracts (written and reviewed before implementation, D2-PR-1, Issue #109): `do
 | AC-34, AC-35, AC-36, AC-37, AC-38 | F-04 (Lab 7) | Yes | Yes | Yes | `89fcc4f`, released `v0.3.0-lab7` (`34b9d86`); latest regression `bd795c0` |
 | AC-39 | F-04 (Lab 7) | Yes | Yes | Yes | `f145377` / `a7550da`; #105 fix `bd795c0`, released `v0.3.1-lab7` (`ffe7201`) |
 | AC-40, AC-41, AC-42, AC-43, AC-44, AC-45, AC-46, AC-47 | F-06 | Yes (on `staging/sprint-2` after D2-PR-3) | Yes | Yes | `202a0f3`: server 110, client 46, E2E 19 passed, 0 failed, 0 skipped |
-| AC-48, AC-49, AC-50, AC-51, AC-52 | F-07 | No | No | — | Planned (D2-PR-4) |
+| AC-48, AC-49, AC-50, AC-51, AC-52 | F-07 | Yes | Yes | Yes | `4af3358` (RED `0d2c895`): server 120, client 48, E2E 19 passed, 0 failed, 0 skipped |
 | AC-53, AC-54, AC-55, AC-56, AC-57 | F-08 | No | No | — | Planned (D2-PR-5) |
 | AC-58, AC-59, AC-60, AC-61, AC-62, AC-63 | F-09 | No | No | — | Planned (D2-PR-6) |
 | AC-64, AC-65, AC-66, AC-67 | CC-05 | Partly (TEST-04 and TEST-29 run in every PR; TEST-64, TEST-65, TEST-66 and the final regression do not exist yet) | Partly | — | Planned (Sprint 3 hardening and final release) |

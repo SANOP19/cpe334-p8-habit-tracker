@@ -104,6 +104,7 @@ Lab 6 limits on AI (in addition to the list below):
 | #119 (D2-PR-2) | Sprint 3 contracts F-09, CC-05 and the remaining-work list | Antigravity | Nara | Nitithorn |
 | #120 | Contract fix F-06 v1.1 / F-05 v1.4 (progress keeps its shape), found while starting F-06 | Claude Code | Nitithorn | Nara |
 | D2-PR-3 (F-06, #111) | RED tests written from the merged contract and run before any implementation; migration generated with `prisma migrate diff`; goal lifecycle routes, BR-15 checks, per-day target in progress, Goals page controls; RED/GREEN/regression/rollback runs and evidence | Claude Code | Nitithorn | Nara |
+| D2-PR-4 (F-07, #112) | RED tests (`streak.test.ts`, `history.test.ts`, `history.test.tsx`, `TEST-04`) written from the merged contract and run before implementation; `calculateStreak`, `GET /api/goals/:id/history`, `GoalHistory.tsx`; RED/GREEN/regression runs, evidence and traceability 2.7 | Antigravity | Nara | Nitithorn |
 
 ## What AI was not trusted with
 - No secret was ever given to an AI tool; local passwords stay in `server/.env` (ignored by Git).
