@@ -354,6 +354,24 @@ describe("F-06 goal revision, pause and archive", () => {
     expect(dayOf(progress, "2026-11-13")).toMatchObject({ percent: 125, achieved: true });
   });
 
+  // Added after the review of PR #121: a goal saved before the migration gets its CREATED event before its
+  // first change; two simultaneous first changes must not store it twice (it would show twice in F-07 history).
+  it("TEST-47c (AC-47): two simultaneous first changes of a goal without events store exactly one CREATED event", async () => {
+    clock.setMock(noon("2026-11-14"));
+    for (let round = 1; round <= 5; round++) {
+      const goal = await prisma.goal.create({ data: { participantId: aId, templateId: studyId, dailyTarget: 20 } });
+      const results = await Promise.all([
+        patchTarget(aCookie, goal.id, { dailyTarget: 25 }),
+        patchTarget(aCookie, goal.id, { dailyTarget: 30 }),
+      ]);
+      expect(results.map((r) => r.status), `round ${round}`).toEqual([200, 200]);
+      const types = (await eventsOf(goal.id))?.map((e) => e.type);
+      expect(types?.filter((t) => t === "CREATED"), `round ${round}`).toEqual(["CREATED"]);
+      expect(types?.filter((t) => t === "TARGET_REVISED"), `round ${round}`).toHaveLength(2);
+      await prisma.goal.update({ where: { id: goal.id }, data: { status: "ARCHIVED" } });
+    }
+  });
+
   it("TEST-47b (AC-47): the migration backfill gives an existing goal one CREATED event dated by its Bangkok creation day", async () => {
     const goal = await prisma.goal.create({
       data: { participantId: aId, templateId: readingId, dailyTarget: 12, createdAt: new Date("2026-11-14T17:30:00Z") },
