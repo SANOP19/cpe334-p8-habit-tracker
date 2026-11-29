@@ -115,7 +115,7 @@ test.describe("Sprint 2 journey: goal changes, history, streak and summary", () 
     const again = page.locator(".card", { has: page.getByRole("heading", { name: TEMPLATE_NAME }) });
     await expect(again.getByText("Daily target: 20 pages")).toBeVisible();
     await expect(again.getByText("ACTIVE", { exact: true })).toBeVisible();
-    const summary = page.locator(".card").filter({ hasText: "Overall:" });
+    const summary = page.getByRole("region", { name: "Summary" });
     await expect(summary.getByText(TEMPLATE_NAME)).toBeVisible();
     await expect(summary.getByText("achieved 0 of 1 days")).toBeVisible();
     await expect(summary.getByText("Overall: 0 of 1 active days achieved (0%)")).toBeVisible();

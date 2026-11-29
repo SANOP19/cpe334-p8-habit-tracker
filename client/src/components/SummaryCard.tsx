@@ -69,10 +69,12 @@ export function SummaryCard() {
   const label = summary ? (summary.period === "week" ? `${summary.start} – ${summary.end}` : monthLabel(summary.start)) : "";
 
   return (
-    <div className="card mb-4">
-      <div className="card-body">
+    // A section, not a Bootstrap .card: existing tests select goal cards with ".card" + the activity name, and the
+    // summary rows repeat those names and status badges (TEST-27 in CI, review of PR #124).
+    <section className="border rounded mb-4" aria-labelledby="summary-heading">
+      <div className="p-3">
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-          <h2 className="h5 mb-0">Summary</h2>
+          <h2 id="summary-heading" className="h5 mb-0">Summary</h2>
           <div className="btn-group btn-group-sm" role="group" aria-label="Summary period">
             <button
               type="button"
@@ -132,6 +134,6 @@ export function SummaryCard() {
           </>
         )}
       </div>
-    </div>
+    </section>
   );
 }
