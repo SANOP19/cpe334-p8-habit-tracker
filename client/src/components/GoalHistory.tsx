@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { apiRequest, ApiError } from "../api";
-import { ErrorMessage, Loading } from "./Status";
+import { ErrorMessage } from "./ErrorMessage";
+import { Loading } from "./Loading";
 
 // F-07 History and streak — docs/sprints/sprint-2/F-07-history-streak.md §4 (AC-48).
 interface GoalHistoryEvent {

@@ -58,6 +58,11 @@ describe("F-07 goal history and streak", () => {
     aCookie = await loginAs("a@example.test");
     bCookie = await loginAs("b@example.test");
     managerCookie = await loginAs("mgr@example.test");
+    // Session TTL is 24h; sign in at 2026-11-14 so tests moving between 11-10 and 11-15 keep valid sessions
+    clock.setMock(new Date(noon("2026-11-14")));
+    aCookie = await loginAs("a@example.test");
+    bCookie = await loginAs("b@example.test");
+    managerCookie = await loginAs("mgr@example.test");
   });
 
   afterEach(() => {
