@@ -1,0 +1,342 @@
+# RED run — F-08 server (Issue #113)
+# Commit under test: 4cca815a11f0639e4b0e165dbcb6c18b4e702334 (test(red)); base b4de363 (staging/sprint-2 after #123)
+# Implementation set aside with git stash for the run; git diff --stat origin/staging/sprint-2 HEAD -- server/src server/prisma client/src -> (empty)
+# Time: 2026-11-29 ~12:30 ICT; Node v24.14.0; npm 11.9.0; psql (PostgreSQL) 18.1; Windows 11; both tsc --noEmit clean
+# Command: npm --prefix server test
+# Result: 9 failed | 119 passed (128) — 8 new F-08 tests + TEST-04 (GET /api/summaries is still an unknown route: 404, not 401); all AssertionErrors
+
+
+> habit-tracker-server@1.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 C:/Users/nopni/Project_SE/server
+
+ ✓ tests/goal-lifecycle.test.ts (13 tests) 4766ms
+   ✓ F-06 goal revision, pause and archive > TEST-40 (AC-40): a target change applies from today; earlier days keep their target; the last change of a day counts 837ms
+   ✓ F-06 goal revision, pause and archive > TEST-41a (AC-41): invalid new targets are rejected and change nothing; minValue and maxValue are accepted 300ms
+   ✓ F-06 goal revision, pause and archive > TEST-42b (AC-42): refused status and target changes answer 409/422 and change nothing 461ms
+   ✓ F-06 goal revision, pause and archive > TEST-43 (AC-43): while a goal is paused a new goal may be created; resuming the old one is refused; simultaneous resumes leave one ACTIVE goal 852ms
+   ✓ F-06 goal revision, pause and archive > TEST-47c (AC-47): two simultaneous first changes of a goal without events store exactly one CREATED event 371ms
+   ✓ F-06 goal revision, pause and archive > TEST-47b (AC-47): the migration backfill gives an existing goal one CREATED event dated by its Bangkok creation day 506ms
+ ✓ tests/entry-correction.test.ts (10 tests) 2921ms
+   ✓ Lab 7 CR #99 — entry correction with revision history (F-04 v1.2) > TEST-34a (AC-34): the owner corrects value and note with a reason; a revision is stored and readable 620ms
+   ✓ Lab 7 CR #99 — entry correction with revision history (F-04 v1.2) > TEST-36 (AC-36): invalid corrections are rejected with 422 and change nothing 416ms
+   ✓ Lab 7 CR #99 — entry correction with revision history (F-04 v1.2) > TEST-38c (AC-38, NFR-10): of two simultaneous corrections of the same version exactly one wins (5 rounds) 508ms
+ ✓ tests/logging.test.ts (14 tests) 4204ms
+   ✓ F-04 Daily activity logging > TEST-17 (AC-17): participant records daily activity for own goal and reads it back 486ms
+   ✓ F-04 Daily activity logging > TEST-18b (AC-18): values below min or above max are rejected with 422 VALUE_OUT_OF_RANGE 355ms
+   ✓ F-04 Daily activity logging > TEST-22 (AC-22 / NFR-10): two simultaneous submissions store exactly one row and return 409 for the second 602ms
+   ✓ F-04 Daily activity logging > TEST-28 (AC-28): activity entries persist across database reconnect / restart 558ms
+ ✓ tests/templates.test.ts (12 tests) 3330ms
+   ✓ F-02 Activity Template Management > TEST-07 (AC-07): program manager creates a draft template with valid fields (201 Created) 524ms
+   ✓ F-02 Activity Template Management > TEST-L6-86 (AC-08, F-02 v1.2): a negative minValue is rejected with 422 INVALID_RANGE and no row is created 334ms
+   ✓ F-02 Activity Template Management > TEST-09 (AC-09): participant attempting to create a template receives 403 FORBIDDEN 392ms
+   ✓ F-02 Activity Template Management > TEST-11b (AC-11): program manager calls GET /api/templates and sees all own templates 340ms
+stderr | tests/progress.test.ts > F-05 progress API and privacy > TEST-29 (AC-29): every kind of error has the same safe body
+Internal Server Error: Error: Simulated unhandled database failure
+    at C:\Users\nopni\Project_SE\server\src\app.ts:59:11
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:284:15
+    at router.process_params (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:280:10)
+    at jsonParser (C:\Users\nopni\Project_SE\server\node_modules\body-parser\lib\types\json.js:117:7)
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+
+ ✓ tests/progress.test.ts (12 tests) 1703ms
+   ✓ F-05 progress API and privacy > TEST-24b (AC-24): progress endpoint returns per-day percentages and counts for the owner 565ms
+   ✓ F-05 progress API and privacy > TEST-26 (AC-26): the owner reads their progress but a program manager gets 403 for goal, entries and progress 414ms
+   ✓ F-05 progress API and privacy > TEST-29 (AC-29): every kind of error has the same safe body 323ms
+ ✓ tests/history.test.ts (5 tests) 1715ms
+   ✓ F-07 goal history and streak > TEST-48 (AC-48): returns events newest first, days newest first with day target, and works for ARCHIVED goals 1142ms
+ ❯ tests/summaries.test.ts (6 tests | 6 failed) 2298ms
+   × F-08 weekly and monthly summaries > TEST-53 (AC-53): the week of today gives the worked-example counts per goal and overall 733ms
+     → expected 404 to be 200 // Object.is equality
+   × F-08 weekly and monthly summaries > TEST-54a (AC-54): a period before every goal is empty; a period after today has zeros and null rates 233ms
+     → expected 404 to be 200 // Object.is equality
+   × F-08 weekly and monthly summaries > TEST-54b (AC-54): the month of today covers 1-30 November with the same counts 439ms
+     → expected 404 to be 200 // Object.is equality
+   × F-08 weekly and monthly summaries > TEST-55 (AC-55): each day uses its own target and a corrected value counts 333ms
+     → expected 404 to be 200 // Object.is equality
+   × F-08 weekly and monthly summaries > TEST-56 (AC-56): an invalid or missing period or date is 422 with the field 192ms
+     → ?period=day: expected 404 to be 422 // Object.is equality
+   × F-08 weekly and monthly summaries > TEST-57 (AC-57): only the caller's own data counts; manager 403; no session 401 367ms
+     → expected { error: { code: 'NOT_FOUND', …(1) } } to deeply equal { summary: { period: 'week', …(4) } }
+ ✓ tests/goals.test.ts (10 tests) 4115ms
+   ✓ F-03 Goal setting > TEST-12 (AC-12): participant creates an ACTIVE goal owned by the caller, even if the body names another user 653ms
+   ✓ F-03 Goal setting > TEST-13a (AC-13): targets equal to min and max are accepted; below, above and negative are rejected 409ms
+   ✓ F-03 Goal setting > TEST-13b (AC-13): a target of 0 is rejected even when the range starts at 0; 0.1 is accepted 402ms
+   ✓ F-03 Goal setting > TEST-14 (AC-14): draft or unknown template is rejected with TEMPLATE_NOT_PUBLISHED 330ms
+   ✓ F-03 Goal setting > TEST-15a (AC-15): a second active goal on the same template is 409; other templates and other participants are fine 364ms
+   ✓ F-03 Goal setting > TEST-15b (AC-15): two simultaneous requests for the same template store exactly one goal 705ms
+   ✓ F-03 Goal setting > TEST-16 (AC-16): program manager cannot create a goal 395ms
+   ✓ F-03 Goal setting > TEST-32 (AC-32): program manager cannot read goals 305ms
+stdout | tests/auth.test.ts > F-01 Authentication and session > TEST-06 (AC-06): seeded passwords are stored as bcrypt hashes and the seed password signs in
+Seeding Habit Tracker database...
+
+stdout | tests/auth.test.ts > F-01 Authentication and session > TEST-06 (AC-06): seeded passwords are stored as bcrypt hashes and the seed password signs in
+Habit Tracker seeding completed successfully.
+
+ ❯ tests/auth.test.ts (10 tests | 1 failed) 2833ms
+   ✓ F-01 Authentication and session > TEST-01 (AC-01): valid sign-in returns the user, sets an HttpOnly session cookie and stores only the token hash 651ms
+   ✓ F-01 Authentication and session > TEST-02a/b (AC-02): wrong password and unknown email get the same 401 and create no session 331ms
+   × F-01 Authentication and session > TEST-04 (AC-04): every protected endpoint rejects a missing or unknown session with 401 and no data 258ms
+     → GET /api/summaries?period=week cookie=undefined: expected 404 to be 401 // Object.is equality
+   ✓ F-01 Authentication and session > TEST-06 (AC-06): seeded passwords are stored as bcrypt hashes and the seed password signs in 716ms
+ ✓ tests/db-constraints.test.ts (3 tests) 1173ms
+   ✓ P1 Database Schema Constraints against Real PostgreSQL > inserting a second activity_entries row with the same goalId + entryDate fails (BR-04 unique constraint) 514ms
+   ✓ P1 Database Schema Constraints against Real PostgreSQL > inserting a template with minValue >= maxValue fails database CHECK constraint (D-06 / AC-08) 355ms
+   ✓ P1 Database Schema Constraints against Real PostgreSQL > inserting a second ACTIVE goal for the same participant and template fails partial unique index (BR-09) 303ms
+ ✓ tests/ids.test.ts (4 tests) 1903ms
+   ✓ Lab 6 KI-1 (#59): ids outside the database integer range > TEST-L6-59a: goal routes answer 404 NOT_FOUND for ids above 2147483647 1165ms
+ ✓ tests/streak.test.ts (5 tests) 8ms
+ ✓ tests/goal-timeline.test.ts (3 tests) 5ms
+ ✓ tests/client-static.test.ts (6 tests) 323ms
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > seeded passwords are stored as salted bcrypt hashes in the database and never as plain text
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > seeded passwords are stored as salted bcrypt hashes in the database and never as plain text
+Habit Tracker seeding completed successfully.
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > seedDatabase throws an error when seed passwords are missing from the environment
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent
+Habit Tracker seeding completed successfully.
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent
+Habit Tracker seeding completed successfully.
+
+ ✓ tests/seed.test.ts (3 tests) 964ms
+   ✓ P1 Password Security & Seed Integrity against Real PostgreSQL > seeded passwords are stored as salted bcrypt hashes in the database and never as plain text 554ms
+   ✓ P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent 379ms
+stderr | tests/health.test.ts > P1 Health Endpoint and Global Error Handler > unhandled runtime error returns 500 with sanitized code and generic message (NFR-05)
+Internal Server Error: Error: Simulated unhandled database failure
+    at C:\Users\nopni\Project_SE\server\src\app.ts:59:11
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:284:15
+    at router.process_params (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:280:10)
+    at jsonParser (C:\Users\nopni\Project_SE\server\node_modules\body-parser\lib\types\json.js:117:7)
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+
+ ✓ tests/health.test.ts (4 tests) 52ms
+ ❯ tests/periods.test.ts (2 tests | 2 failed) 11ms
+   × F-08 period bounds (FR-13, NFR-09) > TEST-54u-a (AC-54): a week runs Monday to Sunday, also across a month end 9ms
+     → server/src/lib/periods.ts: expected null not to be null
+   × F-08 period bounds (FR-13, NFR-09) > TEST-54u-b (AC-54): a month is the calendar month (30, 28 and 29 days) 1ms
+     → server/src/lib/periods.ts: expected null not to be null
+ ✓ tests/ready.test.ts (3 tests) 430ms
+ ✓ tests/require-role.test.ts (3 tests) 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/auth.test.ts > F-01 Authentication and session > TEST-04 (AC-04): every protected endpoint rejects a missing or unknown session with 401 and no data
+AssertionError: GET /api/summaries?period=week cookie=undefined: expected 404 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 404
+
+ ❯ tests/auth.test.ts:127:80
+    125|         const req = request(app)[method](path);
+    126|         const res = cookie ? await req.set("Cookie", cookie) : await r…
+    127|         expect(res.status, `${method.toUpperCase()} ${path} cookie=${c…
+       |                                                                                ^
+    128|         expect(res.body).toEqual({ error: { code: "UNAUTHENTICATED", m…
+    129|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  tests/periods.test.ts > F-08 period bounds (FR-13, NFR-09) > TEST-54u-a (AC-54): a week runs Monday to Sunday, also across a month end
+AssertionError: server/src/lib/periods.ts: expected null not to be null
+ ❯ tests/periods.test.ts:18:54
+     16|   it("TEST-54u-a (AC-54): a week runs Monday to Sunday, also across a …
+     17|     const periods = await loadPeriods();
+     18|     expect(periods, "server/src/lib/periods.ts").not.toBeNull();
+       |                                                      ^
+     19|     expect(periods!.periodBounds("week", "2026-11-15")).toEqual({ star…
+     20|     expect(periods!.periodBounds("week", "2026-11-16")).toEqual({ star…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  tests/periods.test.ts > F-08 period bounds (FR-13, NFR-09) > TEST-54u-b (AC-54): a month is the calendar month (30, 28 and 29 days)
+AssertionError: server/src/lib/periods.ts: expected null not to be null
+ ❯ tests/periods.test.ts:26:54
+     24|   it("TEST-54u-b (AC-54): a month is the calendar month (30, 28 and 29…
+     25|     const periods = await loadPeriods();
+     26|     expect(periods, "server/src/lib/periods.ts").not.toBeNull();
+       |                                                      ^
+     27|     expect(periods!.periodBounds("month", "2026-11-14")).toEqual({ sta…
+     28|     expect(periods!.periodBounds("month", "2027-02-10")).toEqual({ sta…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  tests/summaries.test.ts > F-08 weekly and monthly summaries > TEST-53 (AC-53): the week of today gives the worked-example counts per goal and overall
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/summaries.test.ts:113:24
+    111|     const { g, h } = await workedExample(aCookie);
+    112|     const res = await getSummary(aCookie, "?period=week&date=2026-11-1…
+    113|     expect(res.status).toBe(200);
+       |                        ^
+    114|     expect(res.body).toEqual(expectedWeek(g, h));
+    115|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  tests/summaries.test.ts > F-08 weekly and monthly summaries > TEST-54a (AC-54): a period before every goal is empty; a period after today has zeros and null rates
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/summaries.test.ts:120:27
+    118|     const { g, h } = await workedExample(aCookie);
+    119|     const before = await getSummary(aCookie, "?period=week&date=2026-1…
+    120|     expect(before.status).toBe(200);
+       |                           ^
+    121|     expect(before.body).toEqual({
+    122|       summary: { period: "week", start: "2026-11-02", end: "2026-11-08…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  tests/summaries.test.ts > F-08 weekly and monthly summaries > TEST-54b (AC-54): the month of today covers 1-30 November with the same counts
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/summaries.test.ts:136:24
+    134|     const { g, h } = await workedExample(aCookie);
+    135|     const res = await getSummary(aCookie, "?period=month&date=2026-11-…
+    136|     expect(res.status).toBe(200);
+       |                        ^
+    137|     const week = expectedWeek(g, h).summary;
+    138|     expect(res.body.summary).toEqual({ ...week, period: "month", start…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  tests/summaries.test.ts > F-08 weekly and monthly summaries > TEST-55 (AC-55): each day uses its own target and a corrected value counts
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/summaries.test.ts:151:24
+    149| 
+    150|     let res = await getSummary(aCookie, "?period=week&date=2026-11-14"…
+    151|     expect(res.status).toBe(200);
+       |                        ^
+    152|     expect(res.body.summary.goals[0]).toMatchObject({ goalId, activeDa…
+    153| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  tests/summaries.test.ts > F-08 weekly and monthly summaries > TEST-56 (AC-56): an invalid or missing period or date is 422 with the field
+AssertionError: ?period=day: expected 404 to be 422 // Object.is equality
+
+- Expected
++ Received
+
+- 422
++ 404
+
+ ❯ tests/summaries.test.ts:171:49
+    169|     ] as const) {
+    170|       const res = await getSummary(aCookie, query);
+    171|       expect(res.status, query || "(no query)").toBe(422);
+       |                                                 ^
+    172|       expect(res.body.error.code).toBe("VALIDATION_ERROR");
+    173|       expect(res.body.error.details).toEqual(expect.arrayContaining([e…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  tests/summaries.test.ts > F-08 weekly and monthly summaries > TEST-57 (AC-57): only the caller's own data counts; manager 403; no session 401
+AssertionError: expected { error: { code: 'NOT_FOUND', …(1) } } to deeply equal { summary: { period: 'week', …(4) } }
+
+- Expected
++ Received
+
+  Object {
+-   "summary": Object {
+-     "end": "2026-11-15",
+-     "goals": Array [
+-       Object {
+-         "achievedDays": 1,
+-         "activeDays": 2,
+-         "completionRate": 50,
+-         "goalId": 2,
+-         "loggedDays": 1,
+-         "status": "ARCHIVED",
+-         "templateName": "Walking",
+-         "totalValue": 5,
+-         "unit": "km",
+-       },
+-       Object {
+-         "achievedDays": 2,
+-         "activeDays": 3,
+-         "completionRate": 66.6,
+-         "goalId": 1,
+-         "loggedDays": 3,
+-         "status": "ACTIVE",
+-         "templateName": "Reading",
+-         "totalValue": 55,
+-         "unit": "pages",
+-       },
+-     ],
+-     "overall": Object {
+-       "achievedDays": 3,
+-       "activeDays": 5,
+-       "completionRate": 60,
+-     },
+-     "period": "week",
+-     "start": "2026-11-09",
++   "error": Object {
++     "code": "NOT_FOUND",
++     "message": "The requested resource was not found",
+    },
+  }
+
+ ❯ tests/summaries.test.ts:185:23
+    183| 
+    184|     const mine = await getSummary(aCookie, "?period=week&date=2026-11-…
+    185|     expect(mine.body).toEqual(expectedWeek(g, h));
+       |                       ^
+    186|     const theirs = await getSummary(bCookie, "?period=week&date=2026-1…
+    187|     expect(theirs.status).toBe(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+ Test Files  3 failed | 16 passed (19)
+      Tests  9 failed | 119 passed (128)
+   Start at  12:32:03
+   Duration  42.81s (transform 482ms, setup 0ms, collect 5.16s, tests 32.76s, environment 3ms, prepare 1.84s)
+
