@@ -8,6 +8,7 @@
 | 0.3 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Sprint 2 contracts (D2-PR-1, Issue #109): F-06..F-08 descriptions, requirements and dependencies made precise (BR-14, BR-15 added); **Status** column added (C3) |
 | 0.4 | 2026-11-29 | Nara Kosiyaporn | Nitithorn Ketkaew | Sprint 3 contracts (D2-PR-2, Issue #110): F-09 description, requirements (BR-16 added), dependencies and status made precise; CC-05 points to its contract; coverage check BR-01..BR-16 |
 | 0.5 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | F-06 status → Tested (D2-PR-3, Issue #111) |
+| 0.6 | 2026-11-29 | Nara Kosiyaporn | Nitithorn Ketkaew | F-07 status → Tested — `4af3358` (D2-PR-4, Issue #112) |
 
 Requirement IDs are defined in `docs/srs.md` §4. Acceptance criteria (AC) and planned tests for Sprint 1 are listed in `docs/project-brief.md` §9; from the Lab 7 change on, each feature contract (§5, §6) holds its AC and tests. All are mapped in `docs/traceability.md`.
 
