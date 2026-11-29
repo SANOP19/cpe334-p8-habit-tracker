@@ -6,6 +6,7 @@ import { authRouter } from "./routes/auth.js";
 import { templatesRouter } from "./routes/templates.js";
 import { goalsRouter } from "./routes/goals.js";
 import { summariesRouter } from "./routes/summaries.js";
+import { remindersRouter } from "./routes/reminders.js";
 import { prisma } from "./lib/prisma.js";
 import { serveClient, shouldServeClient } from "./lib/client-static.js";
 
@@ -56,6 +57,9 @@ app.use("/api/goals", goalsRouter);
 
 // F-08 Weekly and monthly progress summaries (Sprint 2)
 app.use("/api/summaries", summariesRouter);
+
+// F-09 Today's schedule of reminder placeholders (Sprint 3; nothing is sent — BR-12)
+app.use("/api/reminders", remindersRouter);
 
 // Test route to verify unexpected error handling in test environment
 if (process.env.NODE_ENV === "test") {
