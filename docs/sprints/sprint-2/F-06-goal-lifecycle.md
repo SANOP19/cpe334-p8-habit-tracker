@@ -3,12 +3,13 @@
 | Version | Date | Author | Reviewer | Change |
 |---|---|---|---|---|
 | 1.0 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Contract written before implementation (D2-PR-1, Issue #109; implementation Issue #111) |
+| 1.1 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Before implementation (Issue #111): `GET /api/goals/:id/progress` keeps its response shape — `days` items do **not** gain a `dailyTarget` field; `percent` and `achieved` still use the target of each day's own date. Reason: the existing tests TEST-24a, TEST-24b and TEST-L6-87 compare `days` and the progress body exactly, so a new field would have changed existing tests, which §7 forbids. The target of each day is shown by F-07 history (`GET /api/goals/:id/history`). §2 and the header changed; AC and tests unchanged |
 
 **Requirements:** FR-10 · BR-10 (historical invariance) · **BR-14** (goal status changes, new) · **BR-15** (only ACTIVE goals accept entries or corrections, new) · BR-08 (target in range) · BR-09 (one active goal per template) · BR-05, BR-07 (privacy) · BR-13 (interaction with entry corrections) · NFR-01, NFR-04, NFR-05, NFR-09, NFR-10 · role matrix (SDS §5.4)
 **Acceptance criteria:** AC-40..AC-47
 **Depends on:** F-03 (goals), F-04 v1.2 (entries and corrections), F-05 (progress)
 **Used by:** F-07 (goal events, day targets, day status), F-08 (same), F-09 (archived goals take no reminders)
-**Changes to earlier contracts:** F-03 v1.1 (creating a goal also stores its first event), F-04 v1.3 (BR-15 check on POST and PATCH of entries), F-05 v1.3 (each progress day uses the target of its own date)
+**Changes to earlier contracts:** F-03 v1.1 (creating a goal also stores its first event), F-04 v1.3 (BR-15 check on POST and PATCH of entries), F-05 v1.3 / v1.4 (each progress day uses the target of its own date; the response shape is unchanged)
 
 ---
 
@@ -111,8 +112,8 @@ Request `{ "status": "PAUSED" }`
 ### Changed: `POST /api/goals/:id/entries`, `PATCH /api/goals/:id/entries/:entryId`
 Additional answer 409 `{ "error": { "code": "GOAL_NOT_ACTIVE", "message": "This goal is paused or archived. Resume it to record or correct activity." } }`.
 
-### Changed: `GET /api/goals/:id/progress` (F-05 v1.3)
-Each item of `days` gains `dailyTarget` (the target of that day); `percent` and `achieved` use it. The top-level `dailyTarget` is the current target.
+### Changed: `GET /api/goals/:id/progress` (F-05 v1.3, v1.4)
+`percent` and `achieved` of each `days` item use the target of that day's own date (BR-10). The response shape is unchanged (v1.1): no new field; the top-level `dailyTarget` is the current target. The target of each day is returned by F-07 history.
 
 ---
 

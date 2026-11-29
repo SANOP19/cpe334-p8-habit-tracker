@@ -6,6 +6,7 @@
 | 1.1 | 2026-11-14 | Nitithorn Ketkaew | Nara Kosiyaporn | TEST-25/TEST-26 add a positive control (owner reads own progress → 200) so they cannot pass just because the route is missing; TDD note updated (before any test was written) |
 | 1.2 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Lab 7 approved change (CR #99): §1.1 and §1.2 state that progress uses each entry's current value, which may have been corrected (F-04 v1.2, FR-15); covered by AC-38 / TEST-38a. The formula itself is unchanged |
 | 1.3 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Sprint 2 (F-06 contract, D2-PR-1, Issue #109): §1.2 and §2 — each day uses the target that applied on its own date (BR-10, goal events); each `days` item gains `dailyTarget`; the top-level `dailyTarget` is the current target. With no target change the result is identical (AC-24 and its tests unchanged). Verified by F-06 AC-40, AC-45, AC-47 |
+| 1.4 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Before F-06 implementation (Issue #111): v1.3 said each `days` item gains `dailyTarget`, but TEST-24a, TEST-24b and TEST-L6-87 compare the days and the body exactly, so the field would have changed existing tests. Corrected: the response shape stays as in v1.2; only the target used for `percent`/`achieved` is the target of each day's own date (BR-10). The per-day target is shown by F-07 history |
 
 **Requirements:** FR-09 · BR-05 (participant isolation) · BR-07 (manager privacy) · NFR-05 (safe, uniform errors) · decision D-08 (progress formula), D-10 (404 vs 403)
 **Acceptance criteria:** AC-24, AC-25, AC-26, AC-29 (AC-32 was delivered in F-03, PR #28; AC-27 E2E is in PR7)
@@ -53,7 +54,7 @@ Every error response — 401, 403, 404, 409, 422, malformed JSON, unknown route 
 ### `GET /api/goals/:id/progress`
 | Status | Body |
 |---|---|
-| 200 | `{ "progress": { "goalId": 7, "dailyTarget": 20, "unit": "pages", "entriesCount": 2, "achievedCount": 1, "days": [ { "entryDate": "2026-11-14", "value": 25, "percent": 125, "achieved": true }, { "entryDate": "2026-11-13", "value": 10, "percent": 50, "achieved": false } ] } }` — `days` newest first. (v1.3) Each `days` item also has `dailyTarget` (the target of that day); the top-level `dailyTarget` is the goal's current target |
+| 200 | `{ "progress": { "goalId": 7, "dailyTarget": 20, "unit": "pages", "entriesCount": 2, "achievedCount": 1, "days": [ { "entryDate": "2026-11-14", "value": 25, "percent": 125, "achieved": true }, { "entryDate": "2026-11-13", "value": 10, "percent": 50, "achieved": false } ] } }` — `days` newest first. (v1.4) The shape is unchanged; `percent` and `achieved` use the target of each day's own date (BR-10) and the top-level `dailyTarget` is the goal's current target (v1.3 wrongly added a per-day `dailyTarget` field) |
 | 401 | `UNAUTHENTICATED` |
 | 403 | `FORBIDDEN` (program manager) |
 | 404 | `NOT_FOUND` (another participant's goal, unknown or non-numeric id) |
