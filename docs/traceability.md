@@ -28,7 +28,7 @@
 | 2.3 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Issue #105 (post-deploy observation O-L7-1 on `v0.3.0-lab7`): after a 409 the row's progress was not refreshed; TEST-39d extended (RED `85d04ec`), fixed in `bd795c0`; AC-39 row updated |
 | 2.4 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Sprint 2 contracts (D2-PR-1, Issue #109): FR-10..FR-13, BR-10, BR-11 get AC and tests (Planned); BR-14, BR-15 added; §5 gaps, §6 approved change; section 11 (Sprint 2 AC) and section 12 (status of every AC with the verified version) added; written before implementation |
 | 2.5 | 2026-11-29 | Nara Kosiyaporn | Nitithorn Ketkaew | Sprint 3 contracts (D2-PR-2, Issue #110): FR-14, BR-12 get AC and tests (Planned); BR-16 added; §5 gaps, §6 approved change; section 13 (Sprint 3 AC) and section 12 rows AC-58..AC-67 added; written before implementation |
-| 2.6 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | F-06 results (D2-PR-3, Issue #111): FR-10, BR-14, BR-15 Verified; BR-10 and NFR-01 verified for F-06; AC-40..AC-47 Verified at `513ac44` (RED `0a3cb3f`); section 12 updated |
+| 2.6 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | F-06 results (D2-PR-3, Issue #111): FR-10, BR-14, BR-15 Verified; BR-10 and NFR-01 verified for F-06; AC-40..AC-47 Verified at `513ac44` (RED `0a3cb3f`); section 12 updated. Review fix: TEST-47c added for AC-47 (RED `0d8929f`, fix `202a0f3`) |
 
 **Chain:** requirement (`docs/srs.md` §4) → feature or responsibility (`docs/features.md`) → sprint → acceptance criterion (Sprint 1: `docs/project-brief.md` §9; Lab 7, Sprint 2 and later: the feature contract §5) → planned test → actual test / result → status; the version on which each AC was verified is in section 12.
 **Status values:** *Planned* (AC and test defined, not implemented) · *Foundation* (supporting test already passes on staging, but the AC-level test is still to come) · *Verified* (AC test executed and passing at a recorded commit) · *Later sprint* (feature and sprint allocated; AC written in that sprint's contract).
@@ -213,7 +213,7 @@ Contracts (written and reviewed before implementation, D2-PR-1, Issue #109): `do
 | AC-44 | BR-15 | No new entry on paused/archived goals; reading allowed | TEST-44, TEST-UI-10 | D2-PR-3 | Verified at `513ac44` (RED `0a3cb3f`) |
 | AC-45 | BR-15, BR-13, BR-10 | No correction on paused/archived goals; corrected past day uses its own target | TEST-45a, TEST-45b | D2-PR-3 | Verified at `513ac44` (RED `0a3cb3f`) |
 | AC-46 | BR-05, BR-07, NFR-01 | Both new goal routes: 401 / 403 / 404 | TEST-46, TEST-04 | D2-PR-3 | Verified at `513ac44` (RED `0a3cb3f`) |
-| AC-47 | NFR-04, BR-10 | Goals without events; migration backfill | TEST-40u-c, TEST-47a, TEST-47b | D2-PR-3 | Verified at `513ac44` (RED `0a3cb3f`); previous image's server suite 94 passed on the new schema (`rollback-server.txt`) |
+| AC-47 | NFR-04, BR-10 | Goals without events; migration backfill | TEST-40u-c, TEST-47a, TEST-47b, TEST-47c | D2-PR-3 | Verified at `513ac44` (RED `0a3cb3f`); TEST-47c added in review (two simultaneous first changes → one CREATED event): RED `0d8929f`, pass at `202a0f3` (`review-fix-47c.txt`); previous image's server suite 94 passed on the new schema (`rollback-server.txt`) |
 | AC-48 | FR-11 | Goal history: events and days with their own target | TEST-48, TEST-UI-11, TEST-UI-12 | D2-PR-4 (#112) | Planned |
 | AC-49 | FR-12, BR-11 | Current and longest streak (today open, today missed, gap) | TEST-49u-a/b/c, TEST-49 | D2-PR-4 | Planned |
 | AC-50 | BR-11, BR-10, BR-14, BR-13 | Paused days skipped; later revisions; archived; corrections | TEST-49u-d/e, TEST-50 | D2-PR-4 | Planned |
@@ -241,7 +241,7 @@ Contracts (written and reviewed before implementation, D2-PR-1, Issue #109): `do
 | AC-24, AC-25, AC-26, AC-27, AC-29 | F-05 | Yes | Yes | Yes | `v0.1.0-sprint1`; AC-24 extended by #87 in `v0.2.4-lab6`; latest regression `bd795c0` |
 | AC-34, AC-35, AC-36, AC-37, AC-38 | F-04 (Lab 7) | Yes | Yes | Yes | `89fcc4f`, released `v0.3.0-lab7` (`34b9d86`); latest regression `bd795c0` |
 | AC-39 | F-04 (Lab 7) | Yes | Yes | Yes | `f145377` / `a7550da`; #105 fix `bd795c0`, released `v0.3.1-lab7` (`ffe7201`) |
-| AC-40, AC-41, AC-42, AC-43, AC-44, AC-45, AC-46, AC-47 | F-06 | Yes (on `staging/sprint-2` after D2-PR-3) | Yes | Yes | `513ac44`: server 109, client 46, E2E 19 passed, 0 failed, 0 skipped |
+| AC-40, AC-41, AC-42, AC-43, AC-44, AC-45, AC-46, AC-47 | F-06 | Yes (on `staging/sprint-2` after D2-PR-3) | Yes | Yes | `202a0f3`: server 110, client 46, E2E 19 passed, 0 failed, 0 skipped |
 | AC-48, AC-49, AC-50, AC-51, AC-52 | F-07 | No | No | — | Planned (D2-PR-4) |
 | AC-53, AC-54, AC-55, AC-56, AC-57 | F-08 | No | No | — | Planned (D2-PR-5) |
 | AC-58, AC-59, AC-60, AC-61, AC-62, AC-63 | F-09 | No | No | — | Planned (D2-PR-6) |
