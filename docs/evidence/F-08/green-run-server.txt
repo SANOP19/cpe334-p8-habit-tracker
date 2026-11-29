@@ -1,0 +1,137 @@
+# GREEN run — F-08 server (Issue #113)
+# Commit: 347348db1ad4eb6bbb7aeab3fcbd0da2e2056fd5 (feat c3b1837 API, 347348d client on top of RED 4cca815a11f0639e4b0e165dbcb6c18b4e702334)
+# Time: 2026-11-29 ~12:36 ICT; Node v24.14.0; npm 11.9.0; psql (PostgreSQL) 18.1; Windows 11; server tsc --noEmit clean
+# Command: npm --prefix server test
+# Result: 19 files, 128 passed, 0 failed, 0 skipped
+
+
+> habit-tracker-server@1.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 C:/Users/nopni/Project_SE/server
+
+ ✓ tests/goal-lifecycle.test.ts (13 tests) 4811ms
+   ✓ F-06 goal revision, pause and archive > TEST-40 (AC-40): a target change applies from today; earlier days keep their target; the last change of a day counts 911ms
+   ✓ F-06 goal revision, pause and archive > TEST-42a (AC-42): allowed status changes return the new status and store the matching event 302ms
+   ✓ F-06 goal revision, pause and archive > TEST-42b (AC-42): refused status and target changes answer 409/422 and change nothing 351ms
+   ✓ F-06 goal revision, pause and archive > TEST-43 (AC-43): while a goal is paused a new goal may be created; resuming the old one is refused; simultaneous resumes leave one ACTIVE goal 493ms
+   ✓ F-06 goal revision, pause and archive > TEST-44 (AC-44): no new entry on a paused or an archived goal; reading stays allowed; Resume allows entries again 410ms
+   ✓ F-06 goal revision, pause and archive > TEST-45a (AC-45): a correction on a paused or archived goal is refused and nothing changes 331ms
+   ✓ F-06 goal revision, pause and archive > TEST-45b (AC-45): correcting a day before a target change uses the target of that day 385ms
+   ✓ F-06 goal revision, pause and archive > TEST-47a (AC-47): a goal without events keeps Sprint 1 progress, also after its first target change 384ms
+   ✓ F-06 goal revision, pause and archive > TEST-47c (AC-47): two simultaneous first changes of a goal without events store exactly one CREATED event 315ms
+ ✓ tests/entry-correction.test.ts (10 tests) 3282ms
+   ✓ Lab 7 CR #99 — entry correction with revision history (F-04 v1.2) > TEST-34a (AC-34): the owner corrects value and note with a reason; a revision is stored and readable 616ms
+   ✓ Lab 7 CR #99 — entry correction with revision history (F-04 v1.2) > TEST-35a (AC-35): an entry 6 days old can be corrected; 7 days old is locked 456ms
+   ✓ Lab 7 CR #99 — entry correction with revision history (F-04 v1.2) > TEST-35b (AC-35, NFR-09): the lock moves at midnight in Asia/Bangkok, not UTC 301ms
+   ✓ Lab 7 CR #99 — entry correction with revision history (F-04 v1.2) > TEST-36 (AC-36): invalid corrections are rejected with 422 and change nothing 558ms
+   ✓ Lab 7 CR #99 — entry correction with revision history (F-04 v1.2) > TEST-38c (AC-38, NFR-10): of two simultaneous corrections of the same version exactly one wins (5 rounds) 522ms
+ ✓ tests/logging.test.ts (14 tests) 5030ms
+   ✓ F-04 Daily activity logging > TEST-17 (AC-17): participant records daily activity for own goal and reads it back 742ms
+   ✓ F-04 Daily activity logging > TEST-18b (AC-18): values below min or above max are rejected with 422 VALUE_OUT_OF_RANGE 330ms
+   ✓ F-04 Daily activity logging > TEST-19 (AC-19): future date in Asia/Bangkok is rejected with 422 DATE_IN_FUTURE 406ms
+   ✓ F-04 Daily activity logging > TEST-22 (AC-22 / NFR-10): two simultaneous submissions store exactly one row and return 409 for the second 747ms
+   ✓ F-04 Daily activity logging > TEST-MGR: program manager cannot record or read goal entries 374ms
+   ✓ F-04 Daily activity logging > TEST-28 (AC-28): activity entries persist across database reconnect / restart 542ms
+   ✓ F-04 Daily activity logging > TEST-L6-62 (#62, F-04 §1): a note longer than 500 characters is 422 VALIDATION_ERROR on note 487ms
+ ✓ tests/templates.test.ts (12 tests) 3447ms
+   ✓ F-02 Activity Template Management > TEST-07 (AC-07): program manager creates a draft template with valid fields (201 Created) 630ms
+   ✓ F-02 Activity Template Management > TEST-L6-86 (AC-08, F-02 v1.2): a negative minValue is rejected with 422 INVALID_RANGE and no row is created 305ms
+   ✓ F-02 Activity Template Management > TEST-08b (AC-08): missing required fields returns 422 VALIDATION_ERROR with field details 316ms
+   ✓ F-02 Activity Template Management > TEST-11a (AC-11): participant calls GET /api/templates and sees only PUBLISHED templates 359ms
+   ✓ F-02 Activity Template Management > TEST-31 (AC-31): publishing an already published template returns 409 ALREADY_PUBLISHED 413ms
+stderr | tests/progress.test.ts > F-05 progress API and privacy > TEST-29 (AC-29): every kind of error has the same safe body
+Internal Server Error: Error: Simulated unhandled database failure
+    at C:\Users\nopni\Project_SE\server\src\app.ts:63:11
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:284:15
+    at router.process_params (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:280:10)
+    at jsonParser (C:\Users\nopni\Project_SE\server\node_modules\body-parser\lib\types\json.js:117:7)
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+
+ ✓ tests/progress.test.ts (12 tests) 2005ms
+   ✓ F-05 progress API and privacy > TEST-24b (AC-24): progress endpoint returns per-day percentages and counts for the owner 583ms
+   ✓ F-05 progress API and privacy > TEST-29 (AC-29): every kind of error has the same safe body 349ms
+   ✓ TEST-L6-87 (AC-24, Issue #87): truncation near a 0.1 step > the progress endpoint returns 99.9 and not achieved for 9.99999999999 of 10 400ms
+ ✓ tests/history.test.ts (5 tests) 1890ms
+   ✓ F-07 goal history and streak > TEST-48 (AC-48): returns events newest first, days newest first with day target, and works for ARCHIVED goals 1105ms
+   ✓ F-07 goal history and streak > TEST-49 (AC-49): computes streak for cases a, b and c 361ms
+ ✓ tests/summaries.test.ts (6 tests) 2412ms
+   ✓ F-08 weekly and monthly summaries > TEST-53 (AC-53): the week of today gives the worked-example counts per goal and overall 790ms
+   ✓ F-08 weekly and monthly summaries > TEST-54b (AC-54): the month of today covers 1-30 November with the same counts 485ms
+   ✓ F-08 weekly and monthly summaries > TEST-56 (AC-56): an invalid or missing period or date is 422 with the field 309ms
+   ✓ F-08 weekly and monthly summaries > TEST-57 (AC-57): only the caller's own data counts; manager 403; no session 401 318ms
+ ✓ tests/goals.test.ts (10 tests) 3258ms
+   ✓ F-03 Goal setting > TEST-12 (AC-12): participant creates an ACTIVE goal owned by the caller, even if the body names another user 716ms
+   ✓ F-03 Goal setting > TEST-13c (AC-13): non-number target or invalid templateId is a 422 VALIDATION_ERROR 329ms
+   ✓ F-03 Goal setting > TEST-15a (AC-15): a second active goal on the same template is 409; other templates and other participants are fine 303ms
+   ✓ F-03 Goal setting > TEST-15b (AC-15): two simultaneous requests for the same template store exactly one goal 409ms
+   ✓ F-03 Goal setting > TEST-16 (AC-16): program manager cannot create a goal 470ms
+stdout | tests/auth.test.ts > F-01 Authentication and session > TEST-06 (AC-06): seeded passwords are stored as bcrypt hashes and the seed password signs in
+Seeding Habit Tracker database...
+
+stdout | tests/auth.test.ts > F-01 Authentication and session > TEST-06 (AC-06): seeded passwords are stored as bcrypt hashes and the seed password signs in
+Habit Tracker seeding completed successfully.
+
+ ✓ tests/auth.test.ts (10 tests) 2881ms
+   ✓ F-01 Authentication and session > TEST-01 (AC-01): valid sign-in returns the user, sets an HttpOnly session cookie and stores only the token hash 678ms
+   ✓ F-01 Authentication and session > TEST-02a/b (AC-02): wrong password and unknown email get the same 401 and create no session 336ms
+   ✓ F-01 Authentication and session > TEST-04 (AC-04): every protected endpoint rejects a missing or unknown session with 401 and no data 436ms
+   ✓ F-01 Authentication and session > TEST-06 (AC-06): seeded passwords are stored as bcrypt hashes and the seed password signs in 621ms
+ ✓ tests/db-constraints.test.ts (3 tests) 1132ms
+   ✓ P1 Database Schema Constraints against Real PostgreSQL > inserting a second activity_entries row with the same goalId + entryDate fails (BR-04 unique constraint) 654ms
+ ✓ tests/ids.test.ts (4 tests) 1332ms
+   ✓ Lab 6 KI-1 (#59): ids outside the database integer range > TEST-L6-59a: goal routes answer 404 NOT_FOUND for ids above 2147483647 994ms
+ ✓ tests/streak.test.ts (5 tests) 7ms
+ ✓ tests/goal-timeline.test.ts (3 tests) 4ms
+ ✓ tests/client-static.test.ts (6 tests) 358ms
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > seeded passwords are stored as salted bcrypt hashes in the database and never as plain text
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > seeded passwords are stored as salted bcrypt hashes in the database and never as plain text
+Habit Tracker seeding completed successfully.
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > seedDatabase throws an error when seed passwords are missing from the environment
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent
+Habit Tracker seeding completed successfully.
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent
+Habit Tracker seeding completed successfully.
+
+ ✓ tests/seed.test.ts (3 tests) 1309ms
+   ✓ P1 Password Security & Seed Integrity against Real PostgreSQL > seeded passwords are stored as salted bcrypt hashes in the database and never as plain text 737ms
+   ✓ P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent 538ms
+stderr | tests/health.test.ts > P1 Health Endpoint and Global Error Handler > unhandled runtime error returns 500 with sanitized code and generic message (NFR-05)
+Internal Server Error: Error: Simulated unhandled database failure
+    at C:\Users\nopni\Project_SE\server\src\app.ts:63:11
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:284:15
+    at router.process_params (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:280:10)
+    at jsonParser (C:\Users\nopni\Project_SE\server\node_modules\body-parser\lib\types\json.js:117:7)
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+
+ ✓ tests/health.test.ts (4 tests) 54ms
+ ✓ tests/periods.test.ts (2 tests) 5ms
+ ✓ tests/ready.test.ts (3 tests) 264ms
+ ✓ tests/require-role.test.ts (3 tests) 3ms
+
+ Test Files  19 passed (19)
+      Tests  128 passed (128)
+   Start at  12:33:23
+   Duration  42.33s (transform 250ms, setup 0ms, collect 4.57s, tests 33.49s, environment 2ms, prepare 1.62s)
+

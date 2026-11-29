@@ -5,6 +5,7 @@ import { errorHandler } from "./middlewares/error-handler.js";
 import { authRouter } from "./routes/auth.js";
 import { templatesRouter } from "./routes/templates.js";
 import { goalsRouter } from "./routes/goals.js";
+import { summariesRouter } from "./routes/summaries.js";
 import { prisma } from "./lib/prisma.js";
 import { serveClient, shouldServeClient } from "./lib/client-static.js";
 
@@ -52,6 +53,9 @@ app.use("/api/templates", templatesRouter);
 
 // F-03 Goal setting
 app.use("/api/goals", goalsRouter);
+
+// F-08 Weekly and monthly progress summaries (Sprint 2)
+app.use("/api/summaries", summariesRouter);
 
 // Test route to verify unexpected error handling in test environment
 if (process.env.NODE_ENV === "test") {

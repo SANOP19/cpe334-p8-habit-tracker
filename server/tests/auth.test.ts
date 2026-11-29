@@ -28,6 +28,8 @@ const PROTECTED_ENDPOINTS: Array<{ method: "get" | "post" | "patch"; path: strin
   { method: "patch", path: "/api/goals/1/status" },
   // F-07 (Sprint 2, AC-52)
   { method: "get", path: "/api/goals/1/history" },
+  // F-08 (Sprint 2, AC-57)
+  { method: "get", path: "/api/summaries?period=week" },
 ];
 
 const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
