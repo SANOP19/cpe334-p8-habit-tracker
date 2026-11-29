@@ -1,0 +1,113 @@
+﻿SHA: 4af3358
+Time: 2026-11-29T11:58:49.3293498+07:00
+Command: npm --prefix server test && npx tsc --noEmit -p server
+
+
+> habit-tracker-server@1.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 C:/Users/uSER/OneDrive/Desktop/CPE334 softend/cpe334-p8-habit-tracker/server
+
+ ✓ tests/goal-lifecycle.test.ts (13 tests) 1456ms
+   ✓ F-06 goal revision, pause and archive > TEST-40 (AC-40): a target change applies from today; earlier days keep their target; the last change of a day counts 359ms
+ ✓ tests/entry-correction.test.ts (10 tests) 1081ms
+ ✓ tests/logging.test.ts (14 tests) 808ms
+ ✓ tests/templates.test.ts (12 tests) 681ms
+npm.cmd : stderr | tests/progress.test.ts > F-05 progress API and privacy > TEST-29 (AC-29): every kind of error has 
+the same safe body
+At line:9 char:1
++ npm.cmd --prefix server test 2>&1 | Out-File "$scratch\green-run-serv ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (stderr | tests/... same safe body:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Internal Server Error: Error: Simulated unhandled database failure
+    at C:\Users\uSER\OneDrive\Desktop\CPE334 softend\cpe334-p8-habit-tracker\server\src\app.ts:59:11
+    at Layer.handle [as handle_request] (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\index.js:284:15
+    at router.process_params (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\index.js:280:10)
+    at jsonParser (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\body-parser\lib\types\json.js:117:7)
+    at Layer.handle [as handle_request] (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\layer.js:95:5)
+
+ ✓ tests/progress.test.ts (12 tests) 352ms
+ ✓ tests/history.test.ts (5 tests) 673ms
+ ✓ tests/goals.test.ts (10 tests) 581ms
+stdout | tests/auth.test.ts > F-01 Authentication and session > TEST-06 (AC-06): seeded passwords are stored as bcrypt hashes and the seed password signs in
+Seeding Habit Tracker database...
+
+stdout | tests/auth.test.ts > F-01 Authentication and session > TEST-06 (AC-06): seeded passwords are stored as bcrypt hashes and the seed password signs in
+Habit Tracker seeding completed successfully.
+
+ ✓ tests/auth.test.ts (10 tests) 573ms
+ ✓ tests/db-constraints.test.ts (3 tests) 79ms
+ ✓ tests/ids.test.ts (4 tests) 208ms
+ ✓ tests/streak.test.ts (5 tests) 5ms
+ ✓ tests/goal-timeline.test.ts (3 tests) 3ms
+ ✓ tests/client-static.test.ts (6 tests) 231ms
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > seeded passwords are stored as salted bcrypt hashes in the database and never as plain text
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > seeded passwords are stored as salted bcrypt hashes in the database and never as plain text
+Habit Tracker seeding completed successfully.
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > seedDatabase throws an error when seed passwords are missing from the environment
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent
+Habit Tracker seeding completed successfully.
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent
+Habit Tracker seeding completed successfully.
+
+ ✓ tests/seed.test.ts (3 tests) 354ms
+stderr | tests/health.test.ts > P1 Health Endpoint and Global Error Handler > unhandled runtime error returns 500 with 
+sanitized code and generic message (NFR-05)
+Internal Server Error: Error: Simulated unhandled database failure
+    at C:\Users\uSER\OneDrive\Desktop\CPE334 softend\cpe334-p8-habit-tracker\server\src\app.ts:59:11
+    at Layer.handle [as handle_request] (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\index.js:284:15
+    at router.process_params (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\index.js:280:10)
+    at jsonParser (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\body-parser\lib\types\json.js:117:7)
+    at Layer.handle [as handle_request] (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\layer.js:95:5)
+
+ ✓ tests/health.test.ts (4 tests) 36ms
+ ✓ tests/ready.test.ts (3 tests) 34ms
+ ✓ tests/require-role.test.ts (3 tests) 2ms
+
+ Test Files  17 passed (17)
+      Tests  120 passed (120)
+   Start at  11:58:49
+   Duration  12.37s (transform 159ms, setup 0ms, collect 2.76s, tests 7.16s, environment 2ms, prepare 904ms)
+
+--- server test exit: 0, tsc server exit: 0 ---

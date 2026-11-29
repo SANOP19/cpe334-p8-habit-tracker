@@ -1,0 +1,247 @@
+﻿SHA: 0d2c895
+Time: 2026-11-29T11:50:54.5010881+07:00
+Command: npm --prefix server test && npx tsc --noEmit -p server
+
+
+> habit-tracker-server@1.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 C:/Users/uSER/OneDrive/Desktop/CPE334 softend/cpe334-p8-habit-tracker/server
+
+ ✓ tests/goal-lifecycle.test.ts (13 tests) 1282ms
+ ✓ tests/entry-correction.test.ts (10 tests) 1065ms
+ ✓ tests/logging.test.ts (14 tests) 836ms
+ ✓ tests/templates.test.ts (12 tests) 530ms
+npm.cmd : stderr | tests/progress.test.ts > F-05 progress API and privacy > TEST-29 (AC-29): every kind of error has 
+the same safe body
+At line:13 char:1
++ npm.cmd --prefix server test 2>&1 | Out-File "$scratch\red-run-server ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (stderr | tests/... same safe body:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Internal Server Error: Error: Simulated unhandled database failure
+    at C:\Users\uSER\OneDrive\Desktop\CPE334 softend\cpe334-p8-habit-tracker\server\src\app.ts:59:11
+    at Layer.handle [as handle_request] (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\index.js:284:15
+    at router.process_params (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\index.js:280:10)
+    at jsonParser (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\body-parser\lib\types\json.js:117:7)
+    at Layer.handle [as handle_request] (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\layer.js:95:5)
+
+ ✓ tests/progress.test.ts (12 tests) 347ms
+ ❯ tests/history.test.ts (5 tests | 5 failed) 349ms
+   × F-07 goal history and streak > TEST-48 (AC-48): returns events newest first, days newest first with day target, and works for ARCHIVED goals 121ms
+     → expected 401 to be 200 // Object.is equality
+   × F-07 goal history and streak > TEST-49 (AC-49): computes streak for cases a, b and c 58ms
+     → expected 401 to be 200 // Object.is equality
+   × F-07 goal history and streak > TEST-50 (AC-50): skips paused days (d), respects later revisions (e), and reflects entry corrections (h) 63ms
+     → Cannot read properties of undefined (reading 'streak')
+   × F-07 goal history and streak > TEST-51 (AC-51): switches asOf and today at 17:00 UTC (Asia/Bangkok midnight) 52ms
+     → expected 401 to be 200 // Object.is equality
+   × F-07 goal history and streak > TEST-52 (AC-52): enforces 401, 403, 404 and leaks no data 54ms
+     → expected { error: { code: 'NOT_FOUND', …(1) } } to deeply equal { error: { code: 'NOT_FOUND', …(1) } }
+ ✓ tests/goals.test.ts (10 tests) 575ms
+stdout | tests/auth.test.ts > F-01 Authentication and session > TEST-06 (AC-06): seeded passwords are stored as bcrypt hashes and the seed password signs in
+Seeding Habit Tracker database...
+
+stdout | tests/auth.test.ts > F-01 Authentication and session > TEST-06 (AC-06): seeded passwords are stored as bcrypt hashes and the seed password signs in
+Habit Tracker seeding completed successfully.
+
+ ✓ tests/auth.test.ts (10 tests) 573ms
+ ✓ tests/db-constraints.test.ts (3 tests) 89ms
+ ✓ tests/ids.test.ts (4 tests) 220ms
+ ❯ tests/streak.test.ts (5 tests | 5 failed) 7ms
+   × F-07 calculateStreak unit tests (BR-11) > TEST-49u-a (AC-49): case a — today still open counts consecutive days back from yesterday 4ms
+     → Failed to load url ../src/lib/streak.js (resolved id: ../src/lib/streak.js) in C:/Users/uSER/OneDrive/Desktop/CPE334 softend/cpe334-p8-habit-tracker/server/tests/streak.test.ts. Does the file exist?
+   × F-07 calculateStreak unit tests (BR-11) > TEST-49u-b (AC-49): case b — today logged below target resets current streak to 0 1ms
+     → Failed to load url ../src/lib/streak.js (resolved id: ../src/lib/streak.js) in C:/Users/uSER/OneDrive/Desktop/CPE334 softend/cpe334-p8-habit-tracker/server/tests/streak.test.ts. Does the file exist?
+   × F-07 calculateStreak unit tests (BR-11) > TEST-49u-c (AC-49): case c — missing day creates a gap 1ms
+     → Failed to load url ../src/lib/streak.js (resolved id: ../src/lib/streak.js) in C:/Users/uSER/OneDrive/Desktop/CPE334 softend/cpe334-p8-habit-tracker/server/tests/streak.test.ts. Does the file exist?
+   × F-07 calculateStreak unit tests (BR-11) > TEST-49u-d (AC-50): case d — paused day is skipped without breaking the streak 1ms
+     → Failed to load url ../src/lib/streak.js (resolved id: ../src/lib/streak.js) in C:/Users/uSER/OneDrive/Desktop/CPE334 softend/cpe334-p8-habit-tracker/server/tests/streak.test.ts. Does the file exist?
+   × F-07 calculateStreak unit tests (BR-11) > TEST-49u-e (AC-50): cases e and f — later target revision and archived goal asOf 1ms
+     → Failed to load url ../src/lib/streak.js (resolved id: ../src/lib/streak.js) in C:/Users/uSER/OneDrive/Desktop/CPE334 softend/cpe334-p8-habit-tracker/server/tests/streak.test.ts. Does the file exist?
+ ✓ tests/goal-timeline.test.ts (3 tests) 3ms
+ ✓ tests/client-static.test.ts (6 tests) 227ms
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > seeded passwords are stored as salted bcrypt hashes in the database and never as plain text
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > seeded passwords are stored as salted bcrypt hashes in the database and never as plain text
+Habit Tracker seeding completed successfully.
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > seedDatabase throws an error when seed passwords are missing from the environment
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent
+Habit Tracker seeding completed successfully.
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent
+Habit Tracker seeding completed successfully.
+
+ ✓ tests/seed.test.ts (3 tests) 356ms
+stderr | tests/health.test.ts > P1 Health Endpoint and Global Error Handler > unhandled runtime error returns 500 with 
+sanitized code and generic message (NFR-05)
+Internal Server Error: Error: Simulated unhandled database failure
+    at C:\Users\uSER\OneDrive\Desktop\CPE334 softend\cpe334-p8-habit-tracker\server\src\app.ts:59:11
+    at Layer.handle [as handle_request] (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\index.js:284:15
+    at router.process_params (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\index.js:280:10)
+    at jsonParser (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\body-parser\lib\types\json.js:117:7)
+    at Layer.handle [as handle_request] (C:\Users\uSER\OneDrive\Desktop\CPE334 
+softend\cpe334-p8-habit-tracker\server\node_modules\express\lib\router\layer.js:95:5)
+
+ ✓ tests/health.test.ts (4 tests) 38ms
+ ✓ tests/ready.test.ts (3 tests) 34ms
+ ✓ tests/require-role.test.ts (3 tests) 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/history.test.ts > F-07 goal history and streak > TEST-48 (AC-48): returns events newest first, days 
+newest first with day target, and works for ARCHIVED goals
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ tests/history.test.ts:82:23
+     80| 
+     81|     const h1 = await getHistory(aCookie, goalId);
+     82|     expect(h1.status).toBe(200);
+       |                       ^
+     83|     expect(h1.body.history.events.map((e: { type: string }) => e.type)…
+     84|       "RESUMED",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  tests/history.test.ts > F-07 goal history and streak > TEST-49 (AC-49): computes streak for cases a, b and c
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ tests/history.test.ts:110:25
+    108|     }
+    109|     const resA = await getHistory(aCookie, gA);
+    110|     expect(resA.status).toBe(200);
+       |                         ^
+    111|     expect(resA.body.history.streak).toEqual({ current: 4, longest: 4,…
+    112| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  tests/history.test.ts > F-07 goal history and streak > TEST-50 (AC-50): skips paused days (d), respects later 
+revisions (e), and reflects entry corrections (h)
+TypeError: Cannot read properties of undefined (reading 'streak')
+ ❯ tests/history.test.ts:142:57
+    140|     await postEntry(aCookie, gD, "2026-11-13", 20);
+    141|     clock.setMock(new Date(noon("2026-11-14")));
+    142|     expect((await getHistory(aCookie, gD)).body.history.streak).toEqua…
+       |                                                         ^
+    143| 
+    144|     // Case e: 11-10..11-12 = 20, 11-13 = 25, target changed to 30 on …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  tests/history.test.ts > F-07 goal history and streak > TEST-51 (AC-51): switches asOf and today at 17:00 UTC 
+(Asia/Bangkok midnight)
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ tests/history.test.ts:181:27
+    179|     clock.setMock(new Date("2026-11-14T16:59:59.000Z"));
+    180|     const before = await getHistory(aCookie, goalId);
+    181|     expect(before.status).toBe(200);
+       |                           ^
+    182|     expect(before.body.history.streak).toEqual({ current: 4, longest: …
+    183| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  tests/history.test.ts > F-07 goal history and streak > TEST-52 (AC-52): enforces 401, 403, 404 and leaks no data
+AssertionError: expected { error: { code: 'NOT_FOUND', …(1) } } to deeply equal { error: { code: 'NOT_FOUND', …(1) } }
+
+- Expected
++ Received
+
+  Object {
+    "error": Object {
+      "code": "NOT_FOUND",
+-     "message": "Goal not found.",
++     "message": "The requested resource was not found",
+    },
+  }
+
+ ❯ tests/history.test.ts:204:24
+    202|     const other = await getHistory(bCookie, goalId);
+    203|     expect(other.status).toBe(404);
+    204|     expect(other.body).toEqual({ error: { code: "NOT_FOUND", message: …
+       |                        ^
+    205| 
+    206|     const bigId = await getHistory(aCookie, 2147483648);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  tests/streak.test.ts > F-07 calculateStreak unit tests (BR-11) > TEST-49u-a (AC-49): case a — today still open 
+counts consecutive days back from yesterday
+ FAIL  tests/streak.test.ts > F-07 calculateStreak unit tests (BR-11) > TEST-49u-b (AC-49): case b — today logged 
+below target resets current streak to 0
+ FAIL  tests/streak.test.ts > F-07 calculateStreak unit tests (BR-11) > TEST-49u-c (AC-49): case c — missing day 
+creates a gap
+ FAIL  tests/streak.test.ts > F-07 calculateStreak unit tests (BR-11) > TEST-49u-d (AC-50): case d — paused day is 
+skipped without breaking the streak
+ FAIL  tests/streak.test.ts > F-07 calculateStreak unit tests (BR-11) > TEST-49u-e (AC-50): cases e and f — later 
+target revision and archived goal asOf
+Error: Failed to load url ../src/lib/streak.js (resolved id: ../src/lib/streak.js) in 
+C:/Users/uSER/OneDrive/Desktop/CPE334 softend/cpe334-p8-habit-tracker/server/tests/streak.test.ts. Does the file exist?
+ ❯ loadAndTransform 
+../../../CPE334%20softend/cpe334-p8-habit-tracker/server/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ Test Files  2 failed | 15 passed (17)
+      Tests  10 failed | 110 passed (120)
+   Start at  11:50:55
+   Duration  11.88s (transform 169ms, setup 0ms, collect 2.85s, tests 6.53s, environment 2ms, prepare 923ms)
+
+--- server test exit: 1, tsc server exit: 0 ---
