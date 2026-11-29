@@ -1,0 +1,7 @@
+# Rollback compatibility — previous image's server suite against the new schema (F-06 §7 DoD, Issue #111)
+# Worktree of 0dfc468 (staging/sprint-2 before F-06 code), npm ci, prisma generate from its own schema; no migration run from it
+# Test DB: already migrated with 20261130000000_goal_events (checked: to_regclass('public.goal_events') = goal_events; _prisma_migrations has the row)
+# Time: 2026-11-29 ~10:11 ICT; Node v24.14.0; npm 11.9.0; psql (PostgreSQL) 18.1; Windows 11
+# Command: (worktree/server) npm test
+# Result: Test Files 13 passed (13); Tests 94 passed (94) — the old code works with the goal_events table present
+

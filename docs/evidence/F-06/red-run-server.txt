@@ -1,0 +1,398 @@
+# RED run — F-06 server (Issue #111)
+# Commit under test: 0a3cb3fd1f443a4fec9ca33aab85de89c9182922 (test(red): F-06 goal revision, pause and archive, AC-40..AC-47 (#111))
+# Base: 0dfc468 (staging/sprint-2 after #120). Pre-change proof: git diff --stat origin/staging/sprint-2 HEAD -- server/src server/prisma client/src -> (empty)
+# Test DB reset to the base migrations (20261114000000_init, 20261129000000_entry_correction) before the run
+# Time: 2026-11-29 ~10:05 ICT; Node v24.14.0; npm 11.9.0; psql (PostgreSQL) 18.1; Windows 11
+# tsc: server npx tsc --noEmit clean; client npx tsc --noEmit clean
+# Command: npm --prefix server test
+# Result: 15 failed | 94 passed (109) — every failure is an AssertionError (new tests only; all existing tests pass)
+
+
+> habit-tracker-server@1.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 C:/Users/nopni/Project_SE/server
+
+ ❯ tests/goal-lifecycle.test.ts (12 tests | 12 failed) 2739ms
+   × F-06 goal revision, pause and archive > TEST-40 (AC-40): a target change applies from today; earlier days keep their target; the last change of a day counts 532ms
+     → expected 404 to be 200 // Object.is equality
+   × F-06 goal revision, pause and archive > TEST-41a (AC-41): invalid new targets are rejected and change nothing; minValue and maxValue are accepted 70ms
+     → target 0: expected 404 to be 422 // Object.is equality
+   × F-06 goal revision, pause and archive > TEST-41b (AC-41): the same target is accepted without a new event 239ms
+     → expected 404 to be 200 // Object.is equality
+   × F-06 goal revision, pause and archive > TEST-42a (AC-42): allowed status changes return the new status and store the matching event 213ms
+     → G1 → PAUSED: expected 404 to be 200 // Object.is equality
+   × F-06 goal revision, pause and archive > TEST-42b (AC-42): refused status and target changes answer 409/422 and change nothing 240ms
+     → expected 404 to be 200 // Object.is equality
+   × F-06 goal revision, pause and archive > TEST-43 (AC-43): while a goal is paused a new goal may be created; resuming the old one is refused; simultaneous resumes leave one ACTIVE goal 195ms
+     → expected 404 to be 200 // Object.is equality
+   × F-06 goal revision, pause and archive > TEST-44 (AC-44): no new entry on a paused or an archived goal; reading stays allowed; Resume allows entries again 213ms
+     → goal 1: expected 201 to be 409 // Object.is equality
+   × F-06 goal revision, pause and archive > TEST-45a (AC-45): a correction on a paused or archived goal is refused and nothing changes 190ms
+     → goal 1: expected 200 to be 409 // Object.is equality
+   × F-06 goal revision, pause and archive > TEST-45b (AC-45): correcting a day before a target change uses the target of that day 231ms
+     → expected 404 to be 200 // Object.is equality
+   × F-06 goal revision, pause and archive > TEST-46 (AC-46): both goal routes answer 401, 403 and 404 and change nothing 213ms
+     → expected { code: 'NOT_FOUND', …(1) } to deeply equal { code: 'NOT_FOUND', …(1) }
+   × F-06 goal revision, pause and archive > TEST-47a (AC-47): a goal without events keeps Sprint 1 progress, also after its first target change 197ms
+     → expected 404 to be 200 // Object.is equality
+   × F-06 goal revision, pause and archive > TEST-47b (AC-47): the migration backfill gives an existing goal one CREATED event dated by its Bangkok creation day 206ms
+     → migration 20261130000000_goal_events: expected null not to be null
+ ✓ tests/entry-correction.test.ts (10 tests) 2744ms
+   ✓ Lab 7 CR #99 — entry correction with revision history (F-04 v1.2) > TEST-34a (AC-34): the owner corrects value and note with a reason; a revision is stored and readable 495ms
+   ✓ Lab 7 CR #99 — entry correction with revision history (F-04 v1.2) > TEST-36 (AC-36): invalid corrections are rejected with 422 and change nothing 453ms
+   ✓ Lab 7 CR #99 — entry correction with revision history (F-04 v1.2) > TEST-38c (AC-38, NFR-10): of two simultaneous corrections of the same version exactly one wins (5 rounds) 474ms
+ ✓ tests/logging.test.ts (14 tests) 3929ms
+   ✓ F-04 Daily activity logging > TEST-17 (AC-17): participant records daily activity for own goal and reads it back 426ms
+   ✓ F-04 Daily activity logging > TEST-22 (AC-22 / NFR-10): two simultaneous submissions store exactly one row and return 409 for the second 528ms
+   ✓ F-04 Daily activity logging > TEST-23 (AC-23): participant cannot record or read entries for another participant's goal 375ms
+   ✓ F-04 Daily activity logging > TEST-28 (AC-28): activity entries persist across database reconnect / restart 589ms
+ ✓ tests/templates.test.ts (12 tests) 2756ms
+   ✓ F-02 Activity Template Management > TEST-07 (AC-07): program manager creates a draft template with valid fields (201 Created) 483ms
+   ✓ F-02 Activity Template Management > TEST-30 (AC-30): manager publishing another manager's template returns 404 NOT_FOUND 311ms
+stderr | tests/progress.test.ts > F-05 progress API and privacy > TEST-29 (AC-29): every kind of error has the same safe body
+Internal Server Error: Error: Simulated unhandled database failure
+    at C:\Users\nopni\Project_SE\server\src\app.ts:59:11
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:284:15
+    at router.process_params (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:280:10)
+    at jsonParser (C:\Users\nopni\Project_SE\server\node_modules\body-parser\lib\types\json.js:117:7)
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+
+ ✓ tests/progress.test.ts (12 tests) 1534ms
+   ✓ F-05 progress API and privacy > TEST-24b (AC-24): progress endpoint returns per-day percentages and counts for the owner 503ms
+ ✓ tests/goals.test.ts (10 tests) 1872ms
+   ✓ F-03 Goal setting > TEST-12 (AC-12): participant creates an ACTIVE goal owned by the caller, even if the body names another user 351ms
+   ✓ F-03 Goal setting > TEST-15b (AC-15): two simultaneous requests for the same template store exactly one goal 427ms
+stdout | tests/auth.test.ts > F-01 Authentication and session > TEST-06 (AC-06): seeded passwords are stored as bcrypt hashes and the seed password signs in
+Seeding Habit Tracker database...
+
+stdout | tests/auth.test.ts > F-01 Authentication and session > TEST-06 (AC-06): seeded passwords are stored as bcrypt hashes and the seed password signs in
+Habit Tracker seeding completed successfully.
+
+ ✓ tests/auth.test.ts (10 tests) 1951ms
+   ✓ F-01 Authentication and session > TEST-01 (AC-01): valid sign-in returns the user, sets an HttpOnly session cookie and stores only the token hash 344ms
+   ✓ F-01 Authentication and session > TEST-06 (AC-06): seeded passwords are stored as bcrypt hashes and the seed password signs in 498ms
+ ✓ tests/db-constraints.test.ts (3 tests) 573ms
+   ✓ P1 Database Schema Constraints against Real PostgreSQL > inserting a second activity_entries row with the same goalId + entryDate fails (BR-04 unique constraint) 377ms
+ ✓ tests/ids.test.ts (4 tests) 794ms
+   ✓ Lab 6 KI-1 (#59): ids outside the database integer range > TEST-L6-59a: goal routes answer 404 NOT_FOUND for ids above 2147483647 463ms
+ ❯ tests/goal-timeline.test.ts (3 tests | 3 failed) 14ms
+   × F-06 goal timeline helpers (BR-10, BR-14) > TEST-40u-a (AC-40): targetOn uses the latest event on or before the day; the last change of a day counts 10ms
+     → server/src/lib/goal-timeline.ts: expected null not to be null
+   × F-06 goal timeline helpers (BR-10, BR-14) > TEST-40u-b (AC-42): statusOn gives the status after the last event of each day 2ms
+     → server/src/lib/goal-timeline.ts: expected null not to be null
+   × F-06 goal timeline helpers (BR-10, BR-14) > TEST-40u-c (AC-47): a goal without events uses its current target and status; the start date is the earliest event or entry 1ms
+     → server/src/lib/goal-timeline.ts: expected null not to be null
+ ✓ tests/client-static.test.ts (6 tests) 412ms
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > seeded passwords are stored as salted bcrypt hashes in the database and never as plain text
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > seeded passwords are stored as salted bcrypt hashes in the database and never as plain text
+Habit Tracker seeding completed successfully.
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > seedDatabase throws an error when seed passwords are missing from the environment
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent
+Habit Tracker seeding completed successfully.
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent
+Habit Tracker seeding completed successfully.
+
+ ✓ tests/seed.test.ts (3 tests) 999ms
+   ✓ P1 Password Security & Seed Integrity against Real PostgreSQL > seeded passwords are stored as salted bcrypt hashes in the database and never as plain text 634ms
+   ✓ P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent 336ms
+stderr | tests/health.test.ts > P1 Health Endpoint and Global Error Handler > unhandled runtime error returns 500 with sanitized code and generic message (NFR-05)
+Internal Server Error: Error: Simulated unhandled database failure
+    at C:\Users\nopni\Project_SE\server\src\app.ts:59:11
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:284:15
+    at router.process_params (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\index.js:280:10)
+    at jsonParser (C:\Users\nopni\Project_SE\server\node_modules\body-parser\lib\types\json.js:117:7)
+    at Layer.handle [as handle_request] (C:\Users\nopni\Project_SE\server\node_modules\express\lib\router\layer.js:95:5)
+
+ ✓ tests/health.test.ts (4 tests) 57ms
+ ✓ tests/ready.test.ts (3 tests) 262ms
+ ✓ tests/require-role.test.ts (3 tests) 3ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/goal-lifecycle.test.ts > F-06 goal revision, pause and archive > TEST-40 (AC-40): a target change applies from today; earlier days keep their target; the last change of a day counts
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/goal-lifecycle.test.ts:115:26
+    113|     clock.setMock(noon("2026-11-14"));
+    114|     const first = await patchTarget(aCookie, goalId, { dailyTarget: 15…
+    115|     expect(first.status).toBe(200);
+       |                          ^
+    116|     expect(first.body.goal).toMatchObject({ id: goalId, dailyTarget: 1…
+    117|     expect(await eventsOf(goalId)).toEqual([
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/15]⎯
+
+ FAIL  tests/goal-lifecycle.test.ts > F-06 goal revision, pause and archive > TEST-41a (AC-41): invalid new targets are rejected and change nothing; minValue and maxValue are accepted
+AssertionError: target 0: expected 404 to be 422 // Object.is equality
+
+- Expected
++ Received
+
+- 422
++ 404
+
+ ❯ tests/goal-lifecycle.test.ts:150:51
+    148|     for (const dailyTarget of [0, 9.99, 50.01, -1]) {
+    149|       const res = await patchTarget(aCookie, goalId, { dailyTarget });
+    150|       expect(res.status, `target ${dailyTarget}`).toBe(422);
+       |                                                   ^
+    151|       expect(res.body.error.code).toBe("TARGET_OUT_OF_RANGE");
+    152|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯
+
+ FAIL  tests/goal-lifecycle.test.ts > F-06 goal revision, pause and archive > TEST-41b (AC-41): the same target is accepted without a new event
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/goal-lifecycle.test.ts:170:24
+    168|     const goalId = await newGoal(readingId, 20);
+    169|     const res = await patchTarget(aCookie, goalId, { dailyTarget: 20 }…
+    170|     expect(res.status).toBe(200);
+       |                        ^
+    171|     expect(res.body.goal.dailyTarget).toBe(20);
+    172|     expect(await eventsOf(goalId)).toEqual([{ type: "CREATED", dailyTa…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/15]⎯
+
+ FAIL  tests/goal-lifecycle.test.ts > F-06 goal revision, pause and archive > TEST-42a (AC-42): allowed status changes return the new status and store the matching event
+AssertionError: G1 → PAUSED: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/goal-lifecycle.test.ts:179:44
+    177|     for (const status of ["PAUSED", "ACTIVE", "ARCHIVED"]) {
+    178|       const res = await patchStatus(aCookie, g1, { status });
+    179|       expect(res.status, `G1 → ${status}`).toBe(200);
+       |                                            ^
+    180|       expect(res.body.goal).toMatchObject({ id: g1, status });
+    181|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/15]⎯
+
+ FAIL  tests/goal-lifecycle.test.ts > F-06 goal revision, pause and archive > TEST-42b (AC-42): refused status and target changes answer 409/422 and change nothing
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/goal-lifecycle.test.ts:199:79
+    197|     const paused = await newGoal(walkingId, 5);
+    198|     const archived = await newGoal(studyId, 30);
+    199|     expect((await patchStatus(aCookie, paused, { status: "PAUSED" })).…
+       |                                                                               ^
+    200|     expect((await patchStatus(aCookie, archived, { status: "ARCHIVED" …
+    201|     const eventCounts = async () => [
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/15]⎯
+
+ FAIL  tests/goal-lifecycle.test.ts > F-06 goal revision, pause and archive > TEST-43 (AC-43): while a goal is paused a new goal may be created; resuming the old one is refused; simultaneous resumes leave one ACTIVE goal
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/goal-lifecycle.test.ts:239:75
+    237|   it("TEST-43 (AC-43): while a goal is paused a new goal may be create…
+    238|     const g1 = await newGoal(readingId, 20);
+    239|     expect((await patchStatus(aCookie, g1, { status: "PAUSED" })).stat…
+       |                                                                           ^
+    240|     const g2 = await postGoal(aCookie, readingId, 25);
+    241|     expect(g2.status).toBe(201);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/15]⎯
+
+ FAIL  tests/goal-lifecycle.test.ts > F-06 goal revision, pause and archive > TEST-44 (AC-44): no new entry on a paused or an archived goal; reading stays allowed; Resume allows entries again
+AssertionError: goal 1: expected 201 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 201
+
+ ❯ tests/goal-lifecycle.test.ts:269:44
+    267|     for (const goalId of [paused, archived]) {
+    268|       const res = await postEntry(aCookie, goalId, { entryDate: "2026-…
+    269|       expect(res.status, `goal ${goalId}`).toBe(409);
+       |                                            ^
+    270|       expect(res.body.error.code).toBe("GOAL_NOT_ACTIVE");
+    271|       expect((await getEntries(aCookie, goalId)).status).toBe(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/15]⎯
+
+ FAIL  tests/goal-lifecycle.test.ts > F-06 goal revision, pause and archive > TEST-45a (AC-45): a correction on a paused or archived goal is refused and nothing changes
+AssertionError: goal 1: expected 200 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 200
+
+ ❯ tests/goal-lifecycle.test.ts:294:44
+    292|     ] as const) {
+    293|       const res = await patchEntry(aCookie, goalId, entryId, { value, …
+    294|       expect(res.status, `goal ${goalId}`).toBe(409);
+       |                                            ^
+    295|       expect(res.body.error.code).toBe("GOAL_NOT_ACTIVE");
+    296|       const entry = (await getEntries(aCookie, goalId)).body.entries[0…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/15]⎯
+
+ FAIL  tests/goal-lifecycle.test.ts > F-06 goal revision, pause and archive > TEST-45b (AC-45): correcting a day before a target change uses the target of that day
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/goal-lifecycle.test.ts:311:78
+    309|     const entryId = await logEntry(goalId, "2026-11-12", 15);
+    310|     clock.setMock(noon("2026-11-14"));
+    311|     expect((await patchTarget(aCookie, goalId, { dailyTarget: 10 })).s…
+       |                                                                              ^
+    312|     const res = await patchEntry(aCookie, goalId, entryId, { value: 19…
+    313|     expect(res.status).toBe(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/15]⎯
+
+ FAIL  tests/goal-lifecycle.test.ts > F-06 goal revision, pause and archive > TEST-46 (AC-46): both goal routes answer 401, 403 and 404 and change nothing
+AssertionError: expected { code: 'NOT_FOUND', …(1) } to deeply equal { code: 'NOT_FOUND', …(1) }
+
+- Expected
++ Received
+
+  Object {
+    "code": "NOT_FOUND",
+-   "message": "Goal not found.",
++   "message": "The requested resource was not found",
+  }
+
+ ❯ tests/goal-lifecycle.test.ts:331:32
+    329|       const other = await call.send(bCookie, goalId);
+    330|       expect(other.status, `${call.name} other participant`).toBe(404);
+    331|       expect(other.body.error).toEqual({ code: "NOT_FOUND", message: "…
+       |                                ^
+    332|       const huge = await call.send(aCookie, "2147483648");
+    333|       expect(huge.status, `${call.name} id 2147483648`).toBe(404);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/15]⎯
+
+ FAIL  tests/goal-lifecycle.test.ts > F-06 goal revision, pause and archive > TEST-47a (AC-47): a goal without events keeps Sprint 1 progress, also after its first target change
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/goal-lifecycle.test.ts:351:78
+    349| 
+    350|     clock.setMock(noon("2026-11-14"));
+    351|     expect((await patchTarget(aCookie, goalId, { dailyTarget: 30 })).s…
+       |                                                                              ^
+    352|     progress = (await getProgress(aCookie, goalId)).body.progress;
+    353|     expect(dayOf(progress, "2026-11-12")).toMatchObject({ percent: 75,…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/15]⎯
+
+ FAIL  tests/goal-lifecycle.test.ts > F-06 goal revision, pause and archive > TEST-47b (AC-47): the migration backfill gives an existing goal one CREATED event dated by its Bangkok creation day
+AssertionError: migration 20261130000000_goal_events: expected null not to be null
+ ❯ tests/goal-lifecycle.test.ts:367:61
+    365|       sql = null;
+    366|     }
+    367|     expect(sql, "migration 20261130000000_goal_events").not.toBeNull();
+       |                                                             ^
+    368|     const insert = sql!.slice(sql!.indexOf('INSERT INTO "goal_events"'…
+    369|     expect(insert.startsWith('INSERT INTO "goal_events"')).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/15]⎯
+
+ FAIL  tests/goal-timeline.test.ts > F-06 goal timeline helpers (BR-10, BR-14) > TEST-40u-a (AC-40): targetOn uses the latest event on or before the day; the last change of a day counts
+AssertionError: server/src/lib/goal-timeline.ts: expected null not to be null
+ ❯ tests/goal-timeline.test.ts:31:61
+     29|   it("TEST-40u-a (AC-40): targetOn uses the latest event on or before …
+     30|     const timeline = await loadTimeline();
+     31|     expect(timeline, "server/src/lib/goal-timeline.ts").not.toBeNull();
+       |                                                             ^
+     32|     // Given out of order on purpose: the helper must order by date, t…
+     33|     const events = [
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/15]⎯
+
+ FAIL  tests/goal-timeline.test.ts > F-06 goal timeline helpers (BR-10, BR-14) > TEST-40u-b (AC-42): statusOn gives the status after the last event of each day
+AssertionError: server/src/lib/goal-timeline.ts: expected null not to be null
+ ❯ tests/goal-timeline.test.ts:46:61
+     44|   it("TEST-40u-b (AC-42): statusOn gives the status after the last eve…
+     45|     const timeline = await loadTimeline();
+     46|     expect(timeline, "server/src/lib/goal-timeline.ts").not.toBeNull();
+       |                                                             ^
+     47|     const events = [
+     48|       event(1, "CREATED", 20, "2026-11-10"),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/15]⎯
+
+ FAIL  tests/goal-timeline.test.ts > F-06 goal timeline helpers (BR-10, BR-14) > TEST-40u-c (AC-47): a goal without events uses its current target and status; the start date is the earliest event or entry
+AssertionError: server/src/lib/goal-timeline.ts: expected null not to be null
+ ❯ tests/goal-timeline.test.ts:71:61
+     69|   it("TEST-40u-c (AC-47): a goal without events uses its current targe…
+     70|     const timeline = await loadTimeline();
+     71|     expect(timeline, "server/src/lib/goal-timeline.ts").not.toBeNull();
+       |                                                             ^
+     72|     const entries = [{ entryDate: "2026-11-12" }, { entryDate: "2026-1…
+     73|     expect(timeline!.targetOn([], "2026-11-12", 20)).toBe(20);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/15]⎯
+
+ Test Files  2 failed | 13 passed (15)
+      Tests  15 failed | 94 passed (109)
+   Start at  10:05:30
+   Duration  30.27s (transform 305ms, setup 0ms, collect 5.29s, tests 20.64s, environment 2ms, prepare 1.61s)
+

@@ -1,0 +1,55 @@
+# GREEN run — F-06 client (Issue #111)
+# Tree of commit 513ac4464d8c4a83e02f77080b7bc20b1d24b280
+# Time: 2026-11-29 ~10:09 ICT; Node v24.14.0; npm 11.9.0; psql (PostgreSQL) 18.1; Windows 11
+# Commands: (client) npx tsc --noEmit -> clean; npm --prefix client test; npm --prefix client run build -> built
+# Result: 11 files, 46 passed, 0 failed, 0 skipped
+
+
+> habit-tracker-client@0.1.0 test
+> vitest run
+
+
+ RUN  v2.1.9 C:/Users/nopni/Project_SE/client
+
+ ✓ tests/api.test.ts (6 tests) 7ms
+ ✓ tests/layout.test.tsx (4 tests) 81ms
+ ✓ tests/components.test.tsx (4 tests) 70ms
+ ✓ tests/progress.test.tsx (2 tests) 158ms
+ ✓ tests/app.test.tsx (2 tests) 160ms
+ ✓ tests/goals.test.tsx (6 tests) 523ms
+   ✓ F-03 Goal setting UI > TEST-UI-05: participant sets a goal from a published template 324ms
+ ✓ tests/goal-lifecycle.test.tsx (2 tests) 916ms
+   ✓ F-06 goal controls on the Goals page > TEST-UI-09 (AC-40, AC-41): Change target sends PATCH, shows the new target, refreshes progress and keeps a rejected value 647ms
+ ✓ tests/logging.test.tsx (5 tests) 962ms
+   ✓ F-04 Daily activity logging UI > TEST-UI-07: participant logs an activity entry and sees it added to the history 528ms
+ ✓ tests/entry-correction.test.tsx (5 tests) 1213ms
+   ✓ GoalsPage entry correction (AC-39) > TEST-39b: validates edit form, sends PATCH, updates row, shows Edited badge, and refreshes progress 342ms
+   ✓ GoalsPage entry correction (AC-39) > TEST-39c: shows 422 server error message and keeps typed inputs 330ms
+   ✓ GoalsPage entry correction (AC-39) > TEST-39d: handles 409 STALE_ENTRY by showing error, closing edit mode, and reloading entries 330ms
+stderr | tests/signin.test.tsx > TEST-UI-01 SignInPage > disables the button while the request is in progress
+Warning: An update to SignInPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at SignInPage (C:\Users\nopni\Project_SE\client\src\components\SignInPage.tsx:11:23)
+
+ ✓ tests/signin.test.tsx (4 tests) 1359ms
+   ✓ TEST-UI-01 SignInPage > posts the credentials and reports the signed-in user 479ms
+   ✓ TEST-UI-01 SignInPage > shows the server message on 401, keeps the email and clears the password 356ms
+   ✓ TEST-UI-01 SignInPage > disables the button while the request is in progress 461ms
+ ✓ tests/templates.test.tsx (6 tests) 1576ms
+   ✓ F-02 Activity Template UI > TEST-UI-03: Program Manager view > renders create form, loads templates, and submits a new draft template 553ms
+   ✓ F-02 Activity Template UI > TEST-UI-03: Program Manager view > displays error message when minValue >= maxValue 475ms
+   ✓ F-02 Activity Template UI > TEST-UI-L6-86: negative minimum (F-02 v1.2) > the minimum input has min=0 and a negative minimum shows the error without calling the server 423ms
+
+ Test Files  11 passed (11)
+      Tests  46 passed (46)
+   Start at  10:10:04
+   Duration  4.19s (transform 586ms, setup 3.02s, collect 4.29s, tests 7.02s, environment 15.22s, prepare 2.11s)
+
