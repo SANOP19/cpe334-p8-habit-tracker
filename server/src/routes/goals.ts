@@ -5,12 +5,17 @@ import { requireAuth, requireRole } from "../middlewares/auth.js";
 import { AppError } from "../middlewares/error-handler.js";
 import { calculateProgress } from "../lib/progress.js";
 import { isDbId } from "../lib/db-id.js";
+import { targetOn } from "../lib/goal-timeline.js";
+import { goalLifecycleRouter } from "./goal-lifecycle.js";
 
 // F-03 Goal setting & F-04 Daily activity logging — docs/sprints/sprint-1/F-04-logging.md
 export const goalsRouter = Router();
 
 // Steps 1-2 of the order of checks (SDS §5.3): signed in, and a participant (managers get 403 — AC-16, AC-32).
 goalsRouter.use(requireAuth, requireRole("PARTICIPANT"));
+
+// F-06 (Sprint 2): PATCH /:id (target) and PATCH /:id/status — docs/sprints/sprint-2/F-06-goal-lifecycle.md
+goalsRouter.use(goalLifecycleRouter);
 
 // Shape returned to the client: never includes participantId (only the caller's own goals are returned).
 const goalSelect = {
@@ -70,6 +75,9 @@ const duplicateEntry = () =>
   new AppError(409, "DUPLICATE_ENTRY", "An activity entry for this date already exists.");
 const goalNotFound = () => new AppError(404, "NOT_FOUND", "Goal not found.");
 const entryNotFound = () => new AppError(404, "NOT_FOUND", "Entry not found.");
+// F-06 BR-15: only ACTIVE goals accept new entries and corrections (F-04 v1.3 checks 4b and 5b)
+const goalNotActive = () =>
+  new AppError(409, "GOAL_NOT_ACTIVE", "This goal is paused or archived. Resume it to record or correct activity.");
 const entryLocked = () =>
   new AppError(422, "ENTRY_LOCKED", "Only entries from today and the past 6 days can be corrected.");
 const staleEntry = () =>
@@ -115,9 +123,22 @@ goalsRouter.post("/", async (req, res, next) => {
     if (existing) throw duplicateGoal();
 
     try {
-      const goal = await prisma.goal.create({
-        data: { participantId: req.user!.id, templateId: template.id, dailyTarget: target },
-        select: goalSelect,
+      // F-03 v1.1: the goal and its first event (CREATED, F-06 §3) are stored together.
+      const goal = await prisma.$transaction(async (tx) => {
+        const created = await tx.goal.create({
+          data: { participantId: req.user!.id, templateId: template.id, dailyTarget: target },
+          select: goalSelect,
+        });
+        await tx.goalEvent.create({
+          data: {
+            goalId: created.id,
+            type: "CREATED",
+            dailyTarget: target,
+            effectiveDate: clock.todayBangkok(),
+            createdAt: clock.now(),
+          },
+        });
+        return created;
       });
       res.status(201).json({ goal });
     } catch (err) {
@@ -198,6 +219,9 @@ goalsRouter.post("/:id/entries", async (req, res, next) => {
     if (details.length > 0) {
       throw new AppError(422, "VALIDATION_ERROR", "Invalid entry data.", details);
     }
+
+    // Step 4b (F-04 v1.3, BR-15): only an ACTIVE goal takes new entries
+    if (goal.status !== "ACTIVE") throw goalNotActive();
 
     const dateStr = entryDate as string;
     const numericValue = value as number;
@@ -335,6 +359,9 @@ goalsRouter.patch("/:id/entries/:entryId", async (req, res, next) => {
       throw new AppError(422, "VALIDATION_ERROR", "Invalid correction data.", details);
     }
 
+    // Step 5b (F-04 v1.3, BR-15): only an ACTIVE goal takes corrections
+    if (goal.status !== "ACTIVE") throw goalNotActive();
+
     const expectedVersion = version as number;
     const oldestAllowed = getOldestAllowedDate(clock.todayBangkok(), 6);
 
@@ -431,11 +458,15 @@ goalsRouter.get("/:id/progress", async (req, res, next) => {
         dailyTarget: true,
         template: { select: { unit: true } },
         entries: { select: { entryDate: true, value: true } },
+        events: { select: { id: true, type: true, dailyTarget: true, effectiveDate: true } },
       },
     });
     if (!goal) throw goalNotFound();
 
-    const summary = calculateProgress(goal.dailyTarget, goal.entries);
+    // F-05 v1.3/v1.4 (BR-10): each day is judged against the target of its own date; the shape is unchanged.
+    const summary = calculateProgress(goal.dailyTarget, goal.entries, (date) =>
+      targetOn(goal.events, date, goal.dailyTarget),
+    );
     res.status(200).json({
       progress: { goalId: goal.id, dailyTarget: goal.dailyTarget, unit: goal.template.unit, ...summary },
     });

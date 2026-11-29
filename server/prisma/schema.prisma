@@ -72,8 +72,34 @@ model Goal {
   participant   User            @relation(fields: [participantId], references: [id], onDelete: Cascade)
   template      ActivityTemplate @relation(fields: [templateId], references: [id])
   entries       ActivityEntry[]
+  // F-06 (Sprint 2): dated history of target and status changes
+  events        GoalEvent[]
 
   @@map("goals")
+}
+
+// F-06 (Sprint 2, BR-10, BR-14): one dated change of a goal. dailyTarget is the target in force after
+// the event; effectiveDate is the Asia/Bangkok day it takes effect. goals.dailyTarget/status keep the current values.
+model GoalEvent {
+  id            Int           @id @default(autoincrement())
+  goalId        Int
+  type          GoalEventType
+  dailyTarget   Float
+  effectiveDate String
+  createdAt     DateTime      @default(now())
+
+  goal          Goal          @relation(fields: [goalId], references: [id], onDelete: Cascade)
+
+  @@index([goalId, effectiveDate])
+  @@map("goal_events")
+}
+
+enum GoalEventType {
+  CREATED
+  TARGET_REVISED
+  PAUSED
+  RESUMED
+  ARCHIVED
 }
 
 enum GoalStatus {

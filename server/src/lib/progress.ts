@@ -27,17 +27,23 @@ export function percentOf(value: number, dailyTarget: number): number {
   return value < dailyTarget ? Math.min(percent, 99.9) : Math.max(percent, 100);
 }
 
+// F-06 / F-05 v1.3–v1.4 (BR-10): `targetFor` gives the target of each entry's own date. The response shape is
+// unchanged; without `targetFor` every day uses `dailyTarget` (Sprint 1 behaviour).
 export function calculateProgress(
   dailyTarget: number,
   entries: Array<{ entryDate: string; value: number }>,
+  targetFor: (entryDate: string) => number = () => dailyTarget,
 ): ProgressSummary {
   const days = entries
-    .map((e) => ({
-      entryDate: e.entryDate,
-      value: e.value,
-      percent: percentOf(e.value, dailyTarget),
-      achieved: e.value >= dailyTarget,
-    }))
+    .map((e) => {
+      const target = targetFor(e.entryDate);
+      return {
+        entryDate: e.entryDate,
+        value: e.value,
+        percent: percentOf(e.value, target),
+        achieved: e.value >= target,
+      };
+    })
     .sort((a, b) => (a.entryDate < b.entryDate ? 1 : a.entryDate > b.entryDate ? -1 : 0));
 
   return {
