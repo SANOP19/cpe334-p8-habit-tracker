@@ -81,7 +81,7 @@ describe("F-07 goal history and streak", () => {
 
     clock.setMock(new Date(noon("2026-11-14")));
     await patchStatus(aCookie, goalId, "PAUSED");
-    await patchStatus(aCookie, goalId, "RESUMED");
+    await patchStatus(aCookie, goalId, "ACTIVE");
 
     const h1 = await getHistory(aCookie, goalId);
     expect(h1.status).toBe(200);
@@ -139,7 +139,7 @@ describe("F-07 goal history and streak", () => {
     clock.setMock(new Date(noon("2026-11-11")));
     await patchStatus(aCookie, gD, "PAUSED");
     clock.setMock(new Date(noon("2026-11-12")));
-    await patchStatus(aCookie, gD, "RESUMED");
+    await patchStatus(aCookie, gD, "ACTIVE");
     await postEntry(aCookie, gD, "2026-11-12", 20);
     clock.setMock(new Date(noon("2026-11-13")));
     await postEntry(aCookie, gD, "2026-11-13", 20);
