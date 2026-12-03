@@ -201,17 +201,17 @@ async function signIn(email: string): Promise<string> {
   return cookie;
 }
 
-async function snapshotCounts() {
-  const [templates, goals, entries, revisions, events, reminders, sessions] = await Promise.all([
-    prisma.activityTemplate.count(),
-    prisma.goal.count(),
-    prisma.activityEntry.count(),
-    prisma.activityEntryRevision.count(),
-    prisma.goalEvent.count(),
-    prisma.reminder.count(),
+async function snapshotDatabase() {
+  const [templates, goals, entries, revisions, events, reminders, sessionCount] = await Promise.all([
+    prisma.activityTemplate.findMany({ orderBy: { id: "asc" } }),
+    prisma.goal.findMany({ orderBy: { id: "asc" } }),
+    prisma.activityEntry.findMany({ orderBy: { id: "asc" } }),
+    prisma.activityEntryRevision.findMany({ orderBy: { id: "asc" } }),
+    prisma.goalEvent.findMany({ orderBy: { id: "asc" } }),
+    prisma.reminder.findMany({ orderBy: { id: "asc" } }),
     prisma.session.count(),
   ]);
-  return { templates, goals, entries, revisions, events, reminders, sessions };
+  return { templates, goals, entries, revisions, events, reminders, sessionCount };
 }
 
 describe("CC-05 Hardening (AC-64, AC-65)", () => {
@@ -277,7 +277,7 @@ describe("CC-05 Hardening (AC-64, AC-65)", () => {
       expect(registered, `Matrix route not registered on app: ${expected}`).toContain(expected);
     }
 
-    const before = await snapshotCounts();
+    const before = await snapshotDatabase();
 
     for (const spec of PROTECTED_MATRIX) {
       const path = spec.buildPath(routeIds);
@@ -316,7 +316,7 @@ describe("CC-05 Hardening (AC-64, AC-65)", () => {
       }
     }
 
-    const after = await snapshotCounts();
+    const after = await snapshotDatabase();
     expect(after).toEqual(before);
   });
 
