@@ -12,6 +12,7 @@
 | 0.7 | 2026-11-29 | Nara Kosiyaporn | Nitithorn Ketkaew | Sprint 3 contracts (D2-PR-2, Issue #110): §1.3 BR-12, BR-16 rows; §2.1 new entity `Reminder`; §2.2 ERD; §5.1 Goals actions (reminders) and Today's schedule; §5.3 codes `REMINDER_LIMIT`, `DUPLICATE_REMINDER`; §5.4 four endpoints and the record summary |
 | 0.8 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | F-08 contract v1.1 (Issue #113): §5.1 the summary is a Summary card on the Goals page, not a navigation item; participant navigation stays Templates, Goals |
 | 0.9 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | F-09 contract v1.1 (Issue #114): §5.1 Today's schedule is a section below the Summary card (not a card); the Reminders section comes after Logged entries |
+| 0.10 | 2026-12-03 | Nitithorn Ketkaew | Nara Kosiyaporn | §3.2 sign-out message of the sequence diagram: `;` written as the Mermaid entity `#59;` so that the diagram renders (D2-6, Issue #131); the meaning is unchanged |
 
 **Source:** `docs/project-brief.md` (P0, PR #2). Feature contracts (`docs/sprints/sprint-1/`) give the detailed endpoints, fields, and acceptance criteria; this document defines the overarching architectural patterns, data structures, and operational conventions they must adhere to.
 
@@ -349,7 +350,7 @@ sequenceDiagram
     Browser->>Server: POST /api/auth/logout (Cookie: session=plaintextToken)
     Server->>Server: Compute tokenHash = SHA-256(plaintextToken)
     Server->>DB: DELETE FROM sessions WHERE tokenHash = ?
-    Server-->>Browser: 204 No Content + Set-Cookie: session=; Max-Age=0
+    Server-->>Browser: 204 No Content + Set-Cookie: session=#59; Max-Age=0
     Browser-->>User: Redirects to Sign In screen
 ```
 
