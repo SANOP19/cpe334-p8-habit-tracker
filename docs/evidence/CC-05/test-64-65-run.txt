@@ -1,0 +1,11 @@
+# CC-05 TEST-64 & TEST-65 Run — Issue #132
+# Commit: be381c7
+# Date: 2026-12-03 19:11 ICT · Windows · Node v24.14.0
+# Command: npm --prefix server test -- tests/cc-05-access-errors.test.ts
+
+ ✓ tests/cc-05-access-errors.test.ts (2 tests) 490ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  19:11:01
+   Duration  1.15s (transform 113ms, setup 0ms, collect 460ms, tests 490ms, environment 0ms, prepare 74ms)

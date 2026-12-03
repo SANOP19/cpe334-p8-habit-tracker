@@ -1,0 +1,27 @@
+# CC-05 Mutation Check (TEST-64, AC-64) — Issue #132
+# Commit under test: be381c7 (test(cc-05): add TEST-64 access matrix and TEST-65 error shape suite (#132))
+# Date: 2026-12-03 19:10 ICT · Windows · Node v24.14.0
+
+## 1. Local mutation (not committed)
+File: server/src/routes/summaries.ts (line 14)
+Changed: `summariesRouter.use(requireAuth, requireRole("PARTICIPANT"));`
+To:      `summariesRouter.use(requireAuth);`
+
+Command: npm --prefix server test -- tests/cc-05-access-errors.test.ts
+Result (exited with code 1):
+ ❯ tests/cc-05-access-errors.test.ts (2 tests | 1 failed) 521ms
+   × CC-05 Hardening (AC-64, AC-65) > TEST-64 (AC-64): every registered endpoint is in the matrix and enforces 401, 403 and 404 without mutating data 305ms
+     → 403 check (manager) GET /api/summaries: expected 200 to be 403 // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+
+## 2. Restore and re-run
+Commands:
+  git checkout -- server/src/routes/summaries.ts
+  git diff --exit-code   (exited with code 0 — working tree clean)
+  npm --prefix server test -- tests/cc-05-access-errors.test.ts
+
+Result (exited with code 0):
+ ✓ tests/cc-05-access-errors.test.ts (2 tests) 490ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
