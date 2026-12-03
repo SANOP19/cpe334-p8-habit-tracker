@@ -25,3 +25,21 @@ Result (exited with code 0):
  ✓ tests/cc-05-access-errors.test.ts (2 tests) 490ms
  Test Files  1 passed (1)
       Tests  2 passed (2)
+
+## 3. Row-mutation check on existing record (PR #139 review, commit 0056b25)
+File: server/src/routes/templates.ts (before Privacy isolation AC-30 check)
+Added locally (not committed):
+  if (template) await prisma.activityTemplate.update({ where: { id }, data: { status: "PUBLISHED" } });
+
+Command: npm --prefix server test -- tests/cc-05-access-errors.test.ts
+Result (exited with code 1):
+ ❯ tests/cc-05-access-errors.test.ts (2 tests | 1 failed) 499ms
+   × TEST-64 (AC-64) > expect(after).toEqual(before)
+     templates[1].status: expected "DRAFT", received "PUBLISHED"
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+
+Restored and re-run:
+  git checkout -- server/src/routes/templates.ts
+  git diff --exit-code   (exited with code 0)
+  npm --prefix server test -- tests/cc-05-access-errors.test.ts -> 2 passed (2) in 501ms
