@@ -13,6 +13,7 @@
 | 0.8 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | F-08 contract v1.1 (Issue #113): §5.1 the summary is a Summary card on the Goals page, not a navigation item; participant navigation stays Templates, Goals |
 | 0.9 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | F-09 contract v1.1 (Issue #114): §5.1 Today's schedule is a section below the Summary card (not a card); the Reminders section comes after Logged entries |
 | 0.10 | 2026-12-03 | Nitithorn Ketkaew | Nara Kosiyaporn | §3.2 sign-out message of the sequence diagram: `;` written as the Mermaid entity `#59;` so that the diagram renders (D2-6, Issue #131); the meaning is unchanged |
+| 1.0 | 2026-12-06 | Nara Kosiyaporn | Nitithorn Ketkaew | Final baseline (Issue #137): §4.4 updated to reflect the implemented Cloud Run (`sf4618437`), migration job (`sf4618437-migrate`), Cloud SQL (`sf4618437-pg`), WIF CI/CD, and Docker Compose deployment design |
 
 **Source:** `docs/project-brief.md` (P0, PR #2). Feature contracts (`docs/sprints/sprint-1/`) give the detailed endpoints, fields, and acceptance criteria; this document defines the overarching architectural patterns, data structures, and operational conventions they must adhere to.
 
@@ -402,9 +403,9 @@ All configuration parameters and operational secrets are decoupled from code and
 - Health probes at `GET /api/health` return HTTP 200 with `{ status: "ok" }`.
 - In test environments, tests execute against an isolated test database (`DATABASE_URL_TEST`) with atomic table truncation (`TRUNCATE TABLE ... RESTART IDENTITY CASCADE`) between test suites (`tests/harness.ts`). Connection error messages mask credentials to prevent credential exposure in test logs.
 
-### 4.4 Planned deployment topology (Cloud Run and Cloud SQL)
+### 4.4 Deployment topology (Cloud Run, Cloud SQL and Docker Compose)
 
-*Note: Deployment infrastructure is planned for Lab 5 and beyond; Deliverable 1 establishes the container-ready architecture:*
+The production/demo environment is deployed on Google Cloud Platform (`cpe-se-course-2026`, region `asia-southeast1`) via `.github/workflows/deploy.yml` (Workload Identity Federation, no service-account key files) whenever a release PR is merged into `main`:
 
 ```mermaid
 flowchart LR
@@ -429,10 +430,10 @@ flowchart LR
     Service -->|Cloud SQL Auth Proxy| PG
 ```
 
-1. **Unified Container Packaging:** Lightweight multi-stage Docker build producing a single container image that hosts the Express API and serves the compiled static React SPA assets.
-2. **Execution Platform:** Google Cloud Run (stateless, serverless container execution with automated scaling to zero).
-3. **Managed Storage:** Google Cloud SQL running PostgreSQL 16 (`db-f1-micro` tier) with private connectivity.
-4. **Secret Delivery:** Secrets delivered dynamically via Google Cloud Secret Manager.
+1. **Unified Container Packaging:** Multi-stage Docker build (`Dockerfile`) producing a single non-root container image (`node` user) that hosts the Express API and serves the compiled static React SPA assets on port 3000.
+2. **Execution Platform & Migration Job:** Google Cloud Run service `sf4618437` (`min 0 / max 1` instances, `512Mi`, `1 CPU`) and Cloud Run Job `sf4618437-migrate` (`npx prisma migrate deploy && npm run seed` executed with `--wait` before routing 100% traffic to the new digest-pinned revision).
+3. **Managed Storage & Secret Delivery:** Google Cloud SQL running PostgreSQL (`sf4618437-pg`, `db-f1-micro` tier) connected via Cloud SQL Auth Proxy; `DATABASE_URL` and seed passwords injected dynamically from Google Cloud Secret Manager (`sf4618437-database-url`, `sf4618437-app-secret-1`, `sf4618437-app-secret-2`).
+4. **Local Container Stack:** `docker-compose.yml` mirrors this topology locally with three services (`db`, `migrate`, `app`) and a named volume `postgres_data` so data persists across restarts. Operational procedures are in `docs/labs/lab-05/deployment.md`.
 
 ---
 

@@ -11,6 +11,7 @@
 | 0.6 | 2026-11-29 | Nara Kosiyaporn | Nitithorn Ketkaew | F-07 status → Tested — `4af3358` (D2-PR-4, Issue #112) |
 | 0.7 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | F-08 status → Tested (D2-PR-5, Issue #113) |
 | 0.8 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | F-09 status → Tested (D2-PR-6, Issue #114) |
+| 0.9 | 2026-12-06 | Nara Kosiyaporn | Nitithorn Ketkaew | Final baseline text (Issue #137): F-02 notes `minValue ≥ 0` (F-02 v1.2, #86); CC-05 points to `CC-05-hardening.md` v1.1 |
 
 Requirement IDs are defined in `docs/srs.md` §4. Acceptance criteria (AC) and planned tests for Sprint 1 are listed in `docs/project-brief.md` §9; from the Lab 7 change on, each feature contract (§5, §6) holds its AC and tests. All are mapped in `docs/traceability.md`.
 
@@ -23,7 +24,7 @@ Requirement IDs are defined in `docs/srs.md` §4. Acceptance criteria (AC) and p
 | ID | Feature | Description | Requirements | Depends on | Sprint | Status |
 |---|---|---|---|---|---|---|
 | **F-01** | Authentication and session | Seeded users sign in with email and password, see their identity, and sign out. Server-side sessions in the database; random token in an HttpOnly cookie; only its hash stored; fixed expiry. Provides the `requireAuth` / `requireRole` checks used by every later feature. | FR-01, FR-02, FR-03, NFR-01, NFR-02, NFR-03 | Server and client foundation (P1, P2) | 1 | Accepted — `v0.1.0-sprint1`; partner UAT accepted `v0.2.5-lab6` |
-| **F-02** | Activity template management | A program manager creates a template (name, unit, minValue < maxValue) as a draft and publishes it. Participants see only published templates; managers see their own. | FR-04, FR-05, FR-06, BR-06 | F-01 | 1 | Accepted — `v0.1.0-sprint1`; partner UAT accepted `v0.2.5-lab6` |
+| **F-02** | Activity template management | A program manager creates a template (name, unit, `minValue ≥ 0`, `minValue < maxValue`) as a draft and publishes it. Participants see only published templates; managers see their own. | FR-04, FR-05, FR-06, BR-06 | F-01 | 1 | Accepted — `v0.1.0-sprint1`; partner UAT accepted `v0.2.5-lab6` |
 | **F-03** | Goal setting | A participant creates a goal from a published template with a daily target that is positive and within the template range; at most one active goal per template. | FR-07, BR-08, BR-09 | F-01, F-02 | 1 | Accepted — `v0.1.0-sprint1`; partner UAT accepted `v0.2.5-lab6` |
 | **F-04** | Daily activity logging | A participant records one entry per goal per calendar day; value within range; date not in the future and not more than 6 days back (Asia/Bangkok); simultaneous duplicates cannot both be stored. (v0.2, CR #99) The owner can correct an entry's value/note inside the same window, with a reason and the version they saw; every correction is kept as a revision they can read back; stale or simultaneous corrections cannot overwrite each other. | FR-08, FR-15, FR-16, BR-01, BR-02, BR-03, BR-04, BR-13, NFR-09, NFR-10 | F-03 | 1 (correction: Lab 7 change) | Accepted — `v0.1.0-sprint1`, partner UAT `v0.2.5-lab6`; correction released in `v0.3.0-lab7` / `v0.3.1-lab7` |
 | **F-05** | Progress and privacy isolation | A participant sees entries and calculated progress (percent, achieved) for their own goals. Other participants' records return 404; program managers receive 403 on all goal data. | FR-09, BR-05, BR-07 | F-04 | 1 | Accepted — `v0.1.0-sprint1`; partner UAT accepted `v0.2.5-lab6` |
@@ -44,7 +45,7 @@ Some requirements are not owned by one feature. Each responsibility is establish
 | **CC-02** | Persistence and reproducible setup (migrations, seed, separate test database, data survives restart, README) | NFR-04, NFR-06 | Sprint 1 — P1 and release preparation (PR7) | Every release |
 | **CC-03** | Configuration and secret handling (settings from environment, `.env.example` placeholders, no secrets in Git or client) | NFR-08 | Sprint 1 — P1, reviewed in every PR | Every PR review |
 | **CC-04** | Shared UI states (loading, empty, error) | NFR-07 | Sprint 1 — client foundation (P2, PR #9) | Every feature with a screen |
-| **CC-05** | Hardening, usability and regression (contract `docs/sprints/sprint-3/CC-05-hardening.md` v1.0, AC-64..AC-67) | All | Sprint 3 | Final release |
+| **CC-05** | Hardening, usability and regression (contract `docs/sprints/sprint-3/CC-05-hardening.md` v1.1, AC-64..AC-67) | All | Sprint 3 | Final release |
 
 ---
 

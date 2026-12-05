@@ -83,9 +83,9 @@ CI (`.github/workflows/ci-docker.yml`, job `test-and-docker`, required by the ru
 
 ## 5. Release process
 
-1. **Change:** Issue → branch from `staging/lab-5` → PR into `staging/lab-5` (`test-and-docker` must pass, teammate reviews and merges with **Create a merge commit**).
-2. **Release:** PR `staging/lab-5` → `main`. After the merge, **Deploy demo** (`.github/workflows/deploy.yml`) runs: `test` (reuses `ci-docker.yml`) → Validate settings → Google Cloud login without a key (WIF) → build and push the image tagged with the commit SHA → `deploy/release.sh` (pin the image by digest, update and run the migration job with `--wait`, update the service, send 100% traffic to the latest revision) → smoke test → run summary.
-3. **Sync:** PR `main` → `staging/lab-5` so staging stays up to date (the ruleset requires up-to-date branches and blocks direct pushes).
+1. **Change:** Issue → branch from `staging/sprint-N` (for example `staging/sprint-3`) → PR into `staging/sprint-N` (`test-and-docker` must pass, teammate reviews and merges with **Create a merge commit**).
+2. **Release:** PR `staging/sprint-N` → `main`. After the merge, **Deploy demo** (`.github/workflows/deploy.yml`) runs: `test` (reuses `ci-docker.yml`) → Validate settings → Google Cloud login without a key (WIF) → build and push the image tagged with the commit SHA → `deploy/release.sh` (pin the image by digest, update and run the migration job with `--wait`, update the service, send 100% traffic to the latest revision) → smoke test → run summary.
+3. **Sync:** PR `main` → `staging/sprint-N` so staging stays up to date (the ruleset requires up-to-date branches and blocks direct pushes).
 4. **First deploy or emergency only** (from Cloud Shell, on `main`): `DRY_RUN=1 bash deploy/deploy.sh`, read the printed commands, then `DRY_RUN=0 bash deploy/deploy.sh`. It refuses to run off `main` or with a tag that is not `HEAD`.
 5. **Rollback / roll forward:** Actions → Deploy demo → Run workflow on `main` with `image_tag` = the full 40-character SHA of an image already in Artifact Registry. Tests, build and migration are skipped; the service is pointed at that image and smoke-tested. Data stays in Cloud SQL.
 

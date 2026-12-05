@@ -1,7 +1,7 @@
 # Project Brief — Habit and Activity Tracking System (Theme 8)
 
-**Status:** Draft for team review (Part P0, Issue #1). Decisions marked *proposed* are not final until both members agree in the PR review.
-**Scope of this brief:** Project Deliverable 1 — engineering baseline for the whole product and the Sprint 1 increment.
+**Status:** Baseline agreed in PR #2 and maintained across Sprints 1–3; superseded as the active specification by `docs/srs.md` and `docs/system-sds.md` (updated for Final Delivery in Issue #137).
+**Scope of this brief:** Initial engineering baseline for the product (Deliverable 1 starting point).
 **Team:** Nitithorn Ketkaew (67070505203, @SANOP19) · Nara Kosiyaporn (67070505218, @narakosi-dev)
 
 | Version | Date | Author | Reviewer | Change |
