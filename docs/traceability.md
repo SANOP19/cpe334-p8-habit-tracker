@@ -268,6 +268,6 @@ Contracts (written and reviewed before implementation, D2-PR-2, Issue #110): `do
 | AC-63 | BR-05, BR-07, NFR-01 | Four reminder routes: 401 / 403 / 404 | TEST-63, TEST-04 | D2-PR-6 | Verified at `4b96d8c` (RED `6aed1f8`) |
 | AC-64 | NFR-01, BR-05, BR-07 | Every endpoint: 401 without session, 403 wrong role, 404 other owner | TEST-04 (list), TEST-64 (`server/tests/cc-05-access-errors.test.ts`) | CC-05 (#132) | Verified at `0056b25` (mutation checks in `docs/evidence/CC-05/mutation-check.txt`) |
 | AC-65 | NFR-05 | Every new error code uses the shared body, no stack or SQL | TEST-29, TEST-65 (`server/tests/cc-05-access-errors.test.ts`) | CC-05 (#132) | Verified at `0056b25` (`docs/evidence/CC-05/test-64-65-run.txt`) |
-| AC-66 | NFR-07, A-05 | New screens show loading / empty / error and fit 375 px and 1280 px | component tests of F-06..F-09, TEST-66 | CC-05 | Planned |
+| AC-66 | NFR-07, A-05 | New screens show loading / empty / error and fit 375 px and 1280 px | component tests of F-06..F-09, TEST-66 (`e2e/layout-new-screens.spec.ts`) | CC-05 (#133) | Verified at `0f80c29` (Windows full E2E and Linux Playwright image, mutation check in `docs/evidence/CC-05/test-66-run.txt`) |
 | AC-67 | NFR-04, NFR-06 | Final regression, restart check, clean clone, partner re-test | TEST-RC | CC-05 (final release) | Planned |
 | (journey) | FR-14 | Sprint 3 journey in the browser | TEST-E2E-S3 | D2-PR-6 | Verified at `4b96d8c` (RED `6aed1f8`: failed on the missing Reminder time input) |

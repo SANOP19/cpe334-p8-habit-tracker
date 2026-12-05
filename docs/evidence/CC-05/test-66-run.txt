@@ -1,0 +1,78 @@
+# CC-05 TEST-66 Run — Issue #133 (AC-66, NFR-07, A-05; TD-4)
+# Commit: 0f80c29 (branch test/133-layout-new-screens, on staging/sprint-3 b7b5b03)
+# Spec: e2e/layout-new-screens.spec.ts — 4 tests x 2 widths (375 px, 1280 px)
+# Result: TEST-66 passes on the first run; no overflow found, so no test(red) / fix commits (CC-05 v1.1 §6)
+
+## 1. Windows — full E2E suite
+# Date: 2026-12-05 22:20 ICT · Windows 11 · Node v24.14.0 · Playwright 1.62.1 · Chromium (Desktop Chrome)
+# Local database; server on port 3100, client (Vite) on 5173 with API_PROXY_TARGET=http://localhost:3100
+# Command: npx playwright test --reporter=list
+# Expected: 21 existing + 8 new = 29 passed, 0 failed
+
+Running 29 tests using 1 worker
+  ok  1 [chromium] › e2e\cards.spec.ts:127:5 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88: manager Templates page fits card and viewport at 375 px (1.3s)
+  ok  2 [chromium] › e2e\cards.spec.ts:137:5 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88: participant Templates page (with Set goal open) fits card and viewport at 375 px (560ms)
+  ok  3 [chromium] › e2e\cards.spec.ts:151:5 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88: participant Goals page fits card and viewport at 375 px (852ms)
+  ok  4 [chromium] › e2e\cards.spec.ts:127:5 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88: manager Templates page fits card and viewport at 1280 px (490ms)
+  ok  5 [chromium] › e2e\cards.spec.ts:137:5 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88: participant Templates page (with Set goal open) fits card and viewport at 1280 px (592ms)
+  ok  6 [chromium] › e2e\cards.spec.ts:151:5 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88: participant Goals page fits card and viewport at 1280 px (718ms)
+  ok  7 [chromium] › e2e\cards.spec.ts:165:3 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88 (control): short-name card keeps badge on the same line as title at 1280 px (553ms)
+  ok  8 [chromium] › e2e\entry-correction.spec.ts:83:3 › Lab 7 CR #99: entry correction UI and history › TEST-E2E-L7: participant logs, corrects an entry, views history, and reload preserves it (1.9s)
+  ok  9 [chromium] › e2e\header.spec.ts:76:5 › Lab 6 KI-10 (#79): the header fits a phone-width screen › TEST-L6-79: at 375 px every header item of a Participant is inside the screen and the page does not scroll sideways (523ms)
+  ok 10 [chromium] › e2e\header.spec.ts:76:5 › Lab 6 KI-10 (#79): the header fits a phone-width screen › TEST-L6-79: at 375 px every header item of a Program Manager is inside the screen and the page does not scroll sideways (410ms)
+  ok 11 [chromium] › e2e\header.spec.ts:94:3 › Lab 6 KI-10 (#79): the header fits a phone-width screen › TEST-L6-79: on a 1280 px screen the header stays on one line (438ms)
+  ok 12 [chromium] › e2e\header.spec.ts:202:5 › Lab 6 O-11 (#94): long display names wrap inside the 375 px header › TEST-L6-94: at 375 px a Participant named with a 30-character name with spaces keeps every header item inside the screen (497ms)
+  ok 13 [chromium] › e2e\header.spec.ts:202:5 › Lab 6 O-11 (#94): long display names wrap inside the 375 px header › TEST-L6-94: at 375 px a Participant named with a 40-character name without spaces keeps every header item inside the screen (558ms)
+  ok 14 [chromium] › e2e\header.spec.ts:202:5 › Lab 6 O-11 (#94): long display names wrap inside the 375 px header › TEST-L6-94: at 375 px a Program Manager named with a 30-character name with spaces keeps every header item inside the screen (472ms)
+  ok 15 [chromium] › e2e\header.spec.ts:202:5 › Lab 6 O-11 (#94): long display names wrap inside the 375 px header › TEST-L6-94: at 375 px a Program Manager named with a 40-character name without spaces keeps every header item inside the screen (529ms)
+  ok 16 [chromium] › e2e\header.spec.ts:222:5 › Lab 6 O-11 (#94): long display names wrap inside the 375 px header › TEST-L6-94 (control): at 375 px the seed name of a Participant stays on one line (453ms)
+  ok 17 [chromium] › e2e\header.spec.ts:222:5 › Lab 6 O-11 (#94): long display names wrap inside the 375 px header › TEST-L6-94 (control): at 375 px the seed name of a Program Manager stays on one line (460ms)
+  ok 18 [chromium] › e2e\journey.spec.ts:64:3 › TEST-27 (AC-27): Participant Lifecycle Journey E2E › completes full cycle: sign in, set goal, log entry, verify progress, duplicate rejection, and sign out (1.8s)
+  ok 19 [chromium] › e2e\layout-new-screens.spec.ts:168:5 › TEST-66 (#133): new screens fit 375 px and 1280 px and show their states › TEST-66 content at 375 px: goal controls, Goal history, Summary, Reminders and Today's schedule (914ms)
+  ok 20 [chromium] › e2e\layout-new-screens.spec.ts:195:5 › TEST-66 (#133): new screens fit 375 px and 1280 px and show their states › TEST-66 loading and saving states at 375 px (881ms)
+  ok 21 [chromium] › e2e\layout-new-screens.spec.ts:232:5 › TEST-66 (#133): new screens fit 375 px and 1280 px and show their states › TEST-66 empty states at 375 px (648ms)
+  ok 22 [chromium] › e2e\layout-new-screens.spec.ts:251:5 › TEST-66 (#133): new screens fit 375 px and 1280 px and show their states › TEST-66 error states and server message at 375 px (808ms)
+  ok 23 [chromium] › e2e\layout-new-screens.spec.ts:168:5 › TEST-66 (#133): new screens fit 375 px and 1280 px and show their states › TEST-66 content at 1280 px: goal controls, Goal history, Summary, Reminders and Today's schedule (885ms)
+  ok 24 [chromium] › e2e\layout-new-screens.spec.ts:195:5 › TEST-66 (#133): new screens fit 375 px and 1280 px and show their states › TEST-66 loading and saving states at 1280 px (726ms)
+  ok 25 [chromium] › e2e\layout-new-screens.spec.ts:232:5 › TEST-66 (#133): new screens fit 375 px and 1280 px and show their states › TEST-66 empty states at 1280 px (651ms)
+  ok 26 [chromium] › e2e\layout-new-screens.spec.ts:251:5 › TEST-66 (#133): new screens fit 375 px and 1280 px and show their states › TEST-66 error states and server message at 1280 px (733ms)
+  ok 27 [chromium] › e2e\layout.spec.ts:63:3 › Lab 6 KI-9 (#75): long notes stay inside the goal card › TEST-L6-75: a 500-character note without spaces wraps inside its card and the page does not scroll sideways (663ms)
+  ok 28 [chromium] › e2e\reminders.spec.ts:76:3 › Sprint 3 journey: reminders and today's schedule › TEST-E2E-S3: add two reminders for today, a duplicate time is refused, today's schedule survives a reload (2.0s)
+  ok 29 [chromium] › e2e\sprint2.spec.ts:76:3 › Sprint 2 journey: goal changes, history, streak and summary › TEST-E2E-S2: set a goal, log, change the target, pause and resume, history and summary survive a reload (2.4s)
+  29 passed (31.2s)
+
+## 2. Linux Playwright image — layout specs (TD-4, before the push)
+# Date: 2026-12-05 22:22 ICT · image mcr.microsoft.com/playwright:v1.62.1-noble
+#   (sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e)
+# Clean copy of 0f80c29; npm ci (root, server, client) and prisma generate inside the container;
+# the container starts its own server and client (playwright.config.ts webServer) and uses the local database.
+# Command: npx playwright test e2e/layout.spec.ts e2e/layout-new-screens.spec.ts --reporter=list
+# Expected: TEST-L6-75 + 8 TEST-66 = 9 passed, 0 failed
+
+# Environment: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 · Ubuntu 24.04.4 LTS · Node v24.18.1 · Playwright 1.62.1 · default sans-serif font: wqy-zenhei.ttc: "WenQuanYi Zen Hei" "Regular"
+Running 9 tests using 1 worker
+  ✓  1 [chromium] › e2e/layout-new-screens.spec.ts:168:5 › TEST-66 (#133): new screens fit 375 px and 1280 px and show their states › TEST-66 content at 375 px: goal controls, Goal history, Summary, Reminders and Today's schedule (2.9s)
+  ✓  2 [chromium] › e2e/layout-new-screens.spec.ts:195:5 › TEST-66 (#133): new screens fit 375 px and 1280 px and show their states › TEST-66 loading and saving states at 375 px (832ms)
+  ✓  3 [chromium] › e2e/layout-new-screens.spec.ts:232:5 › TEST-66 (#133): new screens fit 375 px and 1280 px and show their states › TEST-66 empty states at 375 px (678ms)
+  ✓  4 [chromium] › e2e/layout-new-screens.spec.ts:251:5 › TEST-66 (#133): new screens fit 375 px and 1280 px and show their states › TEST-66 error states and server message at 375 px (831ms)
+  ✓  5 [chromium] › e2e/layout-new-screens.spec.ts:168:5 › TEST-66 (#133): new screens fit 375 px and 1280 px and show their states › TEST-66 content at 1280 px: goal controls, Goal history, Summary, Reminders and Today's schedule (852ms)
+  ✓  6 [chromium] › e2e/layout-new-screens.spec.ts:195:5 › TEST-66 (#133): new screens fit 375 px and 1280 px and show their states › TEST-66 loading and saving states at 1280 px (677ms)
+  ✓  7 [chromium] › e2e/layout-new-screens.spec.ts:232:5 › TEST-66 (#133): new screens fit 375 px and 1280 px and show their states › TEST-66 empty states at 1280 px (937ms)
+  ✓  8 [chromium] › e2e/layout-new-screens.spec.ts:251:5 › TEST-66 (#133): new screens fit 375 px and 1280 px and show their states › TEST-66 error states and server message at 1280 px (782ms)
+  ✓  9 [chromium] › e2e/layout.spec.ts:63:3 › Lab 6 KI-9 (#75): long notes stay inside the goal card › TEST-L6-75: a 500-character note without spaces wraps inside its card and the page does not scroll sideways (496ms)
+  9 passed (15.4s)
+
+## 3. Mutation check (local only, never committed)
+# Purpose: show that the layout check fails on a real overflow.
+# Change: client/src/components/TodaySchedule.tsx, row <li> style given minWidth: 500.
+# Command: npx playwright test e2e/layout-new-screens.spec.ts -g "content at" (Windows, same spec content as 0f80c29)
+# Result: 375 px FAILED as expected, 1280 px passed (500 px fits):
+#   controls 375px: {"containers":4,"pageScrollWidth":529,"viewportWidth":375,
+#     "outside":["li.list-group-item px-0 \"07:30 · E2E CC-05 Morning reading practi\" 529 > 363"]}
+#   Expected: <= 375  Received: 529
+# Restored with git checkout; git diff empty afterwards.
+
+## 4. Test data
+# Dedicated synthetic accounts e2e-cc05-manager@example.test and e2e-cc05-participant@example.test
+# (seed password hashes); all goals, templates, sessions and both accounts are removed after the run
+# (checked: 0 left). No demo data is touched.
