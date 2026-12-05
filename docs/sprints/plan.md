@@ -6,6 +6,7 @@
 | 0.1 | 2026-11-14 | Nitithorn Ketkaew | Nara Kosiyaporn | First version (PR1, Issue #16) |
 | 0.2 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Sprint 2 as planned in the Sprint 2 contracts (D2-PR-1, Issue #109): requirements, dependencies, data changes, integration branch, delivery PRs and releases; F-06 author changed (reason below) |
 | 0.3 | 2026-11-29 | Nara Kosiyaporn | Nitithorn Ketkaew | Sprint 3 as planned in the Sprint 3 contracts (D2-PR-2, Issue #110): contracts, delivery PRs, release candidate and the remaining-work list |
+| 0.4 | 2026-12-03 | Nitithorn Ketkaew | Nara Kosiyaporn | Final Delivery PRs and the final release (Issue #131); Q-03 closed without asking |
 
 Features are defined in `docs/features.md`; requirement coverage is in `docs/traceability.md`. Together the three sprints cover every baseline FR, BR and NFR.
 
@@ -94,4 +95,19 @@ Allocation change (v0.2): F-06 is authored by Nitithorn instead of Nara, because
 
 Allocation change (v0.3): F-09 is authored by Nitithorn instead of Nara, agreed by both members; Nara reviews and merges. Authors still alternate across PRs.
 
-Question Q-03 (whether Sprint 3 needs an additional feature) is open with the instructor/TA; any added feature will be recorded as an approved change in `docs/traceability.md` §6.
+**Final delivery (v0.4).** One release on `main` after Deliverable 2: `v1.0.0`. Dates are in `docs/sprints/sprint-3/remaining-work.md`.
+
+| PR | Issue | Content | Author | Reviewer (merges) |
+|---|---|---|---|---|
+| FD-PR-0 | #131 | CC-05 v1.1, remaining-work v1.4, Deliverable 2 and Lab 7 leftovers | Nitithorn | Nara |
+| FD-PR-4 | #134 | Final UAT cases and partner handoff | Nitithorn | Nara |
+| FD-PR-1 | #132 | TEST-64, TEST-65 | Nara | Nitithorn |
+| FD-PR-2 | #133 | TEST-66 | Nitithorn | Nara |
+| FD-PR-7 | #137 | Final baseline of README, SRS, SDS, Product DoD | Nara | Nitithorn |
+| FD-PR-5 | #135 | Final results before the release | Nitithorn | Nara |
+| REL | #136 | Release `staging/sprint-3` → `main`, tag `v1.0.0` | Nitithorn | Nara |
+| FD-PR-6 | #135 | Results obtained on `v1.0.0` (into `staging/sprint-3` only) | Nitithorn | Nara |
+
+FD-PR-3 is not used: it was reserved for a fix of TD-1, which is a documented limitation (CC-05 v1.1 §1.3). Accepted partner findings get their own `fix/` PR, reviewed by the other member.
+
+Question Q-03 (whether Sprint 3 needs an additional feature) was **not asked**; the team decision is the scope above (v0.4). An added feature would be recorded as an approved change in `docs/traceability.md` §6.

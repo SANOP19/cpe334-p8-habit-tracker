@@ -1,0 +1,19 @@
+# S4.5 rollback compatibility — server suite of the PRE-CHANGE code bd97c01 (v0.2.5-lab6) against the test database that already has migration 20261129000000_entry_correction
+# Worktree: git worktree add --detach ../p8-rollback bd97c01 (no migration run from the worktree; its harness TRUNCATE ... CASCADE also empties the new table)
+# Time: 2026-11-29 02:13:03 ICT; Node v24.14.0; psql (PostgreSQL) 18.1
+# Command (in the worktree): npm --prefix server test
+ ✓ tests/logging.test.ts (14 tests) 3755ms
+ ✓ tests/templates.test.ts (12 tests) 2397ms
+ ✓ tests/progress.test.ts (12 tests) 1418ms
+ ✓ tests/goals.test.ts (10 tests) 2355ms
+ ✓ tests/auth.test.ts (10 tests) 2399ms
+ ✓ tests/db-constraints.test.ts (3 tests) 673ms
+ ✓ tests/ids.test.ts (4 tests) 1937ms
+ ✓ tests/client-static.test.ts (6 tests) 1046ms
+ ✓ tests/seed.test.ts (3 tests) 1632ms
+ ✓ tests/health.test.ts (4 tests) 238ms
+ ✓ tests/ready.test.ts (3 tests) 404ms
+ ✓ tests/require-role.test.ts (3 tests) 11ms
+ Test Files  12 passed (12)
+      Tests  84 passed (84)
+   Duration  34.42s (transform 561ms, setup 0ms, collect 8.37s, tests 18.27s, environment 4ms, prepare 3.29s)
