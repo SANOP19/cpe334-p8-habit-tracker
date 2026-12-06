@@ -6,10 +6,10 @@ CPE 334 Software Engineering Group Project · Semester 1/2026 · KMUTT
 ---
 
 ## 1. Team Members
-| Name | Student ID | GitHub | Role in Sprint 1 |
+| Name | Student ID | GitHub | Roles (Sprints 1–3 & Final Delivery) |
 |---|---|---|---|
-| Nitithorn Ketkaew | 67070505203 | [@SANOP19](https://github.com/SANOP19) | Author PR1, PR2 (F-01), PR4 (F-03), PR6 (F-05), PR8 · Reviewer PR3, PR5, PR7 |
-| Nara Kosiyaporn | 67070505218 | [@narakosi-dev](https://github.com/narakosi-dev) | Author P1, PR3 (F-02), PR5 (F-04), PR7 (E2E & Release Prep) · Reviewer PR1, PR2, PR4, PR6, PR8 |
+| Nitithorn Ketkaew | 67070505203 | [@SANOP19](https://github.com/SANOP19) | Author: P0 (#2), SRS & SDS context (#10, #11), Sprint 1 (F-01, F-03, F-05), Lab 5 deploy/CI & Lab 7 backend, Lab 6 corrections & releases (#69–#81, #90–#96), Sprint 2 contracts (#118), F-06, F-08, F-09, TEST-66, UAT handoff, Final release (planned, #136) · Reviewer: F-02, F-04, F-07, TEST-64/65, Baseline docs |
+| Nara Kosiyaporn | 67070505218 | [@narakosi-dev](https://github.com/narakosi-dev) | Author: P1 server foundation (#12), SRS §4, SDS §1–4, Sprint 1 (F-02, F-04, E2E & Release Prep), Lab 5 Docker image/Compose (#46) & release (#48), Lab 6 UAT handoff & coverage review (#84, #85), F-04 entry-correction UI (#102), F-07, `v0.4.0-sprint2` (#125), Sprint 3 contracts, TEST-64/65, Final baseline docs · Reviewer: F-01, F-03, F-05, F-06, F-08, F-09, TEST-66, UAT & Releases |
 
 ---
 
@@ -77,21 +77,21 @@ To setup and run the application from a clean repository clone:
 
 ### 5.1 Install Dependencies
 ```bash
-# 1. Install root dependencies
-npm install
+# 1. Install root dependencies (Playwright, root scripts)
+npm ci
 
-# 2. Install server dependencies (runs "prisma generate" in server/node_modules)
-cd server && npm install && cd ..
+# 2. Install server dependencies (runs "prisma generate" into server/node_modules)
+cd server && npm ci && cd ..
 
 # 3. Install client dependencies
-cd client && npm install && cd ..
+cd client && npm ci && cd ..
 
 # 4. Install Playwright Chromium browser binary for E2E tests
 npx playwright install chromium
 ```
 
 > [!NOTE]
-> Installing dependencies via `cd server && npm install && cd ..` triggers the `postinstall` script inside `server/`, generating the Prisma Client directly into `server/node_modules/@prisma/client`.
+> Run the server install from inside `server/` (as CI does). With `npm ci --prefix server` Prisma writes the client to the root `node_modules/.prisma` and the server cannot start.
 
 ### 5.2 Initialize Database (Migrations & Seed)
 Ensure your PostgreSQL daemon is running, then run migrations on both dev and test databases, followed by seeding:
@@ -161,11 +161,24 @@ npm run test:restart
 > [!NOTE]
 > `npm run test:restart` verifies NFR-04 by spawning an isolated server instance, logging an activity entry, killing the process with `SIGTERM`, launching a brand new server process, and reading back the entry to verify persistence. It automatically builds `server/dist` if not already present.
 
-### 7.3 Production Builds
+### 7.3 Production Builds & Docker / Compose
 Verify that both TypeScript compilation and Vite bundling pass cleanly:
 ```bash
 npm run build
 ```
+
+Run the production container stack locally with Docker Compose (uses `.env` copied from `.env.example`):
+```bash
+cp .env.example .env
+docker compose up --build -d   # db -> migrate (migrate + seed) -> app on http://localhost:3000
+docker compose ps
+curl http://localhost:3000/api/health
+curl http://localhost:3000/api/ready
+docker compose down            # keeps postgres_data volume so data persists across restarts
+```
+
+### 7.4 Cloud Deployment (GCP Cloud Run)
+Production/demo releases deploy from `main` via GitHub Actions (`.github/workflows/deploy.yml`) using Workload Identity Federation (WIF) to Google Cloud Run (`asia-southeast1`) with Cloud SQL (`PostgreSQL`) and Secret Manager. See [`docs/labs/lab-05/deployment.md`](docs/labs/lab-05/deployment.md) for the full deployment, migration, rollback, and verification procedure.
 
 ---
 
@@ -173,14 +186,26 @@ npm run build
 - **Project Brief:** [`docs/project-brief.md`](docs/project-brief.md)
 - **Software Requirements Specification (SRS):** [`docs/srs.md`](docs/srs.md)
 - **System Software Design Specification (SDS):** [`docs/system-sds.md`](docs/system-sds.md)
+- **Feature Inventory:** [`docs/features.md`](docs/features.md)
 - **Requirements Traceability Matrix:** [`docs/traceability.md`](docs/traceability.md)
+- **Product Definition of Done:** [`docs/sprints/sprint-1/dod.md`](docs/sprints/sprint-1/dod.md)
 - **Sprint Plan:** [`docs/sprints/plan.md`](docs/sprints/plan.md)
 - **Sprint 1 Feature Contracts:**
   - F-01 Authentication & Session: [`docs/sprints/sprint-1/F-01-auth.md`](docs/sprints/sprint-1/F-01-auth.md)
   - F-02 Activity Template Management: [`docs/sprints/sprint-1/F-02-templates.md`](docs/sprints/sprint-1/F-02-templates.md)
   - F-03 Goal Setting: [`docs/sprints/sprint-1/F-03-goals.md`](docs/sprints/sprint-1/F-03-goals.md)
-  - F-04 Daily Activity Logging: [`docs/sprints/sprint-1/F-04-logging.md`](docs/sprints/sprint-1/F-04-logging.md)
+  - F-04 Daily Activity Logging & Correction: [`docs/sprints/sprint-1/F-04-logging.md`](docs/sprints/sprint-1/F-04-logging.md)
   - F-05 Progress & Privacy Isolation: [`docs/sprints/sprint-1/F-05-progress-privacy.md`](docs/sprints/sprint-1/F-05-progress-privacy.md)
   - PR7 Release Preparation: [`docs/sprints/sprint-1/PR7-release-prep.md`](docs/sprints/sprint-1/PR7-release-prep.md)
+- **Sprint 2 Feature Contracts:**
+  - F-06 Goal Revision, Pause & Archive: [`docs/sprints/sprint-2/F-06-goal-lifecycle.md`](docs/sprints/sprint-2/F-06-goal-lifecycle.md)
+  - F-07 History & Streak: [`docs/sprints/sprint-2/F-07-history-streak.md`](docs/sprints/sprint-2/F-07-history-streak.md)
+  - F-08 Progress Summaries: [`docs/sprints/sprint-2/F-08-summaries.md`](docs/sprints/sprint-2/F-08-summaries.md)
+- **Sprint 3 Contracts & Plans:**
+  - F-09 Reminder Schedule Placeholders: [`docs/sprints/sprint-3/F-09-reminders.md`](docs/sprints/sprint-3/F-09-reminders.md)
+  - CC-05 Hardening, Usability & Regression: [`docs/sprints/sprint-3/CC-05-hardening.md`](docs/sprints/sprint-3/CC-05-hardening.md)
+  - Remaining Work & Plan: [`docs/sprints/sprint-3/remaining-work.md`](docs/sprints/sprint-3/remaining-work.md)
+- **Deployment & Operations:** [`docs/labs/lab-05/deployment.md`](docs/labs/lab-05/deployment.md)
+- **Final UAT Cases & Handoff:** [`docs/uat/uat-cases-final.md`](docs/uat/uat-cases-final.md) · [`docs/uat/handoff-final.md`](docs/uat/handoff-final.md)
 - **AI Tool Usage Declaration:** [`AI_USE.md`](AI_USE.md)
 - **Contributing Guidelines:** [`CONTRIBUTING.md`](CONTRIBUTING.md)
