@@ -80,18 +80,18 @@ To setup and run the application from a clean repository clone:
 # 1. Install root dependencies (Playwright, root scripts)
 npm ci
 
-# 2. Install server dependencies (runs "prisma generate" in server/node_modules)
-npm ci --prefix server
+# 2. Install server dependencies (runs "prisma generate" into server/node_modules)
+cd server && npm ci && cd ..
 
 # 3. Install client dependencies
-npm ci --prefix client
+cd client && npm ci && cd ..
 
 # 4. Install Playwright Chromium browser binary for E2E tests
 npx playwright install chromium
 ```
 
 > [!NOTE]
-> Installing dependencies via `npm ci --prefix server` triggers the `postinstall` script inside `server/`, generating the Prisma Client directly into `server/node_modules/@prisma/client`.
+> Run the server install from inside `server/` (as CI does). With `npm ci --prefix server` Prisma writes the client to the root `node_modules/.prisma` and the server cannot start.
 
 ### 5.2 Initialize Database (Migrations & Seed)
 Ensure your PostgreSQL daemon is running, then run migrations on both dev and test databases, followed by seeding:
