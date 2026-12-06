@@ -8,8 +8,8 @@ CPE 334 Software Engineering Group Project · Semester 1/2026 · KMUTT
 ## 1. Team Members
 | Name | Student ID | GitHub | Roles (Sprints 1–3 & Final Delivery) |
 |---|---|---|---|
-| Nitithorn Ketkaew | 67070505203 | [@SANOP19](https://github.com/SANOP19) | Author: P0, Sprint 1 (F-01, F-03, F-05), Lab 5/7, F-06, F-08, F-09, TEST-66, UAT handoff, Final release · Reviewer: F-02, F-04, F-07, TEST-64/65, Baseline docs |
-| Nara Kosiyaporn | 67070505218 | [@narakosi-dev](https://github.com/narakosi-dev) | Author: SRS §4, SDS §1–4, Sprint 1 (F-02, F-04, E2E & Release Prep), F-07, Sprint 3 contracts, TEST-64/65, Final baseline docs · Reviewer: F-01, F-03, F-05, F-06, F-08, F-09, TEST-66, UAT & Releases |
+| Nitithorn Ketkaew | 67070505203 | [@SANOP19](https://github.com/SANOP19) | Author: P0 (#2), SRS & SDS context (#10, #11), Sprint 1 (F-01, F-03, F-05), Lab 5 deploy/CI & Lab 7 backend, Lab 6 corrections & releases (#69–#81, #90–#96), Sprint 2 contracts (#118), F-06, F-08, F-09, TEST-66, UAT handoff, Final release (planned, #136) · Reviewer: F-02, F-04, F-07, TEST-64/65, Baseline docs |
+| Nara Kosiyaporn | 67070505218 | [@narakosi-dev](https://github.com/narakosi-dev) | Author: P1 server foundation (#12), SRS §4, SDS §1–4, Sprint 1 (F-02, F-04, E2E & Release Prep), Lab 5 Docker image/Compose (#46) & release (#48), Lab 6 UAT handoff & coverage review (#84, #85), F-04 entry-correction UI (#102), F-07, `v0.4.0-sprint2` (#125), Sprint 3 contracts, TEST-64/65, Final baseline docs · Reviewer: F-01, F-03, F-05, F-06, F-08, F-09, TEST-66, UAT & Releases |
 
 ---
 

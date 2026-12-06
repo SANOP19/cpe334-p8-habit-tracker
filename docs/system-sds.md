@@ -13,7 +13,7 @@
 | 0.8 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | F-08 contract v1.1 (Issue #113): §5.1 the summary is a Summary card on the Goals page, not a navigation item; participant navigation stays Templates, Goals |
 | 0.9 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | F-09 contract v1.1 (Issue #114): §5.1 Today's schedule is a section below the Summary card (not a card); the Reminders section comes after Logged entries |
 | 0.10 | 2026-12-03 | Nitithorn Ketkaew | Nara Kosiyaporn | §3.2 sign-out message of the sequence diagram: `;` written as the Mermaid entity `#59;` so that the diagram renders (D2-6, Issue #131); the meaning is unchanged |
-| 1.0 | 2026-12-06 | Nara Kosiyaporn | Nitithorn Ketkaew | Final baseline (Issue #137): §4.4 updated to reflect the implemented Cloud Run (`sf4618437`), migration job (`sf4618437-migrate`), Cloud SQL (`sf4618437-pg`), WIF CI/CD, and Docker Compose deployment design |
+| 1.0 | 2026-12-06 | Nara Kosiyaporn | Nitithorn Ketkaew | Final baseline (Issue #137): §1.1 diagram (all 8 tables), §1.3 D-06 & §2.1 `minValue ≥ 0`, §2.4 second participant seed, §4.1 `CLIENT_DIST_DIR`, §4.3 `GET /api/ready`, §4.4 final GCP/Docker Compose deployment topology, §5.3 `PAYLOAD_TOO_LARGE` and `minValue < 0`, §5.4 title |
 
 **Source:** `docs/project-brief.md` (P0, PR #2). Feature contracts (`docs/sprints/sprint-1/`) give the detailed endpoints, fields, and acceptance criteria; this document defines the overarching architectural patterns, data structures, and operational conventions they must adhere to.
 
@@ -51,7 +51,10 @@ flowchart TD
         - sessions
         - activity_templates
         - goals
-        - activity_entries")]
+        - activity_entries
+        - activity_entry_revisions
+        - goal_events
+        - reminders")]
     end
 
     SPA -->|JSON REST Requests credentials: include| Router
@@ -96,7 +99,7 @@ A fundamental principle of the system design is that **the API service layer and
 | **BR-15** (v0.6) | Only ACTIVE goals accept new entries and corrections | API Service State Guard on `POST …/entries` and `PATCH …/entries/:entryId` | `409 GOAL_NOT_ACTIVE` |
 | **BR-12** (v0.7) | Reminders are display placeholders; nothing is sent or scheduled | Presentation layer only; the server has no job, timer or messaging dependency (checked by `TEST-62`) | — |
 | **BR-16** (v0.7) | Reminder rules: `HH:MM` time, non-empty weekdays without repeats, at most 3 per goal, one per time, none on archived goals | **Dual Layer:** API Service validation + one transaction that locks the goal row (`SELECT … FOR UPDATE`) for the limit and duplicate checks + unique index `(goalId, time)` | `422 VALIDATION_ERROR` / `422 REMINDER_LIMIT` / `409 DUPLICATE_REMINDER` / `409 GOAL_ARCHIVED` |
-| **D-06 / Invariant** | Template `minValue < maxValue` | API Validation Layer + DB `CHECK ("minValue" < "maxValue")` | `422 INVALID_RANGE` |
+| **D-06 / Invariant** | Template `minValue ≥ 0` and `minValue < maxValue` | API Validation Layer (`minValue ≥ 0` and `minValue < maxValue`) + DB `CHECK ("minValue" < "maxValue")` | `422 INVALID_RANGE` |
 | **D-06 / Invariant** | Published template cannot be re-published or modified | API Service State Guard (`status === 'PUBLISHED'`) | `409 ALREADY_PUBLISHED` |
 | **D-06 / Invariant** | Template modification restricted to creator manager | API Service Ownership Guard (`template.createdById === user.id`) | `404 NOT_FOUND` |
 | **D-10 / Invariant** | Unauthenticated access to protected endpoints blocked | Express Auth Middleware (verifying active session) | `401 UNAUTHENTICATED` |
@@ -128,12 +131,12 @@ The persistence model for Sprint 1 consists of 5 relational entities mapped via 
    - `id`: Integer, Primary Key, Auto-increment.
    - `name`: String (Text). Title of the habit activity (e.g., "Daily Reading").
    - `unit`: String (Text). Measurement unit (e.g., "pages", "minutes").
-   - `minValue`: Float (Double Precision). Lower bound of valid recording values.
+   - `minValue`: Float (Double Precision). Lower bound of valid recording values (`minValue ≥ 0` enforced by API; `minValue < maxValue`).
    - `maxValue`: Float (Double Precision). Upper bound of valid recording values (`minValue < maxValue`).
    - `status`: Enum (`DRAFT`, `PUBLISHED`). Life-cycle state. Only `PUBLISHED` templates can be selected for goals.
    - `createdById`: Integer, Foreign Key referencing `users(id)` with `ON DELETE RESTRICT`.
    - `createdAt`: DateTime (UTC).
-   - *Constraint:* Database check constraint `CHECK ("minValue" < "maxValue")`.
+   - *Constraint:* Database check constraint `CHECK ("minValue" < "maxValue")` (API also enforces `minValue ≥ 0`, Lab 6 #86).
 
 4. **`Goal` (`goals` table):** A participant's commitment to an activity template.
    - `id`: Integer, Primary Key, Auto-increment.
@@ -294,6 +297,7 @@ A reproducible seed script is implemented in `server/prisma/seed.ts` and execute
 - **Deterministic Baseline Data:**
   - **Program Manager:** `manager@example.test` (Name: "Dr. Morgan Staff", Role: `PROGRAM_MANAGER`). Password loaded from required environment variable `SEED_MANAGER_PASSWORD`.
   - **Participant:** `participant@example.test` (Name: "Alex Student", Role: `PARTICIPANT`). Password loaded from required environment variable `SEED_PARTICIPANT_PASSWORD`.
+  - **Second Participant:** `participant2@example.test` (Name: "Blake Student", Role: `PARTICIPANT`). Password loaded from required environment variable `SEED_PARTICIPANT_PASSWORD`.
   - **Sample Published Template:** "Daily Reading" (unit: "pages", `minValue`: 1, `maxValue`: 200, `status`: `PUBLISHED`).
 - **Security:** Passwords are never written in code or documentation; missing seed password variables cause `seed.ts` to abort immediately with a clear error.
 
@@ -386,6 +390,7 @@ All configuration parameters and operational secrets are decoupled from code and
 | `DATABASE_URL` | **Required** | `postgresql://user:pass@localhost:5432/habittracker?schema=public` | PostgreSQL connection string for development and production. |
 | `DATABASE_URL_TEST` | **Required for tests** | `postgresql://user:pass@localhost:5432/habittracker_test?schema=public` | Dedicated PostgreSQL test database URL used strictly by automated tests. |
 | `SESSION_TTL_HOURS` | Optional | `24` | Lifespan of user sessions in hours. |
+| `CLIENT_DIST_DIR` | Optional | `<repo>/client/dist` | Overrides the built client folder served by Express in production/tests (`server/src/lib/client-static.ts`). |
 | `TZ` | **Required** | `Asia/Bangkok` | Authoritative timezone for server-side calendar day computations (D-04). |
 | `SEED_PARTICIPANT_PASSWORD` | **Required** | *(injected secret)* | Initial password for the seeded demo participant account. |
 | `SEED_MANAGER_PASSWORD` | **Required** | *(injected secret)* | Initial password for the seeded demo program manager account. |
@@ -401,6 +406,7 @@ All configuration parameters and operational secrets are decoupled from code and
 
 - Connection pooling is managed automatically by Prisma Client via PostgreSQL connection parameters.
 - Health probes at `GET /api/health` return HTTP 200 with `{ status: "ok" }`.
+- Readiness probes at `GET /api/ready` execute `SELECT 1` against PostgreSQL and return HTTP 200 `{ status: "ready", db: "connected" }` when the database answers, or HTTP 503 `{ status: "not_ready" }` otherwise (`server/src/app.ts`).
 - In test environments, tests execute against an isolated test database (`DATABASE_URL_TEST`) with atomic table truncation (`TRUNCATE TABLE ... RESTART IDENTITY CASCADE`) between test suites (`tests/harness.ts`). Connection error messages mask credentials to prevent credential exposure in test logs.
 
 ### 4.4 Deployment topology (Cloud Run, Cloud SQL and Docker Compose)
@@ -528,7 +534,8 @@ Every error response uses one shape:
 | `FORBIDDEN` | 403 | Role not allowed for this operation |
 | `NOT_FOUND` | 404 | Record does not exist or belongs to someone else |
 | `VALIDATION_ERROR` | 422 | Missing or malformed fields (see `details`) |
-| `INVALID_RANGE` | 422 | Template minValue is not less than maxValue |
+| `INVALID_RANGE` | 422 | Template `minValue` is negative (`"minValue must be 0 or more."`) or not less than `maxValue` |
+| `PAYLOAD_TOO_LARGE` | 413 | Request body exceeds the 100 KB `express.json()` limit (`"The request is too large."`) |
 | `TEMPLATE_NOT_PUBLISHED` | 422 | Goal requested for a draft or unknown template |
 | `TARGET_OUT_OF_RANGE` | 422 | dailyTarget outside the template range |
 | `VALUE_OUT_OF_RANGE` | 422 | Entry value outside the template range (BR-01) |
@@ -555,7 +562,7 @@ Feature contracts may add codes; they must follow this table's style and be adde
 - One error-handling middleware produces every error body. Unexpected errors are logged on the server with details and returned to the client as `INTERNAL_ERROR` with a generic message: no stack trace, SQL or internal identifiers (NFR-05).
 - Sign-in failures do not reveal whether the email exists.
 
-### 5.4 Role / permission matrix (Sprint 1)
+### 5.4 Role / permission matrix
 
 Enforced by server middleware and service checks. A hidden button or link in the UI is **not** authorization.
 
