@@ -108,6 +108,23 @@ Lab 6 limits on AI (in addition to the list below):
 | D2-PR-6 (F-09, #114) | Contract fix #126 (Today's schedule section, quiet states, Reminders after entries) found before the tests; RED tests from the merged contract; migration, reminders routes with the goal row lock, `GoalReminders.tsx`, `TodaySchedule.tsx`, Sprint 3 E2E journey; lock and rollback checks; RED/GREEN runs and evidence | Claude Code | Nitithorn | Nara |
 | D2-PR-4 (F-07, #112) | RED tests (`streak.test.ts`, `history.test.ts`, `history.test.tsx`, `TEST-04`) written from the merged contract and run before implementation; `calculateStreak`, `GET /api/goals/:id/history`, `GoalHistory.tsx`; RED/GREEN/regression runs, evidence and traceability 2.7 | Antigravity | Nara | Nitithorn |
 
+## Final delivery (Sprint 3 hardening, final results and release)
+| Part / PR | Task assisted | Tool | Author | Reviewer |
+|---|---|---|---|---|
+| Plan | Final Delivery plan from the handout (`FINAL_PLAN`, not in Git); Issues #131–#137 created with `gh` at Nitithorn's instruction | Claude Code | Nitithorn | Nara |
+| #138 (FD-PR-0, #131) | CC-05 v1.1, remaining-work v1.4, D2-6 / D2-7 fixes | Claude Code | Nitithorn | Nara |
+| #139 (FD-PR-1, #132) | TEST-64 / TEST-65 access and error matrix, local mutation check | Not stated in the PR; Nara states it in the review of the final-results PR | Nara | Nitithorn |
+| #140 (FD-PR-4, #134) | Final UAT cases UAT-10..UAT-16, hand-over, dry run on the live app (operated by Claude Code in Nitithorn's signed-in browser) | Claude Code | Nitithorn | Nara |
+| #141 (FD-PR-2, #133) | TEST-66 layout spec, Windows and Linux image runs, mutation check, evidence | Claude Code | Nitithorn | Nara |
+| #142 (FD-PR-7, #137) | Final baseline of README, SRS 0.6, SDS 1.0, features, brief, Product DoD | Antigravity | Nara | Nitithorn |
+| FD-PR-5 (#135) | Final regression and diff report at the code freeze `1f76755`; traceability 3.0, features 0.10, remaining-work v1.5, register, UAT record from the partner's results | Claude Code | Nitithorn | Nara |
+
+Reviews: for #139 and #142 Claude Code ran the checks (tests, README rehearsals from fresh clones, which found the `--prefix` install problem fixed in `32361bb`) and drafted the review text; Nitithorn read and posted it. Reviews by Nara: any assistance is stated by Nara.
+
+The partner team's UAT results (`docs/uat/uat-cases-final.md` §3–§4) were copied unchanged; Claude Code compared every observed value with the expected results, and Nitithorn checked the comparison.
+
+**Exception to test-first in this phase:** TEST-64, TEST-65 and TEST-66 check behaviour that already existed, so they passed on their first run and have no `test(red)` commit. Instead, local mutation checks (a role guard or a wrapping style removed on purpose, then restored) showed that TEST-64 and TEST-66 can fail (`docs/evidence/CC-05/mutation-check.txt`, `docs/evidence/CC-05/test-66-run.txt`), as planned in CC-05 v1.1 §6; TEST-65 has no separate mutation check.
+
 ## What AI was not trusted with
 - No secret was ever given to an AI tool; local passwords stay in `server/.env` (ignored by Git).
 - "All tests pass" was never accepted from an AI statement: every result in the report comes from a recorded run (command, commit, counts) in `docs/evidence/`.

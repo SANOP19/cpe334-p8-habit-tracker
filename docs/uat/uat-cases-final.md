@@ -3,6 +3,7 @@
 | Version | Date | Author | Reviewer | Change |
 |---|---|---|---|---|
 | 1.0 | 2026-12-03 | Nitithorn Ketkaew | Nara Kosiyaporn | UAT-01..UAT-09 reused from Lab 6 and UAT-10..UAT-16 added for the Sprint 2, Sprint 3 and Lab 7 features (Issue #134, closes debt TD-6) |
+| 1.1 | 2026-12-12 | Nitithorn Ketkaew | Nara Kosiyaporn | §3 and §4 filled in with the partner team's run `CP-F1` on `v0.5.0-rc1` (10/10 required cases PASS, accepted); §4.1 Product Team notes (Issue #135) |
 
 Product Team: YaWan (team 31, section 131) — Nitithorn Ketkaew, Nara Kosiyaporn · Theme 8 Habit and Activity Tracking. The independent testers are the partner team (CPMS). Handoff: `handoff-final.md`.
 
@@ -381,9 +382,21 @@ Not testable by hand, covered by automated tests (`docs/traceability.md`): the S
 
 ## 3. Execution record (one row per run)
 
+Run `CP-F1` on `v0.5.0-rc1`, copied unchanged from the partner team's record (CPMS, Theme 6; received 2026-12-12 02:41 ICT; copy kept by the Product Team, SHA-256 `25c13b3fc38eef9a…`). Execution window 2026-12-11 22:53–22:54 ICT.
+
 | Run ID | Case | Tester (name, team) | Observer | Date/time (Bangkok) | Version (tag / commit / revision) | Inputs used | Actual result (observed) | PASS / FAIL / BLOCKED | Reason if BLOCKED | Evidence IDs | Finding / Issue |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| | | | | | | | | | | | |
+| CP-F1-10 | **UAT-10** | Supanut Watthanasimakorn, CPMS | — | 2026-12-11 22:53 ICT | `v0.5.0-rc1` / `5cddcab` / `sf4618437-00016-zzs` | `UAT10-CP-F1` (1–50 pages), target 10, T=5, T−1=5→10→12→10; stale v1=15; goal 2 entry 6 | Correction `200`, out-of-range `51`→`422`, no-change→`422 NO_CHANGE`, tab A `200`, stale tab B `409 STALE_ENTRY`, reload+correct `200`, 3 revisions stored, old entry `422 ENTRY_LOCKED` | **PASS** | — | `UAT-10-correction-history.png` | None |
+| CP-F1-11 | **UAT-11** | Supanut Watthanasimakorn, CPMS | — | 2026-12-11 22:53 ICT | `v0.5.0-rc1` / `5cddcab` / `sf4618437-00016-zzs` | `UAT11-CP-F1` (1–50 pages), target 10→60(422)→20, pause, 2nd goal (5), archive 2nd, resume 1st | Target 60 `422`; target 20 keeps past achieved (`1/2`); paused POST/PATCH `409 GOAL_NOT_ACTIVE`; double-pause `409 INVALID_STATUS_CHANGE`; resume conflict `409`; archive `200` → resume `200`; archived status/target `409 GOAL_ARCHIVED`; 2 entries intact | **PASS** | — | `UAT-11-goal-changes-archive.png` | None |
+| CP-F1-12 | **UAT-12** | Supanut Watthanasimakorn, CPMS | — | 2026-12-11 22:53 ICT | `v0.5.0-rc1` / `5cddcab` / `sf4618437-00016-zzs` | `UAT12-CP-F1` (1–50 pages), target 10→15, entries T−5..T−3=10, T−2=4, T−1=10, T=12 | Streaks: initial `0/0`, after 5 days `1/3`, after T=12 `2/3`, after target→15 `0/3`, `history.days` has 6 rows | **PASS** | — | API & UI check | None |
+| CP-F1-13 | **UAT-13** | Supanut Watthanasimakorn, CPMS | — | 2026-12-11 22:53 ICT | `v0.5.0-rc1` / `5cddcab` / `sf4618437-00016-zzs` | `UAT13-CP-F1` (0–50 pages), target 10, T−4=10, T−3=5→10, T−1=20, T=10 (no T−2); `period=day` | Month before correction: `3/5` days (`60%`), total `45`; after T−3 correction: `4/5` days (`80%`), total `50`; `period=day`→`422 VALIDATION_ERROR` | **PASS** | — | `UAT-13-summary.png` | None |
+| CP-F1-14 | **UAT-14** | Supanut Watthanasimakorn, CPMS | — | 2026-12-11 22:53 ICT | `v0.5.0-rc1` / `5cddcab` / `sf4618437-00016-zzs` | `UAT14-CP-F1` (1–50 pages), times 20:00, 07:30, dup 07:30, 06:15 (tomorrow), 4th 21:00, 24:00 | Add `20:00`/`07:30`→`201`, dup→`409`, `06:15`→`201`, 4th→`422`, `24:00`→`422`, delete `20:00`→`204`; paused goal absent from Today's schedule (`false`); resumed goal back in Today's schedule (`true`) | **PASS** | — | API & UI check | None |
+| CP-F1-15 | **UAT-15** | Supanut Watthanasimakorn, CPMS | — | 2026-12-11 22:54 ICT | `v0.5.0-rc1` / `5cddcab` / `sf4618437-00016-zzs` | `UAT15-CP-F1`, 9 new endpoints + `/api/summaries?period=week` + `/api/reminders/today` across P2, MGR, anon | P2: 9× `404` + no leak in summaries/reminders; MGR: 11× `403`; anonymous: 11× `401` | **PASS** | — | API check | None |
+| CP-F1-01 | **UAT-01** | Supanut Watthanasimakorn, CPMS | — | 2026-12-11 22:54 ICT | `v0.5.0-rc1` / `5cddcab` / `sf4618437-00016-zzs` | `UAT01-CP-F1` (1–120 min), target 30, T=45, T−1=20 (`UAT note`) | T=`150%` (`achieved=true`), T−1=`66.6%` (`achieved=false`), `achievedCount=1/2` | **PASS** | — | API check | None |
+| CP-F1-02 | **UAT-02** | Supanut Watthanasimakorn, CPMS | — | 2026-12-11 22:54 ICT | `v0.5.0-rc1` / `5cddcab` / `sf4618437-00016-zzs` | `UAT02-CP-F1` (5–50 pages), target 10, values 4, 51, 5, 50, 10; dates T, T−1, T−6, T−7, T+1 | 4/51→`422`, 5/50/10(T−6)→`201`, T−7→`422 DATE_TOO_OLD`, T+1→`422 DATE_IN_FUTURE`, exactly 3 entries stored | **PASS** | — | API check | None |
+| CP-F1-04 | **UAT-04** | Supanut Watthanasimakorn, CPMS | — | 2026-12-11 22:54 ICT | `v0.5.0-rc1` / `5cddcab` / `sf4618437-00016-zzs` | `UAT04-CP-F1` (1–20 glasses), P1 target 8, T=6; cross-access by P2, MGR, anon | P2 get/postEntry→`404`, postTemplate→`403`; MGR getGoals/postGoal→`403`; anon getGoals→`401` | **PASS** | — | API check | None |
+| CP-F1-05 | **UAT-05** | Supanut Watthanasimakorn, CPMS | — | 2026-12-11 22:54 ICT | `v0.5.0-rc1` / `5cddcab` / `sf4618437-00016-zzs` | `UAT05-CP-F1` (100–20000 steps), target 8000, T=6000, dup T=9000, logout, 2nd session T−2=8000 | First T→`201`, duplicate T→`409`, `/api/auth/me` after sign-out→`401`, 2nd session T−2→`201`, 2 entries persisted across sessions | **PASS** | — | API check | None |
+| — | UAT-03, 06, 07, 08, 09, 16 | — | — | — | — | Optional ("If time allows") | Not run | **not run** | — | — | — |
 
 A case that was not run is recorded as not run, never as PASS. Report every failure as an Issue, one finding per Issue (see `handoff-final.md` §6). Never paste passwords, cookies or tokens.
 
@@ -391,4 +404,14 @@ A case that was not run is recorded as not run, never as PASS. Report every fail
 
 | Version (tag / commit / revision) | Decision (accepted / accepted with limitations / not accepted) | Reason and limitations | Names | Date/time (Bangkok) |
 |---|---|---|---|---|
-| | | | | |
+| `v0.5.0-rc1` / `5cddcab0a1cad3701b2f4db11d70e36b8ea662c1` / `sf4618437-00016-zzs` | **accepted** | All 10 Required Final UAT cases (**UAT-10..UAT-15** and **UAT-01, UAT-02, UAT-04, UAT-05**) passed (**10/10 PASS**) with zero defects found. Optional cases UAT-03, 06, 07, 08, 09, 16 were not run. | Supanut Watthanasimakorn (CPMS Team) | 2026-12-11 22:54 ICT |
+
+### 4.1 Product Team notes on run CP-F1 (not part of the partner's record)
+
+- **Earlier attempt not recorded as a row.** The partner's record says the first attempt at 22:33 ICT got `503 not_ready` (a database pause, in the record's words) and that the run started after the database resumed. The rules above ask for a BLOCKED row for such an attempt; the record has none. No product behaviour was tested in that attempt.
+- **How results were observed.** All 10 rows were run in about two minutes. Most actual results are recorded as API status codes and values (the Console helper in §0 and the API views); rows CP-F1-12 and CP-F1-14 say "API & UI check". UI-only expectations (for example the Edited badge, disabled buttons, browser messages) are therefore not recorded row by row.
+- **Screenshots.** The record names three screenshots (`UAT-10-correction-history.png`, `UAT-11-goal-changes-archive.png`, `UAT-13-summary.png`). They were requested from the partner team on 2026-12-12 and are not in the repository yet.
+- **Timing.** The record arrived after the proposed deadline in `handoff-final.md` (11 December 20:00 ICT); no later step depended on it.
+- **Check by the Product Team.** Every observed value was compared with the expected results of §1 (for example UAT-12 streaks 0/0 → 1/3 → 2/3 → 0/3 with 6 history days; UAT-13 month 3/5 days 60 % total 45, then 4/5 days 80 % total 50; UAT-15 9 × 404, 11 × 403, 11 × 401): all match.
+- **Findings.** None, so there is nothing to triage (`docs/labs/lab-06/triage.md` rules); no `[UAT-Final]` Issue was opened.
+- **Final version.** Product code is unchanged from `v0.5.0-rc1` to the code freeze `1f76755` (`docs/evidence/final/diff-rc-final.txt`). The partner team is asked to re-run UAT-01, UAT-11 and UAT-15 on `v1.0.0`; that run will be added here with a new tag.
