@@ -1,0 +1,61 @@
+# Diff report v0.5.0-rc1 → code freeze X (FINAL_PLAN S4.2) — Issue #135
+# From: tag v0.5.0-rc1 = 5cddcab (submitted Deliverable 2 version, live revision sf4618437-00016-zzs)
+# To:   X = 1f76755 (staging/sprint-3 after PR #142)
+# Date: 2026-12-12 ICT
+
+## 1. Product code (decides the partner re-test, plan C-6)
+$ git diff --stat v0.5.0-rc1 1f76755 -- server/src client/src server/prisma
+(no output: no change)
+
+Wider check, everything that goes into the container image or the deployment:
+$ git diff --stat v0.5.0-rc1 1f76755 -- server/src client/src server/prisma server/package.json server/package-lock.json client/package.json client/package-lock.json Dockerfile docker-compose.yml deploy .github
+(no output: no change)
+
+Client bundle built at X (regression-1f76755.txt, step 6): assets/index-BwFcV554.js — the same file name (content hash) as the bundle served by live v0.5.0-rc1 on 2026-12-12.
+
+## 2. All changed files
+$ git diff --stat v0.5.0-rc1 1f76755
+ CONTRIBUTING.md                             |   2 +-
+ README.md                                   |  47 ++-
+ docs/evidence/CC-05/mutation-check.txt      |  45 +++
+ docs/evidence/CC-05/test-64-65-run.txt      |  11 +
+ docs/evidence/CC-05/test-66-run.txt         |  78 +++++
+ docs/evidence/lab-07/99/rollback-server.txt |  19 ++
+ docs/evidence/lab-07/live/PD_RESULTS.md     |  30 ++
+ docs/features.md                            |   7 +-
+ docs/labs/lab-05/deployment.md              |   6 +-
+ docs/project-brief.md                       |  23 +-
+ docs/sprints/plan.md                        |  18 +-
+ docs/sprints/sprint-1/dod.md                |   7 +-
+ docs/sprints/sprint-3/CC-05-hardening.md    |  31 +-
+ docs/sprints/sprint-3/remaining-work.md     |  36 ++-
+ docs/srs.md                                 |  15 +-
+ docs/system-sds.md                          |  35 +-
+ docs/traceability.md                        |   6 +-
+ docs/uat/dry-run-final.md                   |  73 +++++
+ docs/uat/handoff-final.md                   |  76 +++++
+ docs/uat/uat-cases-final.md                 | 394 ++++++++++++++++++++++
+ e2e/layout-new-screens.spec.ts              | 278 ++++++++++++++++
+ package-lock.json                           |  19 --
+ server/tests/cc-05-access-errors.test.ts    | 484 ++++++++++++++++++++++++++++
+ 23 files changed, 1641 insertions(+), 99 deletions(-)
+
+Kinds of change: documents (README, SRS, SDS, features, brief, DoD, plan, contracts, remaining work, traceability, UAT cases / hand-over / dry run), evidence files, two new test files (server/tests/cc-05-access-errors.test.ts = TEST-64/65, e2e/layout-new-screens.spec.ts = TEST-66) and the root package-lock.json.
+
+Root package-lock.json: only the unused `@prisma/client` entry is removed (D2-7, PR #138). The root package holds Playwright and the scripts; the image copies only server/ and client/ package files (Dockerfile), so the runtime is not affected.
+$ git diff v0.5.0-rc1 1f76755 -- package-lock.json | grep -c "^-[^-]"
+19
+$ git diff v0.5.0-rc1 1f76755 -- package-lock.json | grep -c "^+[^+]"
+0
+
+## 3. Merges since v0.5.0-rc1
+$ git log --oneline --first-parent v0.5.0-rc1..1f76755
+1f76755 Merge pull request #142 from SANOP19/docs/137-final-baseline
+6750c1c Merge pull request #141 from SANOP19/test/133-layout-new-screens
+b7b5b03 Merge pull request #140 from SANOP19/docs/134-uat-cases-final
+a880f65 Merge pull request #139 from SANOP19/test/132-access-error-matrix
+05bbb36 Merge pull request #138 from SANOP19/docs/131-cc05-final
+087982e Merge pull request #130 from SANOP19/docs/117-remaining-dates
+
+## 4. Decision
+No product code changed between v0.5.0-rc1 and X. The partner's results on v0.5.0-rc1 (CPMS, 10/10 required cases PASS, accepted 2026-12-11 22:54) therefore apply to the same product code. Because the handout asks for results on the final version, CPMS is asked to re-run UAT-01, UAT-11 and UAT-15 on v1.0.0 (FINAL_PLAN S5.6, hand-over §5).
