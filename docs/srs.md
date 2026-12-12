@@ -8,6 +8,7 @@
 | 0.3 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Lab 7 approved change (CR #99): entry correction with revision history — §3.2 note, §3.3 exclusion narrowed, FR-15, FR-16, BR-13 added, NFR-10 extended to corrections, D-03 revised |
 | 0.4 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Sprint 2 contracts (D2-PR-1, Issue #109): §2 participant responsibilities, §3.2a Sprint 2 scope, FR-10..FR-13 made precise, BR-10 and BR-11 final, BR-14 and BR-15 added, NFR-09 extended, decisions D-13 and D-14 |
 | 0.5 | 2026-11-29 | Nara Kosiyaporn | Nitithorn Ketkaew | Sprint 3 contracts (D2-PR-2, Issue #110): §3.2b Sprint 3 scope, FR-14 made precise, BR-12 verification, BR-16 added, decision D-15 |
+| 0.6 | 2026-12-06 | Nara Kosiyaporn | Nitithorn Ketkaew | Final baseline (Issue #137): FR-04 and D-06 specify `minValue ≥ 0` (Lab 6 #86); Q-01..Q-03 closed as not asked (team decisions D-05, D-08, D-15 used) |
 
 **Team:** Nitithorn Ketkaew (67070505203) · Nara Kosiyaporn (67070505218)  
 **Source:** decisions agreed in `docs/project-brief.md` (P0, PR #2).
@@ -89,7 +90,7 @@ Reminder schedule placeholders (F-09) — FR-14, BR-12, BR-16 — and the harden
 | **FR-01** | A seeded user provides valid email and password credentials, and the system issues an authenticated server-side session stored in an HttpOnly cookie. | User | 1 | Integration test `TEST-01` |
 | **FR-02** | An authenticated user requests logout; the system destroys the session record in the database and clears the session cookie. | User | 1 | API test `TEST-05` |
 | **FR-03** | An authenticated user queries current identity; the system returns their unique ID, display name, and authorized role (`PARTICIPANT` or `PROGRAM_MANAGER`). | User | 1 | API test `TEST-03` |
-| **FR-04** | A program manager creates a new activity template specifying name, unit, minValue, and maxValue (`minValue < maxValue`), initialized in `DRAFT` status. | Program Manager | 1 | API test `TEST-07` |
+| **FR-04** | A program manager creates a new activity template specifying name, unit, minValue, and maxValue (`minValue ≥ 0` and `minValue < maxValue`), initialized in `DRAFT` status. | Program Manager | 1 | API test `TEST-07`, `TEST-L6-86` |
 | **FR-05** | A program manager publishes an existing draft template they own; status changes from `DRAFT` to `PUBLISHED` making it selectable by participants. | Program Manager | 1 | API test `TEST-10` |
 | **FR-06** | A participant retrieves the catalog of all published templates; a program manager retrieves all templates they created across draft and published statuses. | Participant / Program Manager | 1 | API test `TEST-11` |
 | **FR-07** | A participant selects a published template and establishes a habit goal with a personal `dailyTarget` bounded by the template's `[minValue, maxValue]`. | Participant | 1 | Integration test `TEST-12` |
@@ -168,10 +169,10 @@ Reminder schedule placeholders (F-09) — FR-14, BR-12, BR-16 — and the harden
 | D-02 | Roles `PARTICIPANT` and `PROGRAM_MANAGER`; one role per account; seeded accounts only | Matches the Theme 8 brief; one role per account makes backend checks simple and testable | Agreed in PR #2 |
 | D-03 | One entry per goal per calendar day; no accumulation; correction of value/note inside the logging window with a revision history (BR-13); no deletion. *(Until v0.3: "…no editing in Sprint 1".)* | The brief asks us to choose one-entry-per-day or accumulation; one entry is easier to verify and gives a clear duplicate rule enforceable by a database constraint. Revised because mistyped values left progress permanently wrong; correction keeps one entry per day (the date cannot change) and an audit trail | Agreed in PR #2; revised by CR #99 (Lab 7, team-approved per the instructor's announcement) |
 | D-04 | "Today" is decided by server time in Asia/Bangkok | The client clock can be wrong or manipulated; one fixed zone follows assumption A-01 | Agreed in PR #2 |
-| D-05 | Entries allowed for today and up to 6 days before (7 days including today) | Lets participants catch up on a missed week without allowing old history to be rewritten; gives clear boundary tests (6 days accepted, 7 rejected) | Agreed in PR #2; confirm with TA (Q-01) |
-| D-06 | Template fields name, unit, minValue, maxValue with minValue < maxValue; `DRAFT` → `PUBLISHED`; published templates cannot change in Sprint 1 | A valid range makes entries comparable; freezing published templates keeps existing goals and entries meaningful | Agreed in PR #2 |
+| D-05 | Entries allowed for today and up to 6 days before (7 days including today) | Lets participants catch up on a missed week without allowing old history to be rewritten; gives clear boundary tests (6 days accepted, 7 rejected) | Agreed in PR #2; team decision used (Q-01 not asked) |
+| D-06 | Template fields name, unit, minValue, maxValue with `minValue ≥ 0` and `minValue < maxValue`; `DRAFT` → `PUBLISHED`; published templates cannot change in Sprint 1 | A valid non-negative range makes entries comparable and ensures a positive daily target is always possible; freezing published templates keeps existing goals and entries meaningful | Agreed in PR #2; `minValue ≥ 0` refined in Lab 6 (#86, F-02 v1.2) |
 | D-07 | A goal uses one published template, has a dailyTarget inside the range, and a participant has at most one active goal per template | A target outside the valid range could never be met; one active goal per template avoids ambiguous progress | Agreed in PR #2 |
-| D-08 | percent = value ÷ dailyTarget × 100 (not capped); achieved when value ≥ dailyTarget | Simple, explainable and testable; not capping shows when a participant exceeded the target | Agreed in PR #2; confirm with TA (Q-02) |
+| D-08 | percent = value ÷ dailyTarget × 100 (not capped); achieved when value ≥ dailyTarget | Simple, explainable and testable; not capping shows when a participant exceeded the target | Agreed in PR #2; team decision used (Q-02 not asked) |
 | D-09 | Program managers cannot read individual goals, entries or progress | The Theme 8 brief says managers do not automatically gain access to private records; no consent design is in scope | Agreed in PR #2 |
 | D-10 | Status codes: 401 not signed in, 403 wrong role, 404 another participant's record, 422 validation, 409 conflict | Consistent, testable error behaviour; 404 for other users' records does not reveal that the record exists | Agreed in PR #2 |
 | D-11 | Server-side sessions in the database: random token in an HttpOnly cookie, only its hash stored, fixed expiry, logout deletes the session | Logout takes effect immediately and can be tested; JavaScript cannot read the cookie; a stolen database does not reveal usable tokens | Agreed in PR #2 |
@@ -183,8 +184,8 @@ Reminder schedule placeholders (F-09) — FR-14, BR-12, BR-16 — and the harden
 ### 6.2 Questions and resolution
 | ID | Question | Raised | Resolution | Status |
 |---|---|---|---|---|
-| Q-01 | Is a 7-day back-dating window (D-05) acceptable for the Sprint 1 date rule? | P0 | Ask the instructor/TA; record the answer here | Open |
-| Q-02 | Is an uncapped percentage (D-08) acceptable, or should progress be capped at 100%? | P0 | Ask the instructor/TA; record the answer here | Open |
-| Q-03 | Is Sprint 3 (reminder placeholders plus hardening) enough scope, or should another feature be added? | P0 | Ask the instructor/TA during the sprint plan (P4d) | Open |
+| Q-01 | Is a 7-day back-dating window (D-05) acceptable for the Sprint 1 date rule? | P0 | Not asked; team decision D-05 used (not confirmed by TA) | Closed (not asked; team decision used) |
+| Q-02 | Is an uncapped percentage (D-08) acceptable, or should progress be capped at 100%? | P0 | Not asked; team decision D-08 used (not confirmed by TA) | Closed (not asked; team decision used) |
+| Q-03 | Is Sprint 3 (reminder placeholders plus hardening) enough scope, or should another feature be added? | P0 | Not asked; team decision D-15 used (not confirmed by TA) | Closed (not asked; team decision used) |
 | Q-04 | Are entry values whole numbers or decimals, and how many decimal places? | P3a | Floating-point (decimal) numbers are supported (e.g. 1.5 hours, 3.25 km), stored as Float in PostgreSQL / Prisma, validated as finite numbers without arbitrary digit restriction. Decided in F-04 contract. | Resolved: decimals supported |
 | Q-05 | Should a program manager see anonymous, aggregated usage of their templates? | P3a | Not in the stakeholder brief; excluded by D-09 to avoid an unverified privacy design | Resolved: excluded |

@@ -14,7 +14,7 @@
 6. Open a reviewed release PR `staging/sprint-N` -> `main`, then tag the release.
 
 ## Commit prefixes
-`docs(contract):` spec/AC/STS · `test(red):` failing test that expresses the intended behaviour · `feat(F-xx):` implementation · `fix:` defect · `docs:` other documents · `chore:` tooling
+`docs(contract):` spec/AC/STS · `test(red):` failing test that expresses the intended behaviour · `test(cc-05):` hardening test for behaviour that already exists, so it passes on the first run (CC-05 §6) · `feat(F-xx):` implementation · `fix:` defect · `docs:` other documents · `chore:` tooling
 
 ## Reviews
 A review must state a specific check, question, finding or reason for approval. The reviewer runs the tests.

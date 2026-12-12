@@ -1,13 +1,14 @@
 # Project Brief — Habit and Activity Tracking System (Theme 8)
 
-**Status:** Draft for team review (Part P0, Issue #1). Decisions marked *proposed* are not final until both members agree in the PR review.
-**Scope of this brief:** Project Deliverable 1 — engineering baseline for the whole product and the Sprint 1 increment.
+**Status:** Baseline agreed in PR #2 and maintained across Sprints 1–3; superseded as the active specification by `docs/srs.md` and `docs/system-sds.md` (updated for Final Delivery in Issue #137).
+**Scope of this brief:** Initial engineering baseline for the product (Deliverable 1 starting point).
 **Team:** Nitithorn Ketkaew (67070505203, @SANOP19) · Nara Kosiyaporn (67070505218, @narakosi-dev)
 
 | Version | Date | Author | Reviewer | Change |
 |---|---|---|---|---|
 | 0.1 | 2026-11-14 | Nitithorn Ketkaew | Nara Kosiyaporn | Project brief (P0, PR #2) |
 | 0.2 | 2026-11-29 | Nitithorn Ketkaew | Nara Kosiyaporn | Lab 7 approved change (CR #99): D-03 revised (entry correction with revision history); AC-34..AC-39 added to §9 |
+| 0.3 | 2026-12-06 | Nara Kosiyaporn | Nitithorn Ketkaew | Final baseline (Issue #137): status line updated; D-01..D-09 status set to `agreed (PR #2)` |
 
 This brief is the shared starting point. The formal documents (`docs/srs.md`, `docs/features.md`, `docs/traceability.md`, `docs/system-sds.md`, `docs/sprints/`) are written from it in parts P3–P5. When a formal document changes a decision, update this brief in the same PR.
 
@@ -30,15 +31,15 @@ This brief is the shared starting point. The formal documents (`docs/srs.md`, `d
 
 | ID | Topic | Decision | Status |
 |---|---|---|---|
-| D-01 | Context | Study and exercise habit programme for university students | proposed |
-| D-02 | Roles | `PARTICIPANT`, `PROGRAM_MANAGER`; one role per account; seeded accounts only | proposed |
-| D-03 | Duplicate entries | One entry per goal per calendar day (no accumulation). Editing an entry is not in Sprint 1. *Revised (v0.2, CR #99, Lab 7): value/note can be corrected inside the logging window with a revision history (BR-13); no deletion; the date never changes* | agreed; revised by CR #99 |
-| D-04 | Calendar day | "Today" is decided by server time in Asia/Bangkok | proposed |
-| D-05 | Back-dating | An entry may be recorded for today or up to 6 days before today (7 days including today) | proposed |
-| D-06 | Template | Fields: name, unit, minValue, maxValue (minValue < maxValue). Status `DRAFT` → `PUBLISHED`. A published template cannot be changed in Sprint 1 | proposed |
-| D-07 | Goal | A goal links one participant to one published template with a dailyTarget inside [minValue, maxValue]. At most one active goal per participant per template | proposed |
-| D-08 | Progress | percent = value ÷ dailyTarget × 100 (not capped); `achieved` is true when value ≥ dailyTarget | proposed |
-| D-09 | Privacy | Program managers cannot read individual goals, entries or progress | proposed |
+| D-01 | Context | Study and exercise habit programme for university students | agreed (PR #2) |
+| D-02 | Roles | `PARTICIPANT`, `PROGRAM_MANAGER`; one role per account; seeded accounts only | agreed (PR #2) |
+| D-03 | Duplicate entries | One entry per goal per calendar day (no accumulation). Editing an entry is not in Sprint 1. *Revised (v0.2, CR #99, Lab 7): value/note can be corrected inside the logging window with a revision history (BR-13); no deletion; the date never changes* | agreed (PR #2); revised by CR #99 |
+| D-04 | Calendar day | "Today" is decided by server time in Asia/Bangkok | agreed (PR #2) |
+| D-05 | Back-dating | An entry may be recorded for today or up to 6 days before today (7 days including today) | agreed (PR #2) |
+| D-06 | Template | Fields: name, unit, minValue, maxValue (minValue < maxValue). Status `DRAFT` → `PUBLISHED`. A published template cannot be changed in Sprint 1 | agreed (PR #2) |
+| D-07 | Goal | A goal links one participant to one published template with a dailyTarget inside [minValue, maxValue]. At most one active goal per participant per template | agreed (PR #2) |
+| D-08 | Progress | percent = value ÷ dailyTarget × 100 (not capped); `achieved` is true when value ≥ dailyTarget | agreed (PR #2) |
+| D-09 | Privacy | Program managers cannot read individual goals, entries or progress | agreed (PR #2) |
 | D-10 | Error codes | Not signed in → 401. Wrong role → 403. Record that belongs to another participant → 404 (do not reveal that it exists). Validation failure → 422. Conflict with existing data → 409 | proposed |
 | D-11 | Session | Server-side sessions stored in the database: random token in an HttpOnly cookie, only its hash stored, fixed expiry; logout deletes the session row | **agreed** |
 | D-12 | Stack | Same stack as TokTickIT (section 3) | **agreed** |
