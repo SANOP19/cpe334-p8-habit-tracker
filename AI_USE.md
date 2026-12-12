@@ -113,15 +113,18 @@ Lab 6 limits on AI (in addition to the list below):
 |---|---|---|---|---|
 | Plan | Final Delivery plan from the handout (`FINAL_PLAN`, not in Git); Issues #131–#137 created with `gh` at Nitithorn's instruction | Claude Code | Nitithorn | Nara |
 | #138 (FD-PR-0, #131) | CC-05 v1.1, remaining-work v1.4, D2-6 / D2-7 fixes | Claude Code | Nitithorn | Nara |
-| #139 (FD-PR-1, #132) | TEST-64 / TEST-65 access and error matrix, local mutation check | Not stated in the PR; Nara states it in the review of the final-results PR | Nara | Nitithorn |
+| #139 (FD-PR-1, #132) | TEST-64 / TEST-65 access and error matrix, local mutation check | Antigravity (Gemini), stated by Nara in the review of #144 | Nara | Nitithorn |
 | #140 (FD-PR-4, #134) | Final UAT cases UAT-10..UAT-16, hand-over, dry run on the live app (operated by Claude Code in Nitithorn's signed-in browser) | Claude Code | Nitithorn | Nara |
 | #141 (FD-PR-2, #133) | TEST-66 layout spec, Windows and Linux image runs, mutation check, evidence | Claude Code | Nitithorn | Nara |
 | #142 (FD-PR-7, #137) | Final baseline of README, SRS 0.6, SDS 1.0, features, brief, Product DoD | Antigravity | Nara | Nitithorn |
-| FD-PR-5 (#135) | Final regression and diff report at the code freeze `1f76755`; traceability 3.0, features 0.10, remaining-work v1.5, register, UAT record from the partner's results | Claude Code | Nitithorn | Nara |
+| #144 (FD-PR-5, #135) | Final regression and diff report at the code freeze `1f76755`; traceability 3.0, features 0.10, remaining-work v1.5, register, UAT record from the partner's results | Claude Code | Nitithorn | Nara |
+| #145 (release `v1.0.0`, #136) | Release PR text, annotated tag at Nitithorn's instruction, check of the deployment log; review and merge by Nara | Claude Code | Nitithorn | Nara |
+| Checks on `v1.0.0` (#135, #136) | First clean clone and Docker Compose run; live checks PD-F-1..8 (Claude Code operated the browser; Nitithorn signed in to every account) | Claude Code | Nitithorn | Nara |
+| FD-PR-6 (#135) | Results on `v1.0.0`: traceability 3.1, features 1.0, remaining-work 1.6, register 1.1, UAT record 1.2, evidence files | Claude Code | Nitithorn | Nara |
 
 Reviews: for #139 and #142 Claude Code ran the checks (tests, README rehearsals from fresh clones, which found the `--prefix` install problem fixed in `32361bb`) and drafted the review text; Nitithorn read and posted it. Reviews by Nara: any assistance is stated by Nara.
 
-The partner team's UAT results (`docs/uat/uat-cases-final.md` §3–§4) were copied unchanged; Claude Code compared every observed value with the expected results, and Nitithorn checked the comparison.
+The partner team's UAT results of run `CP-F1` (`docs/uat/uat-cases-final.md` §3–§4) were copied unchanged; Claude Code compared every observed value with the expected results, and Nitithorn checked the comparison. The results of run `CP-F2` (§3.1) were summarised in English by Claude Code from the partner's Thai record and compared with its images, logs and the live data. The partner team states that it ran `CP-F2` with Playwright controlled by Claude (§4.2).
 
 **Exception to test-first in this phase:** TEST-64, TEST-65 and TEST-66 check behaviour that already existed, so they passed on their first run and have no `test(red)` commit. Instead, local mutation checks (a role guard or a wrapping style removed on purpose, then restored) showed that TEST-64 and TEST-66 can fail (`docs/evidence/CC-05/mutation-check.txt`, `docs/evidence/CC-05/test-66-run.txt`), as planned in CC-05 v1.1 §6; TEST-65 has no separate mutation check.
 
