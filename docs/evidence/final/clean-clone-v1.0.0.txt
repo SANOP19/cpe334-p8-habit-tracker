@@ -1,0 +1,548 @@
+# Clean clone and full run on the released tag (FINAL_PLAN S5.3: PF-9 primary run, full run, PF-14)
+# Version: v1.0.0 = 4832c5186fb51d31acc41c52a282f987c1063805 (git clone --branch v1.0.0 from GitHub into an empty folder; git describe = v1.0.0; git status empty before and after)
+# Date: 2026-12-12 13:06-13:14 ICT. Run by Claude Code on Nitithorn's computer, following README sections 3, 4, 5 and 7
+# Environment: Windows 11 Home 10.0.26300, Node v24, PostgreSQL 18.1, Playwright 1.62.1 (chromium)
+# Database: a new, empty PostgreSQL cluster on port 55432 made for this run, role and two databases from the SQL in README section 3.
+#   server/.env = server/.env.example with only the database user, password and port changed. No local secret was used.
+# Not covered: npm and browser downloads came partly from the computer's cache; the README dev-server step (section 6) was not run by hand.
+
+## Summary (step | command | start | end | exit)
+02-install-root | npm ci | 2026-12-12 13:07:35 | 13:07:46 | 0
+03-install-server | cd server && npm ci | 2026-12-12 13:07:46 | 13:08:05 | 0
+04-install-client | cd client && npm ci | 2026-12-12 13:08:05 | 13:08:18 | 0
+05-playwright | npx playwright install chromium | 2026-12-12 13:08:18 | 13:08:22 | 0
+06-migrate | npm run migrate | 2026-12-12 13:08:22 | 13:08:29 | 0
+07-migrate-test | npm run migrate:test | 2026-12-12 13:08:29 | 13:08:36 | 0
+08-seed | npm run seed | 2026-12-12 13:08:36 | 13:08:40 | 0
+09-server | npm run test:server | 2026-12-12 13:08:40 | 13:10:02 | 0
+10-client | npm run test:client | 2026-12-12 13:10:02 | 13:10:18 | 0
+11-e2e | npm run test:e2e | 2026-12-12 13:10:18 | 13:11:27 | 0
+12-tsc-server | cd server && npx tsc --noEmit | 2026-12-12 13:11:27 | 13:11:36 | 0
+13-tsc-client | cd client && npx tsc --noEmit | 2026-12-12 13:11:36 | 13:11:46 | 0
+14-build | npm run build | 2026-12-12 13:11:46 | 13:12:06 | 0
+15-restart | npm run test:restart | 2026-12-12 13:12:06 | 13:12:14 | 0
+16-status | git status --short | 2026-12-12 13:12:14 | 13:12:14 | 0
+DONE
+
+Totals: server 136, client 52, E2E 29 = 217 passed, 0 failed (same counts as at the code freeze 1f76755). NFR-04 VERIFIED. Bundle index-BwFcV554.js, same name as live.
+
+## PF-14 Docker Compose (README 7.3), same clone
+# .env = .env.example with POSTGRES_PORT=55433 and APP_PORT=3300 (documented overrides; 5432 and 3000 were in use by other programs). Ended with `down -v`; only this run's containers, volume and images were removed.
+# PASS: migrate exit 0 (4 migrations on an empty database, seed), /api/health 200, /api/ready 200, sign-in page loads, sign-in with the example account 200, /api/goals signed out 401.
+
+## Output: 01-provision
+CREATE ROLE
+CREATE DATABASE
+CREATE DATABASE
+
+## Output: 02-install-root
+
+added 4 packages, and audited 5 packages in 8s
+
+1 package is looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+## Output: 03-install-server
+
+> habit-tracker-server@1.0.0 postinstall
+> prisma generate
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to .\node_modules\@prisma\client in 181ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Want to turn off tips and other hints? https://pris.ly/tip-4-nohints
+
+┌─────────────────────────────────────────────────────────┐
+│  Update available 5.22.0 -> 8.0.0-rc.43                 │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+
+added 173 packages, and audited 174 packages in 18s
+
+37 packages are looking for funding
+  run `npm fund` for details
+
+6 vulnerabilities (3 moderate, 1 high, 2 critical)
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+
+## Output: 04-install-client
+npm warn deprecated whatwg-encoding@3.1.1: Use @exodus/bytes instead for a more spec-conformant and faster implementation
+
+added 188 packages, and audited 189 packages in 11s
+
+34 packages are looking for funding
+  run `npm fund` for details
+
+6 vulnerabilities (3 moderate, 1 high, 2 critical)
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+
+## Output: 06-migrate
+
+> habit-tracker@1.0.0 migrate
+> npm --prefix server run migrate
+
+
+> habit-tracker-server@1.0.0 migrate
+> prisma migrate deploy
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "habittracker", schema "public" at "localhost:55432"
+
+4 migrations found in prisma/migrations
+
+Applying migration `20261114000000_init`
+Applying migration `20261129000000_entry_correction`
+Applying migration `20261130000000_goal_events`
+Applying migration `20261130000100_reminders`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261114000000_init/
+    └─ migration.sql
+  └─ 20261129000000_entry_correction/
+    └─ migration.sql
+  └─ 20261130000000_goal_events/
+    └─ migration.sql
+  └─ 20261130000100_reminders/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+
+## Output: 07-migrate-test
+
+> habit-tracker@1.0.0 migrate:test
+> npm --prefix server run migrate:test
+
+
+> habit-tracker-server@1.0.0 migrate:test
+> node -e "require('dotenv').config();require('child_process').execSync('npx prisma migrate deploy',{stdio:'inherit',env:{...process.env,DATABASE_URL:process.env.DATABASE_URL_TEST}})"
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "habittracker_test", schema "public" at "localhost:55432"
+
+4 migrations found in prisma/migrations
+
+Applying migration `20261114000000_init`
+Applying migration `20261129000000_entry_correction`
+Applying migration `20261130000000_goal_events`
+Applying migration `20261130000100_reminders`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261114000000_init/
+    └─ migration.sql
+  └─ 20261129000000_entry_correction/
+    └─ migration.sql
+  └─ 20261130000000_goal_events/
+    └─ migration.sql
+  └─ 20261130000100_reminders/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+
+## Output: 08-seed
+
+> habit-tracker@1.0.0 seed
+> npm run seed --prefix server
+
+
+> habit-tracker-server@1.0.0 seed
+> tsx prisma/seed.ts
+
+Seeding Habit Tracker database...
+Habit Tracker seeding completed successfully.
+
+## Output: 09-server
+
+> habit-tracker@1.0.0 test:server
+> npm test --prefix server
+
+
+> habit-tracker-server@1.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 <empty folder>/cc/server
+
+ ✓ tests/goal-lifecycle.test.ts (13 tests) 6066ms
+   ✓ F-06 goal revision, pause and archive > TEST-40 (AC-40): a target change applies from today; earlier days keep their target; the last change of a day counts 1315ms
+   ✓ F-06 goal revision, pause and archive > TEST-41a (AC-41): invalid new targets are rejected and change nothing; minValue and maxValue are accepted 601ms
+   ✓ F-06 goal revision, pause and archive > TEST-41b (AC-41): the same target is accepted without a new event 396ms
+   ✓ F-06 goal revision, pause and archive > TEST-42a (AC-42): allowed status changes return the new status and store the matching event 560ms
+   ✓ F-06 goal revision, pause and archive > TEST-42b (AC-42): refused status and target changes answer 409/422 and change nothing 490ms
+   ✓ F-06 goal revision, pause and archive > TEST-43 (AC-43): while a goal is paused a new goal may be created; resuming the old one is refused; simultaneous resumes leave one ACTIVE goal 552ms
+   ✓ F-06 goal revision, pause and archive > TEST-44 (AC-44): no new entry on a paused or an archived goal; reading stays allowed; Resume allows entries again 342ms
+   ✓ F-06 goal revision, pause and archive > TEST-45a (AC-45): a correction on a paused or archived goal is refused and nothing changes 335ms
+   ✓ F-06 goal revision, pause and archive > TEST-45b (AC-45): correcting a day before a target change uses the target of that day 315ms
+   ✓ F-06 goal revision, pause and archive > TEST-46 (AC-46): both goal routes answer 401, 403 and 404 and change nothing 305ms
+   ✓ F-06 goal revision, pause and archive > TEST-47c (AC-47): two simultaneous first changes of a goal without events store exactly one CREATED event 400ms
+ ✓ tests/entry-correction.test.ts (10 tests) 3561ms
+   ✓ Lab 7 CR #99 — entry correction with revision history (F-04 v1.2) > TEST-34a (AC-34): the owner corrects value and note with a reason; a revision is stored and readable 643ms
+   ✓ Lab 7 CR #99 — entry correction with revision history (F-04 v1.2) > TEST-36 (AC-36): invalid corrections are rejected with 422 and change nothing 851ms
+   ✓ Lab 7 CR #99 — entry correction with revision history (F-04 v1.2) > TEST-37 (AC-37): both routes reject other users, managers and unknown entries without changes 482ms
+   ✓ Lab 7 CR #99 — entry correction with revision history (F-04 v1.2) > TEST-38c (AC-38, NFR-10): of two simultaneous corrections of the same version exactly one wins (5 rounds) 316ms
+ ✓ tests/cc-05-access-errors.test.ts (2 tests) 3219ms
+   ✓ CC-05 Hardening (AC-64, AC-65) > TEST-64 (AC-64): every registered endpoint is in the matrix and enforces 401, 403 and 404 without mutating data 2330ms
+   ✓ CC-05 Hardening (AC-64, AC-65) > TEST-65 (AC-65): every error code added since Sprint 1 returns the shared error body with no stack, SQL or file path 886ms
+ ✓ tests/reminders.test.ts (6 tests) 3548ms
+   ✓ F-09 reminder schedule placeholders > TEST-58 (AC-58): reminders are added to ACTIVE and PAUSED goals and listed by time with days in canonical order 797ms
+   ✓ F-09 reminder schedule placeholders > TEST-59 (AC-59): invalid times and days give 422 with the field in details and store nothing; 00:00 and 23:59 are accepted 582ms
+   ✓ F-09 reminder schedule placeholders > TEST-60 (AC-60): limit of 3, one reminder per time, archived goals refused, simultaneous adds never exceed 3 1130ms
+   ✓ F-09 reminder schedule placeholders > TEST-61 (AC-61): the owner deletes a reminder; unknown or other-goal reminders give 404; archived goals give 409 382ms
+   ✓ F-09 reminder schedule placeholders > TEST-62 (AC-62): today's schedule has only ACTIVE goals' reminders for the Bangkok weekday, switching at 17:00 UTC; nothing is sent 346ms
+   ✓ F-09 reminder schedule placeholders > TEST-63 (AC-63): the four routes give 401 without a session, 403 to managers, 404 for others' goals and ids above INT4; nothing changes 308ms
+ ✓ tests/logging.test.ts (14 tests) 5099ms
+   ✓ F-04 Daily activity logging > TEST-17 (AC-17): participant records daily activity for own goal and reads it back 883ms
+   ✓ F-04 Daily activity logging > TEST-18a (AC-18): boundary values value = min and value = max are accepted 397ms
+   ✓ F-04 Daily activity logging > TEST-19b (NFR-09): midnight crossing proves Asia/Bangkok is used instead of UTC 301ms
+   ✓ F-04 Daily activity logging > TEST-20 (AC-20): 6 days ago is accepted; 7 days ago is rejected with 422 DATE_TOO_OLD 343ms
+   ✓ F-04 Daily activity logging > TEST-21 (AC-21): second entry for same goal and day returns 409 DUPLICATE_ENTRY 356ms
+   ✓ F-04 Daily activity logging > TEST-22 (AC-22 / NFR-10): two simultaneous submissions store exactly one row and return 409 for the second 504ms
+   ✓ F-04 Daily activity logging > TEST-28 (AC-28): activity entries persist across database reconnect / restart 464ms
+ ✓ tests/templates.test.ts (12 tests) 3030ms
+   ✓ F-02 Activity Template Management > TEST-07 (AC-07): program manager creates a draft template with valid fields (201 Created) 498ms
+   ✓ F-02 Activity Template Management > TEST-08 (AC-08): minValue >= maxValue is rejected with 422 INVALID_RANGE 307ms
+   ✓ F-02 Activity Template Management > TEST-L6-86 (AC-08, F-02 v1.2): a negative minValue is rejected with 422 INVALID_RANGE and no row is created 323ms
+stderr | tests/progress.test.ts > F-05 progress API and privacy > TEST-29 (AC-29): every kind of error has the same safe body
+Internal Server Error: Error: Simulated unhandled database failure
+    at <empty folder>/cc\server\src\app.ts:67:11
+    at Layer.handle [as handle_request] (<empty folder>/cc\server\node_modules\express\lib\router\layer.js:95:5)
+    at next (<empty folder>/cc\server\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (<empty folder>/cc\server\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (<empty folder>/cc\server\node_modules\express\lib\router\layer.js:95:5)
+    at <empty folder>/cc\server\node_modules\express\lib\router\index.js:284:15
+    at router.process_params (<empty folder>/cc\server\node_modules\express\lib\router\index.js:346:12)
+    at next (<empty folder>/cc\server\node_modules\express\lib\router\index.js:280:10)
+    at jsonParser (<empty folder>/cc\server\node_modules\body-parser\lib\types\json.js:117:7)
+    at Layer.handle [as handle_request] (<empty folder>/cc\server\node_modules\express\lib\router\layer.js:95:5)
+
+ ✓ tests/progress.test.ts (12 tests) 2046ms
+   ✓ F-05 progress API and privacy > TEST-24b (AC-24): progress endpoint returns per-day percentages and counts for the owner 671ms
+   ✓ F-05 progress API and privacy > TEST-25 (AC-25): a participant reads their own progress but gets 404 for another participant's goal, entries and progress 313ms
+ ✓ tests/history.test.ts (5 tests) 3939ms
+   ✓ F-07 goal history and streak > TEST-48 (AC-48): returns events newest first, days newest first with day target, and works for ARCHIVED goals 1289ms
+   ✓ F-07 goal history and streak > TEST-49 (AC-49): computes streak for cases a, b and c 789ms
+   ✓ F-07 goal history and streak > TEST-50 (AC-50): skips paused days (d), respects later revisions (e), and reflects entry corrections (h) 1061ms
+   ✓ F-07 goal history and streak > TEST-51 (AC-51): switches asOf and today at 17:00 UTC (Asia/Bangkok midnight) 383ms
+   ✓ F-07 goal history and streak > TEST-52 (AC-52): enforces 401, 403, 404 and leaks no data 414ms
+ ✓ tests/summaries.test.ts (6 tests) 2600ms
+   ✓ F-08 weekly and monthly summaries > TEST-53 (AC-53): the week of today gives the worked-example counts per goal and overall 971ms
+   ✓ F-08 weekly and monthly summaries > TEST-54a (AC-54): a period before every goal is empty; a period after today has zeros and null rates 338ms
+   ✓ F-08 weekly and monthly summaries > TEST-54b (AC-54): the month of today covers 1-30 November with the same counts 421ms
+   ✓ F-08 weekly and monthly summaries > TEST-57 (AC-57): only the caller's own data counts; manager 403; no session 401 363ms
+ ✓ tests/goals.test.ts (10 tests) 3082ms
+   ✓ F-03 Goal setting > TEST-12 (AC-12): participant creates an ACTIVE goal owned by the caller, even if the body names another user 711ms
+   ✓ F-03 Goal setting > TEST-13a (AC-13): targets equal to min and max are accepted; below, above and negative are rejected 325ms
+   ✓ F-03 Goal setting > TEST-13b (AC-13): a target of 0 is rejected even when the range starts at 0; 0.1 is accepted 314ms
+   ✓ F-03 Goal setting > TEST-13c (AC-13): non-number target or invalid templateId is a 422 VALIDATION_ERROR 388ms
+   ✓ F-03 Goal setting > TEST-14 (AC-14): draft or unknown template is rejected with TEMPLATE_NOT_PUBLISHED 386ms
+   ✓ F-03 Goal setting > TEST-15a (AC-15): a second active goal on the same template is 409; other templates and other participants are fine 472ms
+stdout | tests/auth.test.ts > F-01 Authentication and session > TEST-06 (AC-06): seeded passwords are stored as bcrypt hashes and the seed password signs in
+Seeding Habit Tracker database...
+
+stdout | tests/auth.test.ts > F-01 Authentication and session > TEST-06 (AC-06): seeded passwords are stored as bcrypt hashes and the seed password signs in
+Habit Tracker seeding completed successfully.
+
+ ✓ tests/auth.test.ts (10 tests) 2644ms
+   ✓ F-01 Authentication and session > TEST-05 (AC-05): signing out one session does not end another session of the same user 431ms
+   ✓ F-01 Authentication and session > TEST-06 (AC-06): seeded passwords are stored as bcrypt hashes and the seed password signs in 954ms
+ ✓ tests/db-constraints.test.ts (3 tests) 1537ms
+   ✓ P1 Database Schema Constraints against Real PostgreSQL > inserting a second activity_entries row with the same goalId + entryDate fails (BR-04 unique constraint) 919ms
+   ✓ P1 Database Schema Constraints against Real PostgreSQL > inserting a second ACTIVE goal for the same participant and template fails partial unique index (BR-09) 372ms
+ ✓ tests/ids.test.ts (4 tests) 2501ms
+   ✓ Lab 6 KI-1 (#59): ids outside the database integer range > TEST-L6-59a: goal routes answer 404 NOT_FOUND for ids above 2147483647 1236ms
+   ✓ Lab 6 KI-1 (#59): ids outside the database integer range > TEST-L6-59b: creating a goal with templateId above 2147483647 is 422 TEMPLATE_NOT_PUBLISHED 320ms
+   ✓ Lab 6 KI-1 (#59): ids outside the database integer range > TEST-L6-59c: publishing a template id above 2147483647 is 404 NOT_FOUND 473ms
+   ✓ Lab 6 KI-1 (#59): ids outside the database integer range > TEST-L6-59d (control): the largest valid id 2147483647 already gets the unknown-id answers 472ms
+ ✓ tests/streak.test.ts (5 tests) 54ms
+ ✓ tests/goal-timeline.test.ts (3 tests) 17ms
+ ✓ tests/client-static.test.ts (6 tests) 1339ms
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > seeded passwords are stored as salted bcrypt hashes in the database and never as plain text
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > seeded passwords are stored as salted bcrypt hashes in the database and never as plain text
+Habit Tracker seeding completed successfully.
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > seedDatabase throws an error when seed passwords are missing from the environment
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent
+Habit Tracker seeding completed successfully.
+Seeding Habit Tracker database...
+
+stdout | tests/seed.test.ts > P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent
+Habit Tracker seeding completed successfully.
+
+ ✓ tests/seed.test.ts (3 tests) 2577ms
+   ✓ P1 Password Security & Seed Integrity against Real PostgreSQL > seeded passwords are stored as salted bcrypt hashes in the database and never as plain text 1276ms
+   ✓ P1 Password Security & Seed Integrity against Real PostgreSQL > seedDatabase throws an error when seed passwords are missing from the environment 304ms
+   ✓ P1 Password Security & Seed Integrity against Real PostgreSQL > TEST-S2 (F-05): seed creates a second participant and stays idempotent 992ms
+stderr | tests/health.test.ts > P1 Health Endpoint and Global Error Handler > unhandled runtime error returns 500 with sanitized code and generic message (NFR-05)
+Internal Server Error: Error: Simulated unhandled database failure
+    at <empty folder>/cc\server\src\app.ts:67:11
+    at Layer.handle [as handle_request] (<empty folder>/cc\server\node_modules\express\lib\router\layer.js:95:5)
+    at next (<empty folder>/cc\server\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (<empty folder>/cc\server\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (<empty folder>/cc\server\node_modules\express\lib\router\layer.js:95:5)
+    at <empty folder>/cc\server\node_modules\express\lib\router\index.js:284:15
+    at router.process_params (<empty folder>/cc\server\node_modules\express\lib\router\index.js:346:12)
+    at next (<empty folder>/cc\server\node_modules\express\lib\router\index.js:280:10)
+    at jsonParser (<empty folder>/cc\server\node_modules\body-parser\lib\types\json.js:117:7)
+    at Layer.handle [as handle_request] (<empty folder>/cc\server\node_modules\express\lib\router\layer.js:95:5)
+
+ ✓ tests/health.test.ts (4 tests) 169ms
+ ✓ tests/periods.test.ts (2 tests) 18ms
+ ✓ tests/ready.test.ts (3 tests) 531ms
+ ✓ tests/require-role.test.ts (3 tests) 12ms
+
+ Test Files  21 passed (21)
+      Tests  136 passed (136)
+   Start at  13:08:44
+   Duration  77.42s (transform 978ms, setup 0ms, collect 15.47s, tests 47.59s, environment 10ms, prepare 5.72s)
+
+## Output: 10-client
+
+> habit-tracker@1.0.0 test:client
+> npm test --prefix client
+
+
+> habit-tracker-client@0.1.0 test
+> vitest run
+
+
+ RUN  v2.1.9 <empty folder>/cc/client
+
+ ✓ tests/api.test.ts (6 tests) 24ms
+ ✓ tests/layout.test.tsx (4 tests) 266ms
+ ✓ tests/components.test.tsx (4 tests) 215ms
+ ✓ tests/progress.test.tsx (2 tests) 877ms
+   ✓ TEST-UI-08 progress on the Goals page > shows the achieved summary, each entry's percentage and an Achieved badge only when the target was met 361ms
+   ✓ TEST-UI-08 progress on the Goals page > keeps the card usable and shows a quiet note when progress cannot be loaded 513ms
+ ✓ tests/app.test.tsx (2 tests) 751ms
+   ✓ TEST-UI-02 App session handling > shows the Sign in page when /api/auth/me returns 401 450ms
+ ✓ tests/summary.test.tsx (2 tests) 948ms
+   ✓ F-08 Summary card > TEST-UI-13 (AC-53): shows the week of today, switches to Month and moves to the previous month 839ms
+ ✓ tests/history.test.tsx (2 tests) 1224ms
+   ✓ GoalsPage goal history and streak (AC-48) > TEST-UI-11: shows streak line, goal changes newest first, and day rows with their own target 859ms
+   ✓ GoalsPage goal history and streak (AC-48) > TEST-UI-12: shows empty message when no days logged and shows server error without breaking the card 361ms
+ ✓ tests/goals.test.tsx (6 tests) 1328ms
+   ✓ F-03 Goal setting UI > TEST-UI-05: participant sets a goal from a published template 821ms
+ ✓ tests/reminders.test.tsx (2 tests) 1834ms
+   ✓ F-09 reminders on the Goals page > TEST-UI-15 (AC-58, AC-60, AC-61): Add reminder sends POST, shows the row, keeps a 409 message in the card and Delete removes the row 1725ms
+ ✓ tests/goal-lifecycle.test.tsx (2 tests) 2124ms
+   ✓ F-06 goal controls on the Goals page > TEST-UI-09 (AC-40, AC-41): Change target sends PATCH, shows the new target, refreshes progress and keeps a rejected value 1601ms
+   ✓ F-06 goal controls on the Goals page > TEST-UI-10 (AC-42, AC-44): Pause hides logging and editing, Resume brings them back, Archive asks first 521ms
+ ✓ tests/logging.test.tsx (5 tests) 2369ms
+   ✓ F-04 Daily activity logging UI > TEST-UI-07: participant logs an activity entry and sees it added to the history 1429ms
+stderr | tests/signin.test.tsx > TEST-UI-01 SignInPage > disables the button while the request is in progress
+Warning: An update to SignInPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at SignInPage (<empty folder>/cc\client\src\components\SignInPage.tsx:11:23)
+
+ ✓ tests/signin.test.tsx (4 tests) 2340ms
+   ✓ TEST-UI-01 SignInPage > shows the tagline under the heading (Lab 5 visible release change) 372ms
+   ✓ TEST-UI-01 SignInPage > posts the credentials and reports the signed-in user 841ms
+   ✓ TEST-UI-01 SignInPage > shows the server message on 401, keeps the email and clears the password 512ms
+   ✓ TEST-UI-01 SignInPage > disables the button while the request is in progress 607ms
+ ✓ tests/templates.test.tsx (6 tests) 2734ms
+   ✓ F-02 Activity Template UI > TEST-UI-03: Program Manager view > renders create form, loads templates, and submits a new draft template 1375ms
+   ✓ F-02 Activity Template UI > TEST-UI-03: Program Manager view > displays error message when minValue >= maxValue 701ms
+   ✓ F-02 Activity Template UI > TEST-UI-L6-86: negative minimum (F-02 v1.2) > the minimum input has min=0 and a negative minimum shows the error without calling the server 535ms
+ ✓ tests/entry-correction.test.tsx (5 tests) 3094ms
+   ✓ GoalsPage entry correction (AC-39) > TEST-39a: shows Edit button only for entries within the 7-day correction window 897ms
+   ✓ GoalsPage entry correction (AC-39) > TEST-39b: validates edit form, sends PATCH, updates row, shows Edited badge, and refreshes progress 841ms
+   ✓ GoalsPage entry correction (AC-39) > TEST-39c: shows 422 server error message and keeps typed inputs 549ms
+   ✓ GoalsPage entry correction (AC-39) > TEST-39d: handles 409 STALE_ENTRY by showing error, closing edit mode, and reloading entries 607ms
+
+ Test Files  14 passed (14)
+      Tests  52 passed (52)
+   Start at  13:10:08
+   Duration  9.84s (transform 1.68s, setup 8.01s, collect 14.96s, tests 20.13s, environment 42.55s, prepare 9.44s)
+
+## Output: 11-e2e
+
+> habit-tracker@1.0.0 test:e2e
+> playwright test
+
+
+Running 29 tests using 1 worker
+
+  ok  1 [chromium] › e2e\cards.spec.ts:127:5 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88: manager Templates page fits card and viewport at 375 px (2.1s)
+  ok  2 [chromium] › e2e\cards.spec.ts:137:5 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88: participant Templates page (with Set goal open) fits card and viewport at 375 px (2.3s)
+  ok  3 [chromium] › e2e\cards.spec.ts:151:5 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88: participant Goals page fits card and viewport at 375 px (2.0s)
+  ok  4 [chromium] › e2e\cards.spec.ts:127:5 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88: manager Templates page fits card and viewport at 1280 px (984ms)
+  ok  5 [chromium] › e2e\cards.spec.ts:137:5 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88: participant Templates page (with Set goal open) fits card and viewport at 1280 px (1.2s)
+  ok  6 [chromium] › e2e\cards.spec.ts:151:5 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88: participant Goals page fits card and viewport at 1280 px (1.5s)
+  ok  7 [chromium] › e2e\cards.spec.ts:165:3 › Lab 6 #88: long names and units stay inside the cards › TEST-L6-88 (control): short-name card keeps badge on the same line as title at 1280 px (1.0s)
+  ok  8 [chromium] › e2e\entry-correction.spec.ts:83:3 › Lab 7 CR #99: entry correction UI and history › TEST-E2E-L7: participant logs, corrects an entry, views history, and reload preserves it (2.3s)
+  ok  9 [chromium] › e2e\header.spec.ts:76:5 › Lab 6 KI-10 (#79): the header fits a phone-width screen › TEST-L6-79: at 375 px every header item of a Participant is inside the screen and the page does not scroll sideways (1.1s)
+  ok 10 [chromium] › e2e\header.spec.ts:76:5 › Lab 6 KI-10 (#79): the header fits a phone-width screen › TEST-L6-79: at 375 px every header item of a Program Manager is inside the screen and the page does not scroll sideways (758ms)
+  ok 11 [chromium] › e2e\header.spec.ts:94:3 › Lab 6 KI-10 (#79): the header fits a phone-width screen › TEST-L6-79: on a 1280 px screen the header stays on one line (901ms)
+  ok 12 [chromium] › e2e\header.spec.ts:202:5 › Lab 6 O-11 (#94): long display names wrap inside the 375 px header › TEST-L6-94: at 375 px a Participant named with a 30-character name with spaces keeps every header item inside the screen (1.3s)
+  ok 13 [chromium] › e2e\header.spec.ts:202:5 › Lab 6 O-11 (#94): long display names wrap inside the 375 px header › TEST-L6-94: at 375 px a Participant named with a 40-character name without spaces keeps every header item inside the screen (1.4s)
+  ok 14 [chromium] › e2e\header.spec.ts:202:5 › Lab 6 O-11 (#94): long display names wrap inside the 375 px header › TEST-L6-94: at 375 px a Program Manager named with a 30-character name with spaces keeps every header item inside the screen (959ms)
+  ok 15 [chromium] › e2e\header.spec.ts:202:5 › Lab 6 O-11 (#94): long display names wrap inside the 375 px header › TEST-L6-94: at 375 px a Program Manager named with a 40-character name without spaces keeps every header item inside the screen (1.3s)
+  ok 16 [chromium] › e2e\header.spec.ts:222:5 › Lab 6 O-11 (#94): long display names wrap inside the 375 px header › TEST-L6-94 (control): at 375 px the seed name of a Participant stays on one line (1.2s)
+  ok 17 [chromium] › e2e\header.spec.ts:222:5 › Lab 6 O-11 (#94): long display names wrap inside the 375 px header › TEST-L6-94 (control): at 375 px the seed name of a Program Manager stays on one line (924ms)
+  ok 18 [chromium] › e2e\journey.spec.ts:64:3 › TEST-27 (AC-27): Participant Lifecycle Journey E2E › completes full cycle: sign in, set goal, log entry, verify progress, duplicate rejection, and sign out (2.7s)
+  ok 19 [chromium] › e2e\layout-new-screens.spec.ts:168:5 › TEST-66 (#133): new screens fit 375 px and 1280 px and show their states › TEST-66 content at 375 px: goal controls, Goal history, Summary, Reminders and Today's schedule (2.2s)
+  ok 20 [chromium] › e2e\layout-new-screens.spec.ts:195:5 › TEST-66 (#133): new screens fit 375 px and 1280 px and show their states › TEST-66 loading and saving states at 375 px (2.3s)
+  ok 21 [chromium] › e2e\layout-new-screens.spec.ts:232:5 › TEST-66 (#133): new screens fit 375 px and 1280 px and show their states › TEST-66 empty states at 375 px (1.4s)
+  ok 22 [chromium] › e2e\layout-new-screens.spec.ts:251:5 › TEST-66 (#133): new screens fit 375 px and 1280 px and show their states › TEST-66 error states and server message at 375 px (1.6s)
+  ok 23 [chromium] › e2e\layout-new-screens.spec.ts:168:5 › TEST-66 (#133): new screens fit 375 px and 1280 px and show their states › TEST-66 content at 1280 px: goal controls, Goal history, Summary, Reminders and Today's schedule (1.5s)
+  ok 24 [chromium] › e2e\layout-new-screens.spec.ts:195:5 › TEST-66 (#133): new screens fit 375 px and 1280 px and show their states › TEST-66 loading and saving states at 1280 px (1.6s)
+  ok 25 [chromium] › e2e\layout-new-screens.spec.ts:232:5 › TEST-66 (#133): new screens fit 375 px and 1280 px and show their states › TEST-66 empty states at 1280 px (1.3s)
+  ok 26 [chromium] › e2e\layout-new-screens.spec.ts:251:5 › TEST-66 (#133): new screens fit 375 px and 1280 px and show their states › TEST-66 error states and server message at 1280 px (1.6s)
+  ok 27 [chromium] › e2e\layout.spec.ts:63:3 › Lab 6 KI-9 (#75): long notes stay inside the goal card › TEST-L6-75: a 500-character note without spaces wraps inside its card and the page does not scroll sideways (1.2s)
+  ok 28 [chromium] › e2e\reminders.spec.ts:76:3 › Sprint 3 journey: reminders and today's schedule › TEST-E2E-S3: add two reminders for today, a duplicate time is refused, today's schedule survives a reload (3.2s)
+  ok 29 [chromium] › e2e\sprint2.spec.ts:76:3 › Sprint 2 journey: goal changes, history, streak and summary › TEST-E2E-S2: set a goal, log, change the target, pause and resume, history and summary survive a reload (2.1s)
+
+  29 passed (1.1m)
+
+## Output: 12-tsc-server
+
+
+## Output: 13-tsc-client
+
+
+## Output: 14-build
+
+> habit-tracker@1.0.0 build
+> npm run build:server && npm run build:client
+
+
+> habit-tracker@1.0.0 build:server
+> npm run build --prefix server
+
+
+> habit-tracker-server@1.0.0 build
+> tsc
+
+
+> habit-tracker@1.0.0 build:client
+> npm run build --prefix client
+
+
+> habit-tracker-client@0.1.0 build
+> tsc && vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 41 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.41 kB │ gzip:  0.28 kB
+dist/assets/index-QDGkDLLU.css  231.39 kB │ gzip: 30.72 kB
+dist/assets/index-BwFcV554.js   177.73 kB │ gzip: 54.88 kB
+✓ built in 2.59s
+
+## Output: 15-restart
+
+> habit-tracker@1.0.0 test:restart
+> node scripts/verify-nfr04-restart.cjs
+
+================================================================
+NFR-04 Verification: Application Restart & Data Persistence
+================================================================
+[Phase 0] Setting up dedicated test account nfr04-restart@example.test...
+[Phase 1] Starting initial backend server on port 3009...
+[Phase 1] Initial server is UP and responding to /api/health.
+[Phase 2] Signing in as nfr04-restart@example.test...
+[Phase 2] Signed in successfully. Session cookie obtained.
+[Phase 3] Setting up goal for dedicated test account...
+[Phase 3] Created goal id 9 for nfr04-restart@example.test.
+[Phase 4] Recording activity entry (date: 2026-12-12 Asia/Bangkok, value: 48, note: "NFR-04 Restart Proof [1797055930414]")...
+[Phase 4] Activity entry created successfully (HTTP 201 Created).
+[Phase 5] Stopping server process (PID: 16428)...
+[Phase 5] Confirmed: Server process is completely DOWN (connection refused).
+[Phase 6] Starting a NEW backend server process on port 3009...
+[Phase 6] New server process is UP and healthy (PID: 13580).
+[Phase 7] Reading back entries from the new server process...
+[Phase 7] SUCCESS: Found persisted entry in PostgreSQL after complete server reboot:
+         id:        8
+         entryDate: 2026-12-12
+         value:     48
+         note:      NFR-04 Restart Proof [1797055930414]
+================================================================
+NFR-04 VERIFIED: Data survives application shutdown and restart.
+================================================================
+
+## Output: 21-compose-check
+NAME                 IMAGE                COMMAND                  SERVICE   CREATED          STATUS                     PORTS
+habitpulse-app       hpv100-app           "docker-entrypoint.s…"   app       16 seconds ago   Up 7 seconds               0.0.0.0:3300->3000/tcp, [::]:3300->3000/tcp
+habitpulse-db        postgres:16-alpine   "docker-entrypoint.s…"   db        19 seconds ago   Up 15 seconds (healthy)    0.0.0.0:55433->5432/tcp, [::]:55433->5432/tcp
+habitpulse-migrate   hpv100-migrate       "docker-entrypoint.s…"   migrate   16 seconds ago   Exited (0) 7 seconds ago   
+{"status":"ok"} 200
+{"status":"ready","db":"connected"} 200
+index-BwFcV554.js
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "habittracker", schema "public" at "db:5432"
+
+4 migrations found in prisma/migrations
+
+Applying migration `20261114000000_init`
+Applying migration `20261129000000_entry_correction`
+Applying migration `20261130000000_goal_events`
+Applying migration `20261130000100_reminders`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261114000000_init/
+    └─ migration.sql
+  └─ 20261129000000_entry_correction/
+    └─ migration.sql
+  └─ 20261130000000_goal_events/
+    └─ migration.sql
+  └─ 20261130000100_reminders/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+> habit-tracker-server@1.0.0 seed
+> tsx prisma/seed.ts
+
+Seeding Habit Tracker database...
+Habit Tracker seeding completed successfully.
+login (example value) 200
+{"error":{"code":"UNAUTHENTICATED","message":"Please sign in."}} 401

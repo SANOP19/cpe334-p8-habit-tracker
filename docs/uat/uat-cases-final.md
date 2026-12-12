@@ -4,6 +4,7 @@
 |---|---|---|---|---|
 | 1.0 | 2026-12-03 | Nitithorn Ketkaew | Nara Kosiyaporn | UAT-01..UAT-09 reused from Lab 6 and UAT-10..UAT-16 added for the Sprint 2, Sprint 3 and Lab 7 features (Issue #134, closes debt TD-6) |
 | 1.1 | 2026-12-12 | Nitithorn Ketkaew | Nara Kosiyaporn | §3 and §4 filled in with the partner team's run `CP-F1` on `v0.5.0-rc1` (10/10 required cases PASS, accepted); §4.1 Product Team notes (Issue #135) |
+| 1.2 | 2026-12-12 | Nitithorn Ketkaew | Nara Kosiyaporn | §3.1 and §4: the partner team's run `CP-F2` on the final release `v1.0.0` (UAT-01, UAT-11, UAT-15 PASS, accepted); §4.1 corrected (time and method of `CP-F1`, screenshots received); §4.2 notes on `CP-F2` (Issue #135) |
 
 Product Team: YaWan (team 31, section 131) — Nitithorn Ketkaew, Nara Kosiyaporn · Theme 8 Habit and Activity Tracking. The independent testers are the partner team (CPMS). Handoff: `handoff-final.md`.
 
@@ -12,7 +13,8 @@ Product Team: YaWan (team 31, section 131) — Nitithorn Ketkaew, Nara Kosiyapor
 | Item | Value |
 |---|---|
 | URL | https://sf4618437-4d7hbszvwq-as.a.run.app |
-| Release under test | tag `v0.5.0-rc1`, commit `5cddcab0a1cad3701b2f4db11d70e36b8ea662c1`, Cloud Run revision `sf4618437-00016-zzs` |
+| Release under test | tag `v0.5.0-rc1`, commit `5cddcab0a1cad3701b2f4db11d70e36b8ea662c1`, Cloud Run revision `sf4618437-00016-zzs` (run `CP-F1`) |
+| Final release, re-test | tag `v1.0.0`, commit `4832c5186fb51d31acc41c52a282f987c1063805`, Cloud Run revision `sf4618437-00017-ckq` (run `CP-F2`: UAT-01, UAT-11, UAT-15). Product code unchanged since `v0.5.0-rc1` |
 | Scope | F-01 sign-in · F-02 templates · F-03 goals · F-04 daily logging and entry correction · F-05 progress and privacy · F-06 goal changes, pause and archive · F-07 history and streak · F-08 summaries · F-09 reminders |
 | Out of scope | Sending real notifications (reminders are shown in the app only, BR-12), deleting templates, goals or entries, editing templates, sign-up, password reset |
 | Required first (10 cases) | UAT-10, UAT-11, UAT-12, UAT-13, UAT-14, UAT-15, then UAT-01, UAT-02, UAT-04, UAT-05 |
@@ -398,6 +400,16 @@ Run `CP-F1` on `v0.5.0-rc1`, copied unchanged from the partner team's record (CP
 | CP-F1-05 | **UAT-05** | Supanut Watthanasimakorn, CPMS | — | 2026-12-11 22:54 ICT | `v0.5.0-rc1` / `5cddcab` / `sf4618437-00016-zzs` | `UAT05-CP-F1` (100–20000 steps), target 8000, T=6000, dup T=9000, logout, 2nd session T−2=8000 | First T→`201`, duplicate T→`409`, `/api/auth/me` after sign-out→`401`, 2nd session T−2→`201`, 2 entries persisted across sessions | **PASS** | — | API check | None |
 | — | UAT-03, 06, 07, 08, 09, 16 | — | — | — | — | Optional ("If time allows") | Not run | **not run** | — | — | — |
 
+### 3.1 Run CP-F2 on the final release
+
+Run `CP-F2` on `v1.0.0`, the three cases that the Product Team asked to repeat. The partner's record is in Thai; the rows below are the Product Team's English summary of it (received 2026-12-12, final version 16:14 ICT; copy kept by the Product Team, SHA-256 `2e69a70277696c7f…`). Evidence IDs are the partner's file names.
+
+| Run ID | Case | Tester (name, team) | Observer | Date/time (Bangkok) | Version (tag / commit / revision) | Inputs used | Actual result (observed) | PASS / FAIL / BLOCKED | Reason if BLOCKED | Evidence IDs | Finding / Issue |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| CP-F2-01 | **UAT-01** | Pongrit, CPMS | — | 2026-12-12 14:32:08–14:32:54 ICT | `v1.0.0` / `4832c51` / `sf4618437-00017-ckq` | `UAT01-CP-F2` (minutes, 1–120), target 30, T=45, T−1=20 (`UAT note`) | Template DRAFT → PUBLISHED; "Goal saved."; "Achieved 0 of 0 logged days", then T `150%` with Achieved, T−1 `66.6%` without; newest date first without a reload; "Achieved 1 of 2" | **PASS** | — | `UAT-01-05-p1-entries-progress.png`, `UAT-01-05b-goal-card-only.png`, `UAT-01-run-log.json` | None |
+| CP-F2-11 | **UAT-11** | Pongrit, CPMS | — | 2026-12-12 14:33:46–14:34:20 ICT | `v1.0.0` / `4832c51` / `sf4618437-00017-ckq` | `UAT11-CP-F2` (pages, 1–50), target 10 → 60 (refused) → 20, T=10, T−1=10; pause; second goal (5); archive it; resume the first | Same target: Save disabled; 60: range message, target stays 10; 20: T `50%`, T−1 still `100%`, "Achieved 1 of 2"; paused: no form, no Edit, POST/PATCH `409 GOAL_NOT_ACTIVE`, second pause `409 INVALID_STATUS_CHANGE`; resume conflict message; archive Cancel / OK; resume works after the archive; archived status/target `409 GOAL_ARCHIVED`; 2 entries intact | **PASS** | — | `UAT-11-04-target-20.png`, `UAT-11-07-archived.png`, `UAT-11-10-final-active-card-closeup.png`, `UAT-11-11-final-archived-card-closeup.png`, `UAT-11-run-log.json` | None |
+| CP-F2-15 | **UAT-15** | Pongrit, CPMS | — | 2026-12-12 14:34:52–14:35:22 ICT | `v1.0.0` / `4832c51` / `sf4618437-00017-ckq` | `UAT15-CP-F2`, target 10, T=10, reminder 07:30 every day; goal 52, entry 94, reminder 14 | P2: 9 × `404`, nothing in summaries or reminders; MGR: 11 × `403`; signed out: 11 × `401`; P1's data unchanged afterwards | **PASS** | — | `UAT-15-04-mgr-summaries.png`, `UAT-15-05-anon-summaries.png`, `UAT-15-06b-p1-card-only.png`, `UAT-15-run-log.json` | None |
+
 A case that was not run is recorded as not run, never as PASS. Report every failure as an Issue, one finding per Issue (see `handoff-final.md` §6). Never paste passwords, cookies or tokens.
 
 ## 4. Acceptance decision of the partner team
@@ -405,13 +417,23 @@ A case that was not run is recorded as not run, never as PASS. Report every fail
 | Version (tag / commit / revision) | Decision (accepted / accepted with limitations / not accepted) | Reason and limitations | Names | Date/time (Bangkok) |
 |---|---|---|---|---|
 | `v0.5.0-rc1` / `5cddcab0a1cad3701b2f4db11d70e36b8ea662c1` / `sf4618437-00016-zzs` | **accepted** | All 10 Required Final UAT cases (**UAT-10..UAT-15** and **UAT-01, UAT-02, UAT-04, UAT-05**) passed (**10/10 PASS**) with zero defects found. Optional cases UAT-03, 06, 07, 08, 09, 16 were not run. | Supanut Watthanasimakorn (CPMS Team) | 2026-12-11 22:54 ICT |
+| `v1.0.0` / `4832c5186fb51d31acc41c52a282f987c1063805` / `sf4618437-00017-ckq` | **accepted** | UAT-01, UAT-11 and UAT-15 passed (**3/3 PASS**), no defect found, no limitation of the application. The other cases were not repeated on this version. The partner's notes on its method are in §4.2. | Pongrit (CPMS Team) | 2026-12-12 15:00 ICT |
 
 ### 4.1 Product Team notes on run CP-F1 (not part of the partner's record)
 
 - **Earlier attempt not recorded as a row.** The partner's record says the first attempt at 22:33 ICT got `503 not_ready` (a database pause, in the record's words) and that the run started after the database resumed. The rules above ask for a BLOCKED row for such an attempt; the record has none. No product behaviour was tested in that attempt.
-- **How results were observed.** All 10 rows were run in about two minutes. Most actual results are recorded as API status codes and values (the Console helper in §0 and the API views); rows CP-F1-12 and CP-F1-14 say "API & UI check". UI-only expectations (for example the Edited badge, disabled buttons, browser messages) are therefore not recorded row by row.
-- **Screenshots.** The record names three screenshots (`UAT-10-correction-history.png`, `UAT-11-goal-changes-archive.png`, `UAT-13-summary.png`). They were requested from the partner team on 2026-12-12 and are not in the repository yet.
+- **How results were observed.** The data stored on the live application shows that the goals, entries and changes of all 10 cases were made between 22:53:52 and 22:54:10 ICT, about 18 seconds. That is too fast for a run by hand, so we read the run as made by a script; the record itself does not state the method. (Version 1.1 of this file said "about two minutes"; that was wrong.) Most actual results are recorded as API status codes and values (the Console helper in §0 and the API views); rows CP-F1-12 and CP-F1-14 say "API & UI check". UI-only expectations (for example the Edited badge, disabled buttons, browser messages) are therefore not recorded row by row.
+- **Screenshots.** The record names three screenshots (`UAT-10-correction-history.png`, `UAT-11-goal-changes-archive.png`, `UAT-13-summary.png`). They were received on 2026-12-12 and are kept by the Product Team. Limits: the UAT-10 image was taken while the page was still loading, the UAT-13 image shows the Week view (the recorded values are for the month), and no image shows the three revisions of UAT-10. The Product Team read these three revisions on the live application (12 December) and they match the record.
 - **Timing.** The record arrived after the proposed deadline in `handoff-final.md` (11 December 20:00 ICT); no later step depended on it.
 - **Check by the Product Team.** Every observed value was compared with the expected results of §1 (for example UAT-12 streaks 0/0 → 1/3 → 2/3 → 0/3 with 6 history days; UAT-13 month 3/5 days 60 % total 45, then 4/5 days 80 % total 50; UAT-15 9 × 404, 11 × 403, 11 × 401): all match.
 - **Findings.** None, so there is nothing to triage (`docs/labs/lab-06/triage.md` rules); no `[UAT-Final]` Issue was opened.
-- **Final version.** Product code is unchanged from `v0.5.0-rc1` to the code freeze `1f76755` (`docs/evidence/final/diff-rc-final.txt`). The partner team is asked to re-run UAT-01, UAT-11 and UAT-15 on `v1.0.0`; that run will be added here with a new tag.
+- **Final version.** Product code is unchanged from `v0.5.0-rc1` to the code freeze `1f76755` (`docs/evidence/final/diff-rc-final.txt`). The partner team re-ran UAT-01, UAT-11 and UAT-15 on `v1.0.0`: run `CP-F2`, §3.1.
+
+### 4.2 Product Team notes on run CP-F2 (not part of the partner's record)
+
+- **Method, as stated by the partner.** The Product Team asked for a run by hand. The partner used Playwright, controlled by Claude (AI), which clicked and typed in the real web pages step by step; the Console helper of §0 was used where a case asks for it. Texts, badges, disabled buttons and row order were read by the script, not by a person.
+- **Limits of the evidence, as stated by the partner.** There is no image of the Console; the 401 / 403 / 404 / 409 results are in the JSON logs. The partner could not verify the Cloud Run revision from outside and used the one we gave; it did check the commit of the tag `v1.0.0`. The revision is confirmed by our own `gcloud` record (`docs/evidence/final/v1.0.0-checks.md` §1).
+- **First attempt of UAT-01.** The partner's script stopped at step 7 because it read the card while "Loading entries..." was shown; the partner corrected the script and continued on the same data. The JSON log covers the steps from 7 on; the earlier steps are in the written record.
+- **Two versions of the record.** The first version named the group instead of a person, gave a decision time before the test, and said "accepted with limitations" without naming a limitation. The Product Team asked for these points to be completed. In the final version the results, images and logs are unchanged; the partner changed the name, the decision and its time, and added the notes on the method.
+- **Check by the Product Team.** Every observed value was compared with the expected results of §1, with the images and logs, and with the data on the live application (goals 49–52, entries 90–94, reminder 14): all match. Older data of P1 is unchanged.
+- **Findings.** None; no `[UAT-Final]` Issue was opened.
